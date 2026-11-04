@@ -212,7 +212,8 @@ Vì vậy, trước khi cấu hình, hãy chốt một URL duy nhất, ví dụ:
 
 1. Mở <https://console.cloud.google.com/apis/credentials>.
 2. Chọn project → **Create Credentials** → **OAuth client ID** → **Web application**.
-3. Điền:
+3. Đặt **Application name** là `TECHZONE` (tên này sẽ hiện trên màn hình đăng nhập Google).
+4. Điền:
 
    **Authorized JavaScript origins**
 
@@ -232,11 +233,11 @@ Vì vậy, trước khi cấu hình, hãy chốt một URL duy nhất, ví dụ:
    https://techzone.example.com/auth/google/callback
    ```
 
-4. Vào **OAuth consent screen**:
+5. Vào **OAuth consent screen**:
    - Chọn **External**.
    - Nếu app còn ở chế độ **Testing**, thêm email bạn dùng để đăng nhập vào **Test users**.
    - Muốn mở công khai, bấm **Publish app**.
-5. Lấy **Client ID** và **Client secret**, điền vào `.env`:
+6. Lấy **Client ID** và **Client secret**, điền vào `.env`:
 
    ```dotenv
    GOOGLE_CLIENT_ID=xxxx.apps.googleusercontent.com
@@ -244,13 +245,14 @@ Vì vậy, trước khi cấu hình, hãy chốt một URL duy nhất, ví dụ:
    GOOGLE_REDIRECT_URI="${APP_URL}/auth/google/callback"
    ```
 
-6. Chạy `php artisan config:clear` rồi thử lại.
+7. Chạy `php artisan config:clear` rồi thử lại.
 
 ### Cấu hình Facebook
 
 1. Mở <https://developers.facebook.com/apps> → **Create app** → chọn **Consumer**.
-2. Thêm product **Facebook Login** → **Settings**.
-3. Ở **Valid OAuth Redirect URIs**, điền chính xác:
+2. Đặt **Display name** là `TECHZONE`.
+3. Thêm product **Facebook Login** → **Settings**.
+4. Ở **Valid OAuth Redirect URIs**, điền chính xác:
 
    ```text
    http://127.0.0.1:8000/auth/facebook/callback
@@ -262,8 +264,8 @@ Vì vậy, trước khi cấu hình, hãy chốt một URL duy nhất, ví dụ:
    https://techzone.example.com/auth/facebook/callback
    ```
 
-4. Vào **App settings → Basic**, lấy **App ID** và **App Secret**.
-5. Điền vào `.env`:
+5. Vào **App settings → Basic**, lấy **App ID** và **App Secret**.
+6. Điền vào `.env`:
 
    ```dotenv
    FACEBOOK_CLIENT_ID=xxxx
@@ -271,7 +273,7 @@ Vì vậy, trước khi cấu hình, hãy chốt một URL duy nhất, ví dụ:
    FACEBOOK_REDIRECT_URI="${APP_URL}/auth/facebook/callback"
    ```
 
-6. Chạy `php artisan config:clear` rồi thử lại.
+7. Chạy `php artisan config:clear` rồi thử lại.
 
 **Lưu ý về chế độ hoạt động của Facebook:**
 
