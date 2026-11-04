@@ -69,7 +69,7 @@ Website thương mại điện tử bán **laptop, MacBook, điện thoại, tab
 - **PHP >= 8.2** với các extension: `openssl`, `pdo_mysql`, `mbstring`, `fileinfo`, `curl`, `gd` (hoặc `imagick`).
 - **Composer 2**.
 - **MySQL 8.0+** hoặc **MariaDB 10.6+**.
-- **Node.js >= 18** chỉ cần nếu bạn muốn dùng Vite; chạy website không cần Node.
+- **Node.js >= 20.19** chỉ cần nếu bạn muốn dùng Vite; chạy website không cần Node.
 
 Kiểm tra nhanh:
 
@@ -315,8 +315,9 @@ Nếu trình duyệt chuyển sang trang đăng nhập của Google/Facebook mà
 
 - Tài khoản social được khớp theo cặp `provider + provider_user_id`.
 - Nếu chưa có, hệ thống tìm user theo email:
-  - Có email → liên kết tài khoản social vào user đó.
-  - Chưa có email → tạo user mới với mật khẩu ngẫu nhiên, đánh dấu email đã xác thực.
+  - Đã có user cùng email → liên kết tài khoản social vào user đó.
+  - Chưa có user cùng email → tạo user mới với mật khẩu ngẫu nhiên, đánh dấu email đã xác thực.
+- Nếu nhà cung cấp không trả về email (người dùng từ chối quyền), hệ thống báo lỗi thay vì tạo tài khoản rác.
 - OAuth `state` do Socialite kiểm tra để chống CSRF.
 - Route OAuth giới hạn 20 request/phút.
 - Bảng dữ liệu: `social_accounts`.
