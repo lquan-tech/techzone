@@ -306,10 +306,43 @@ Nếu trình duyệt chuyển sang trang đăng nhập của Google/Facebook mà
 | `InvalidStateException` / “Phiên đăng nhập đã hết hạn” | Mất session do đổi host, mở nhiều tab, hoặc cookie bị chặn | Dùng một host duy nhất, bấm lại nút đăng nhập, không mở song song nhiều tab OAuth |
 | `Access blocked` (Google) | App đang Testing và email không nằm trong Test users | Thêm email vào **Test users** hoặc Publish app |
 | `App Not Active` / `API access blocked` (Facebook) | App bị hạn chế, chưa kích hoạt hoặc chưa chuyển Live | Tạo app mới, bật Facebook Login, cập nhật App ID/Secret |
+| Facebook báo “không sử dụng kết nối bảo mật” / “isn't using a secure connection” | App đang bật **Enforce HTTPS** nhưng redirect URI là `http://` | Tắt **Enforce HTTPS** khi dev, hoặc chạy website bằng HTTPS (xem bên dưới) |
 | `access_denied` | Người dùng bấm Huỷ hoặc từ chối quyền | Thử lại và đồng ý chia sẻ email |
 | “Tài khoản Facebook không chia sẻ email” | Người dùng từ chối quyền `email` | Cấp lại quyền email hoặc đăng nhập bằng mật khẩu |
 
 > Gặp lỗi khác? Mở `storage/logs/laravel.log` để xem chi tiết. Khi `APP_DEBUG=true`, website cũng hiển thị thêm thông báo lỗi gốc.
+
+### Riêng lỗi Facebook “không sử dụng kết nối bảo mật”
+
+Đây là lỗi **Enforce HTTPS** của Facebook, không phải lỗi Laravel. Cách sửa cho môi trường local:
+
+1. Mở <https://developers.facebook.com/apps> và chọn app đang dùng.
+2. Vào **Facebook Login → Settings**.
+3. Tắt **Enforce HTTPS** (chọn **No**).
+4. Ở **Valid OAuth Redirect URIs**, thêm chính xác:
+
+   ```text
+   http://127.0.0.1:8000/auth/facebook/callback
+   ```
+
+5. Bật **Client OAuth Login** và **Web OAuth Login**.
+6. Chuyển app sang **Development** mode, sau đó vào **App roles → Roles** thêm tài khoản Facebook bạn dùng để test.
+7. Bấm **Save**, đợi 1–2 phút rồi thử đăng nhập lại.
+
+Nếu app bắt buộc HTTPS (ví dụ đã chuyển Live), hãy dùng một tunnel HTTPS để test local:
+
+```bash
+cloudflared tunnel --url http://localhost:8000
+```
+
+Cloudflared sẽ in ra một URL dạng `https://abcxyz.trycloudflare.com`. Khi đó cập nhật:
+
+```dotenv
+APP_URL=https://abcxyz.trycloudflare.com
+FACEBOOK_REDIRECT_URI="${APP_URL}/auth/facebook/callback"
+```
+
+Đồng thời thêm URL callback HTTPS đó vào **Valid OAuth Redirect URIs** trên Facebook, rồi chạy `php artisan config:clear`.
 
 ### Cách hoạt động
 
