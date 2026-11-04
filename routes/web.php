@@ -64,7 +64,7 @@ Route::middleware(['auth', 'admin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
-        Route::get('/', fn () => redirect()->route('admin.products.index'));
+        Route::redirect('/', '/admin/san-pham');
 
         Route::get('/san-pham', [AdminProductController::class, 'index'])->name('products.index');
 

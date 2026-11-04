@@ -522,7 +522,109 @@ techzone/
 
 ---
 
-## Triển khai production
+## Deploy lên Railway (khuyến nghị)
+
+Dự án đã có sẵn `Dockerfile`, `docker/entrypoint.sh` và `railway.json`. Railway hỗ trợ Docker + MySQL + HTTPS + domain miễn phí, phù hợp với Laravel hơn Vercel.
+
+> **Vì sao không dùng Vercel?** Vercel không hỗ trợ PHP/Laravel chính thức. Runtime PHP cộng đồng cần MySQL bên ngoài, không có filesystem persistent cho ảnh upload, và dễ lỗi với session/cache. Railway/Render phù hợp hơn.
+
+### 1. Đưa code lên GitHub
+
+```bash
+git add .
+git commit -m "prepare Railway deployment"
+git push
+```
+
+### 2. Tạo project trên Railway
+
+1. Vào <https://railway.app> → **New Project** → **Deploy from GitHub repo**.
+2. Chọn repo `techzone`.
+3. Bấm **New** → **Database** → **MySQL** để tạo database.
+
+### 3. Cấu hình biến môi trường
+
+Mở service web → tab **Variables** → **Raw Editor**, dán:
+
+```dotenv
+APP_NAME=TECHZONE
+APP_ENV=production
+APP_DEBUG=false
+APP_KEY=base64:...
+APP_URL=https://your-service.up.railway.app
+
+DB_CONNECTION=mysql
+DB_URL=${{MySQL.MYSQL_URL}}
+
+SESSION_DRIVER=database
+SESSION_SECURE_COOKIE=true
+CACHE_STORE=database
+QUEUE_CONNECTION=database
+LOG_CHANNEL=stderr
+FILESYSTEM_DISK=local
+MAIL_MAILER=log
+```
+
+Tạo `APP_KEY` mới:
+
+```bash
+php artisan key:generate --show
+```
+
+Copy kết quả vào biến `APP_KEY`.
+
+> Nếu service MySQL của bạn có tên khác `MySQL`, đổi `${{MySQL.MYSQL_URL}}` cho khớp. Có thể dùng riêng `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` nếu không muốn dùng `DB_URL`.
+
+Thêm OAuth khi deploy thật:
+
+```dotenv
+GOOGLE_CLIENT_ID=...
+GOOGLE_CLIENT_SECRET=...
+GOOGLE_REDIRECT_URI="${APP_URL}/auth/google/callback"
+
+FACEBOOK_CLIENT_ID=...
+FACEBOOK_CLIENT_SECRET=...
+FACEBOOK_REDIRECT_URI="${APP_URL}/auth/facebook/callback"
+```
+
+### 4. Tạo domain và cập nhật APP_URL
+
+1. Vào service web → **Settings** → **Networking** → **Generate Domain**.
+2. Copy domain Railway cấp, ví dụ `https://techzone-production.up.railway.app`.
+3. Cập nhật `APP_URL` đúng domain đó.
+4. Bấm **Deploy** (hoặc **Redeploy**) để container chạy lại với biến mới.
+
+### 5. Cập nhật callback OAuth
+
+Thêm vào Google/Facebook:
+
+```text
+https://techzone-production.up.railway.app/auth/google/callback
+https://techzone-production.up.railway.app/auth/facebook/callback
+```
+
+### 6. Seed dữ liệu
+
+Entrypoint tự chạy `php artisan migrate --seed` khi container khởi động. Seeder có guard nên không tạo trùng khi redeploy.
+
+Muốn nạp đủ catalog 600+ sản phẩm, mở **Railway Shell** của service web và chạy:
+
+```bash
+php artisan catalog:import-ttc --per-category=100
+```
+
+Hoặc import file SQL dump từ máy local vào MySQL của Railway.
+
+### 7. Lưu ý khi vận hành
+
+- **Ảnh upload từ trang admin** nằm trong filesystem của container; sẽ mất khi redeploy. Với dữ liệu thật, dùng S3/Cloudinary hoặc gắn Railway Volume. Ảnh catalog có sẵn trong repo vẫn được giữ.
+- **Đổi mật khẩu demo** `admin@techzone.test` sau khi deploy.
+- **Không commit `.env`**; chỉ dùng biến môi trường trên Railway.
+- Dockerfile này cũng dùng được cho **Render** (Web Service → Docker). Render không có MySQL native, cần MySQL ngoài (Aiven, TiDB, ...).
+
+---
+
+## Triển khai production thủ công
 
 1. Trỏ document root của web server vào thư mục `public/`.
 2. Cấu hình `.env`:
