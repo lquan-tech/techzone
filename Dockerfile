@@ -17,6 +17,11 @@ RUN docker-php-ext-install -j"$(nproc)" pdo_mysql mbstring
 
 RUN a2enmod rewrite headers
 
+# mod_php requires the prefork MPM. Make sure only one MPM is enabled,
+# otherwise Apache fails with "More than one MPM loaded".
+RUN a2dismod mpm_event || true
+RUN a2enmod mpm_prefork
+
 # Composer
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 ENV COMPOSER_ALLOW_SUPERUSER=1
