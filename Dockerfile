@@ -19,7 +19,7 @@ RUN a2enmod rewrite headers
 
 # mod_php requires the prefork MPM. Make sure only one MPM is enabled,
 # otherwise Apache fails with "More than one MPM loaded".
-RUN a2dismod mpm_event || true
+RUN a2dismod mpm_event mpm_worker || true
 RUN a2enmod mpm_prefork
 
 # Composer
