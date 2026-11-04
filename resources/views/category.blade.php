@@ -1,0 +1,96 @@
+@extends('layouts.app')
+
+@section('title', $category->name.' — TECHZONE')
+
+@section('content')
+    <div class="container page">
+        <nav class="breadcrumb">
+            <a href="{{ route('home') }}">Trang chủ</a>
+            <span>/</span>
+            <span>{{ $category->name }}</span>
+        </nav>
+
+        <div class="catalog-layout">
+            <aside class="sidebar">
+                <form method="GET" action="{{ route('category.show', $category) }}">
+                    <h3>Bộ lọc</h3>
+
+                    @if($brands->isNotEmpty())
+                        <div class="filter-group">
+                            <h3>Thương hiệu</h3>
+                            @foreach($brands as $brand)
+                                <label>
+                                    <input type="checkbox" name="brand[]" value="{{ $brand->slug }}"
+                                        @checked(in_array($brand->slug, $filters['brand'], true))>
+                                    {{ $brand->name }}
+                                </label>
+                            @endforeach
+                        </div>
+                    @endif
+
+                    <div class="filter-group">
+                        <h3>Khoảng giá</h3>
+                        @foreach([
+                            '0-10000000' => 'Dưới 10 triệu',
+                            '10000000-20000000' => '10 – 20 triệu',
+                            '20000000-30000000' => '20 – 30 triệu',
+                            '30000000-999999999' => 'Trên 30 triệu',
+                        ] as $value => $label)
+                            <label>
+                                <input type="radio" name="price" value="{{ $value }}"
+                                    @checked($filters['price'] === $value)>
+                                {{ $label }}
+                            </label>
+                        @endforeach
+                    </div>
+
+                    <div class="filter-actions">
+                        <button type="submit" class="btn btn-primary">Áp dụng</button>
+                        <a href="{{ route('category.show', $category) }}" class="btn btn-outline">Xoá</a>
+                    </div>
+                </form>
+            </aside>
+
+            <section>
+                <div class="toolbar">
+                    <div>
+                        <h1>{{ $category->name }}</h1>
+                        <span class="cart-sub">{{ $products->total() }} sản phẩm</span>
+                    </div>
+                    <form method="GET" action="{{ route('category.show', $category) }}">
+                        @foreach($filters['brand'] as $brand)
+                            <input type="hidden" name="brand[]" value="{{ $brand }}">
+                        @endforeach
+                        @if($filters['price'])
+                            <input type="hidden" name="price" value="{{ $filters['price'] }}">
+                        @endif
+                        <label for="sort">Sắp xếp</label>
+                        <select id="sort" name="sort">
+                            <option value="newest" @selected($filters['sort'] === 'newest')>Mới nhất</option>
+                            <option value="price_asc" @selected($filters['sort'] === 'price_asc')>Giá thấp → cao</option>
+                            <option value="price_desc" @selected($filters['sort'] === 'price_desc')>Giá cao → thấp</option>
+                            <option value="bestseller" @selected($filters['sort'] === 'bestseller')>Bán chạy</option>
+                        </select>
+                        <button type="submit" class="btn btn-outline">Lọc</button>
+                    </form>
+                </div>
+
+                @if($products->isEmpty())
+                    <div class="empty">
+                        <h2>Chưa có sản phẩm phù hợp</h2>
+                        <p>Thử bỏ bộ lọc hoặc chọn danh mục khác.</p>
+                        <a href="{{ route('category.show', $category) }}" class="btn btn-primary">Xoá bộ lọc</a>
+                    </div>
+                @else
+                    <div class="product-grid">
+                        @foreach($products as $product)
+                            @include('partials.product-card', ['product' => $product])
+                        @endforeach
+                    </div>
+
+                    {{ $products->links('pagination.shop') }}
+                @endif
+            </section>
+        </div>
+    </div>
+@endsection

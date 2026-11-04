@@ -1,0 +1,37 @@
+@php
+    $price = $product->final_price;
+    $original = (float) $product->price;
+    $displayName = trim(explode('|', $product->name)[0]) ?: $product->name;
+@endphp
+<article class="product-card">
+    <a href="{{ route('product.show', $product) }}" class="product-thumb">
+        @if($product->thumbnail)
+            <img src="{{ asset($product->thumbnail) }}" alt="{{ $product->name }}" loading="lazy" decoding="async">
+        @else
+            <span class="thumb-brand">{{ $product->brand?->name ?? 'TECHZONE' }}</span>
+        @endif
+        @if($product->discount_percent > 0)
+            <span class="badge-sale">-{{ $product->discount_percent }}%</span>
+        @endif
+        @if($product->stock < 1)
+            <span class="badge-out">Hết hàng</span>
+        @endif
+    </a>
+    <div class="product-body">
+        <a class="product-name" href="{{ route('product.show', $product) }}" title="{{ $product->name }}">{{ $displayName }}</a>
+        <div class="product-meta">{{ $product->category?->name }}</div>
+        <div class="product-price">
+            <strong>{{ number_format($price, 0, ',', '.') }}₫</strong>
+            @if($original > $price)
+                <s>{{ number_format($original, 0, ',', '.') }}₫</s>
+            @endif
+        </div>
+        <form method="POST" action="{{ route('cart.add', $product) }}">
+            @csrf
+            <input type="hidden" name="quantity" value="1">
+            <button type="submit" class="btn btn-outline btn-block" @disabled($product->stock < 1)>
+                {{ $product->stock < 1 ? 'Tạm hết hàng' : 'Thêm vào giỏ' }}
+            </button>
+        </form>
+    </div>
+</article>
