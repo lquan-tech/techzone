@@ -618,6 +618,7 @@ Hoặc import file SQL dump từ máy local vào MySQL của Railway.
 ### 7. Lưu ý khi vận hành
 
 - **Ảnh upload từ trang admin** nằm trong filesystem của container; sẽ mất khi redeploy. Với dữ liệu thật, dùng S3/Cloudinary hoặc gắn Railway Volume. Ảnh catalog có sẵn trong repo vẫn được giữ.
+- Image Railway hiện **chưa cài GD/WebP** để build ổn định, nên upload ảnh trong admin và lệnh `catalog:import-ttc` sẽ không chạy trên Railway. Ảnh catalog có sẵn vẫn hiển thị bình thường; muốn upload ảnh, dùng host khác hoặc thêm GD sau.
 - **Đổi mật khẩu demo** `admin@techzone.test` sau khi deploy.
 - **Không commit `.env`**; chỉ dùng biến môi trường trên Railway.
 - Dockerfile này cũng dùng được cho **Render** (Web Service → Docker). Render không có MySQL native, cần MySQL ngoài (Aiven, TiDB, ...).
