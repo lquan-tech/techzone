@@ -2,20 +2,18 @@ FROM php:8.3-apache
 
 ENV DEBIAN_FRONTEND=noninteractive
 
-# System dependencies for Composer and image processing
+# System dependencies for Composer and mbstring
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         git \
         unzip \
-        libpng-dev \
-        libjpeg-dev \
-        libfreetype6-dev \
-        libwebp-dev \
+        libonig-dev \
     && rm -rf /var/lib/apt/lists/*
 
-# PHP extensions required by Laravel and the image upload feature
-RUN docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
-    && docker-php-ext-install -j"$(nproc)" pdo_mysql mbstring gd
+# Core PHP extensions required by Laravel.
+# GD/WebP is intentionally not compiled here to keep the Railway build reliable.
+# Static catalog images still display normally; admin image upload can be added later.
+RUN docker-php-ext-install -j"$(nproc)" pdo_mysql mbstring
 
 RUN a2enmod rewrite headers
 
