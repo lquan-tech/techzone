@@ -14,6 +14,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Tin tưởng reverse proxy (Cloudflare Tunnel, nginx, ...) để nhận đúng
+        // scheme HTTPS từ header X-Forwarded-Proto. Khi deploy thật, nên giới
+        // hạn IP proxy thay vì dùng '*'.
+        $middleware->trustProxies(at: '*');
+
         $middleware->append(SecurityHeaders::class);
         $middleware->web(append: [CanonicalHost::class]);
         $middleware->alias([
