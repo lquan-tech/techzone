@@ -1,18 +1,23 @@
 FROM php:8.3-apache
 
-# System dependencies + PHP extensions required by Laravel and image processing
-RUN apt-get update && apt-get install -y --no-install-recommends \
+ENV DEBIAN_FRONTEND=noninteractive
+
+# System dependencies for Composer and image processing
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
         git \
         unzip \
-        libicu-dev \
-        libzip-dev \
         libpng-dev \
-        libjpeg62-turbo-dev \
+        libjpeg-dev \
         libfreetype6-dev \
-    && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install -j"$(nproc)" pdo_mysql mbstring gd zip intl bcmath opcache \
-    && a2enmod rewrite headers \
+        libwebp-dev \
     && rm -rf /var/lib/apt/lists/*
+
+# PHP extensions required by Laravel and the image upload feature
+RUN docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
+    && docker-php-ext-install -j"$(nproc)" pdo_mysql mbstring gd
+
+RUN a2enmod rewrite headers
 
 # Composer
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
