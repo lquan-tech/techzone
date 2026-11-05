@@ -35,7 +35,7 @@
                 </tr>
                 <tr>
                     <th>Thanh toán</th>
-                    <td>{{ $order->payment_method === 'cod' ? 'Khi nhận hàng (COD)' : 'Chuyển khoản ngân hàng' }}</td>
+                    <td>{{ $order->paymentMethodLabel() }}</td>
                 </tr>
                 </tbody>
             </table>
@@ -70,6 +70,33 @@
                 <div class="summary-line"><span>Phí giao hàng</span><strong>{{ (float) $order->shipping_fee > 0 ? number_format((float) $order->shipping_fee, 0, ',', '.').'₫' : 'Miễn phí' }}</strong></div>
                 <div class="summary-line total"><span>Tổng cộng</span><strong>{{ number_format((float) $order->total, 0, ',', '.') }}₫</strong></div>
             </div>
+
+            @if($order->payment_method === 'bank')
+                <div class="bank-transfer">
+                    <h2>Thanh toán bằng VietQR</h2>
+
+                    @if($vietQrUrl)
+                        <div class="vietqr-grid">
+                            <img src="{{ $vietQrUrl }}" alt="Mã VietQR thanh toán đơn {{ $order->code }}" loading="lazy">
+
+                            <div class="vietqr-info">
+                                <p><span>Ngân hàng (BIN)</span><strong>{{ $vietQrBank['bank_id'] }}</strong></p>
+                                <p><span>Số tài khoản</span><strong>{{ $vietQrBank['account_no'] }}</strong></p>
+                                <p><span>Chủ tài khoản</span><strong>{{ $vietQrBank['account_name'] }}</strong></p>
+                                <p><span>Số tiền</span><strong>{{ number_format((float) $order->total, 0, ',', '.') }}₫</strong></p>
+                                <p><span>Nội dung chuyển khoản</span><strong>{{ $order->code }}</strong></p>
+                            </div>
+                        </div>
+
+                        <p class="hint">
+                            Mở ứng dụng ngân hàng, quét mã và chuyển đúng số tiền/nội dung.
+                            Đơn hàng được xác nhận sau khi TECHZONE nhận được thanh toán.
+                        </p>
+                    @else
+                        <p>Chưa cấu hình tài khoản VietQR. Nhân viên sẽ gửi thông tin tài khoản sau khi xác nhận đơn hàng.</p>
+                    @endif
+                </div>
+            @endif
 
             <div style="text-align:center;margin-top:26px">
                 <a href="{{ route('home') }}" class="btn btn-primary">Tiếp tục mua sắm</a>

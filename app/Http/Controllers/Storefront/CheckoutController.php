@@ -7,6 +7,7 @@ use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\Product;
 use App\Services\CartService;
+use App\Services\VietQrService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -131,7 +132,7 @@ class CheckoutController extends Controller
             ->with('order_code', $order->code);
     }
 
-    public function success(Request $request, string $code)
+    public function success(Request $request, string $code, VietQrService $vietQr)
     {
         $order = Order::query()->with('items')->where('code', $code)->firstOrFail();
 
@@ -140,7 +141,10 @@ class CheckoutController extends Controller
 
         abort_unless($ownsOrder || $fromCheckout, 403);
 
-        return view('checkout-success', compact('order'));
+        $vietQrUrl = $order->payment_method === 'bank' ? $vietQr->qrUrl($order) : null;
+        $vietQrBank = $vietQr->bankDetails();
+
+        return view('checkout-success', compact('order', 'vietQrUrl', 'vietQrBank'));
     }
 
     private function shippingFee(float $subtotal): float

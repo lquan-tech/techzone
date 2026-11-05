@@ -48,6 +48,15 @@ class Order extends Model
         return self::STATUSES[$this->status] ?? $this->status;
     }
 
+    public function paymentMethodLabel(): string
+    {
+        return match ($this->payment_method) {
+            'cod' => 'Khi nhận hàng (COD)',
+            'bank' => 'Chuyển khoản ngân hàng / VietQR',
+            default => $this->payment_method,
+        };
+    }
+
     public function scopeRecent($query)
     {
         return $query->latest();

@@ -73,8 +73,8 @@
                         <label class="payment-option">
                             <input type="radio" name="payment_method" value="bank" @checked(old('payment_method') === 'bank')>
                             <div>
-                                <strong>Chuyển khoản ngân hàng</strong>
-                                <span>Nhân viên sẽ gửi thông tin tài khoản sau khi xác nhận đơn.</span>
+                                <strong>Chuyển khoản ngân hàng / VietQR</strong>
+                                <span>Quét mã QR và chuyển khoản sau khi đặt hàng.</span>
                             </div>
                         </label>
                     </div>

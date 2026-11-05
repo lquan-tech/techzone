@@ -14,6 +14,7 @@ Website thương mại điện tử bán **laptop, MacBook, điện thoại, tab
 - [Cài đặt nhanh](#cài-đặt-nhanh)
 - [Cấu hình `.env` quan trọng](#cấu-hình-env-quan-trọng)
 - [Tài khoản demo](#tài-khoản-demo)
+- [Thanh toán VietQR](#thanh-toán-vietqr)
 - [Đăng nhập Google / Facebook](#đăng-nhập-google--facebook)
 - [Dữ liệu & hình ảnh sản phẩm](#dữ-liệu--hình-ảnh-sản-phẩm)
 - [Các lệnh hay dùng](#các-lệnh-hay-dùng)
@@ -32,7 +33,7 @@ Website thương mại điện tử bán **laptop, MacBook, điện thoại, tab
 - **Chi tiết sản phẩm**: giá/khuyến mãi, tồn kho, thông số, mô tả, đánh giá, sản phẩm liên quan.
 - **Tìm kiếm**: theo tên, SKU, mô tả; gợi ý sản phẩm ngay khi gõ (AJAX).
 - **Giỏ hàng**: thêm/sửa/xoá, giữ giỏ cho khách vãng lai và tự gộp giỏ khi đăng nhập.
-- **Thanh toán**: thông tin nhận hàng, COD/chuyển khoản, mã giảm giá, trừ kho an toàn, tạo mã đơn.
+- **Thanh toán**: thông tin nhận hàng, COD, chuyển khoản ngân hàng qua VietQR, mã giảm giá, trừ kho an toàn, tạo mã đơn.
 - **Tài khoản**: đăng ký, đăng nhập, đăng xuất, xem lịch sử đơn hàng.
 - **Blog**: danh sách và chi tiết bài viết.
 - **Trợ lý AI**: chat tư vấn sản phẩm theo nhu cầu/ngân sách, có chế độ trả lời theo quy tắc khi chưa cấu hình API key.
@@ -190,6 +191,47 @@ Mã giảm giá mẫu:
 
 - `WELCOME10` — giảm 10%, tối đa 500.000₫
 - `FREESHIP` — giảm 200.000₫
+
+---
+
+## Thanh toán VietQR
+
+Website hỗ trợ 2 hình thức:
+
+- **COD**: thanh toán khi nhận hàng.
+- **Chuyển khoản ngân hàng / VietQR**: sau khi đặt hàng, trang thành công hiển thị mã QR, số tài khoản, số tiền và nội dung chuyển khoản.
+
+### Cấu hình
+
+Thêm vào `.env` (local) hoặc biến môi trường trên Railway:
+
+```dotenv
+VIETQR_BANK_ID=970436
+VIETQR_ACCOUNT_NO=0123456789
+VIETQR_ACCOUNT_NAME=TECHZONE
+VIETQR_TEMPLATE=compact2
+```
+
+- `VIETQR_BANK_ID`: mã BIN ngân hàng (6 chữ số), ví dụ:
+  - Vietcombank: `970436`
+  - Techcombank: `970407`
+  - MB Bank: `970422`
+  - ACB: `970416`
+  - BIDV: `970418`
+  - VietinBank: `970415`
+  - TPBank: `970423`
+  - VPBank: `970432`
+- `VIETQR_ACCOUNT_NO`: số tài khoản nhận tiền.
+- `VIETQR_ACCOUNT_NAME`: tên chủ tài khoản (viết hoa, không dấu).
+- `VIETQR_TEMPLATE`: `compact2` (mặc định) hoặc `qr_only`.
+
+Nếu chưa điền `VIETQR_BANK_ID` / `VIETQR_ACCOUNT_NO`, trang thành công vẫn hiển thị thông báo nhân viên sẽ gửi thông tin tài khoản.
+
+> VietQR chỉ hiển thị mã QR để khách chuyển khoản; hệ thống **chưa tự động xác nhận** thanh toán. Admin cần đối soát và cập nhật trạng thái đơn hàng.
+
+### MoMo
+
+MoMo cần tài khoản merchant/partner chính thức (`partnerCode`, `accessKey`, `secretKey`) và API tạo payment + webhook xác nhận. Repo hiện chưa tích hợp MoMo; nếu có bộ credentials, có thể bổ sung sau.
 
 ---
 

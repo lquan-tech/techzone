@@ -53,6 +53,13 @@ return [
         ),
     ],
 
+    'vietqr' => [
+        'bank_id' => env('VIETQR_BANK_ID'),
+        'account_no' => env('VIETQR_ACCOUNT_NO'),
+        'account_name' => env('VIETQR_ACCOUNT_NAME', 'TECHZONE'),
+        'template' => env('VIETQR_TEMPLATE', 'compact2'),
+    ],
+
     'ai' => [
         'base_url' => env('AI_BASE_URL', 'https://api.deepseek.com/v1'),
         'api_key' => env('AI_API_KEY'),
