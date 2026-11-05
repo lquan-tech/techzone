@@ -379,6 +379,8 @@ php artisan catalog:import-ttc --per-category=100
 
 Lệnh bỏ qua sản phẩm trùng tên nên chạy lại không bị nhân đôi. Lưu ý: `migrate:fresh --seed` chỉ tạo 18 sản phẩm mẫu; sau khi seed lại, chạy lệnh trên để nạp đủ catalog.
 
+Trên Railway, catalog được nạp tự động từ `database/dumps/catalog.sql` bằng `php artisan catalog:import-sql`, không cần chạy lệnh import qua mạng.
+
 ### Ảnh thật cho sản phẩm
 
 **Cách 1 — qua trang quản trị**
@@ -605,15 +607,19 @@ https://techzone-production.up.railway.app/auth/facebook/callback
 
 ### 6. Seed dữ liệu
 
-Entrypoint tự chạy `php artisan migrate --seed` khi container khởi động. Seeder có guard nên không tạo trùng khi redeploy.
+Entrypoint tự chạy khi container khởi động:
 
-Muốn nạp đủ catalog 600+ sản phẩm, mở **Railway Shell** của service web và chạy:
+- `php artisan migrate --seed` — tạo bảng + dữ liệu mẫu (18 sản phẩm)
+- `php artisan catalog:import-sql` — nếu catalog còn ít hơn 100 sản phẩm, tự import `database/dumps/catalog.sql` (609 sản phẩm kèm ảnh thật)
+- `php artisan products:missing-images` — sinh ảnh SVG cho sản phẩm nào bị thiếu file thumbnail
+
+Lần deploy đầu sẽ tự có đủ 609 sản phẩm. Các lần redeploy sau command kiểm tra thấy đã đủ nên bỏ qua, không ghi đè dữ liệu.
+
+Muốn import lại catalog từ đầu:
 
 ```bash
-php artisan catalog:import-ttc --per-category=100
+php artisan catalog:import-sql --force
 ```
-
-Hoặc import file SQL dump từ máy local vào MySQL của Railway.
 
 ### 7. Lưu ý khi vận hành
 

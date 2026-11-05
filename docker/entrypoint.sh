@@ -18,6 +18,9 @@ while ! php artisan migrate --force --seed --no-interaction; do
     sleep 2
 done
 
+echo "==> Importing full catalog if needed..."
+php artisan catalog:import-sql
+
 echo "==> Generating missing product images..."
 php artisan products:missing-images
 
