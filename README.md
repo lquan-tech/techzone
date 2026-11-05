@@ -582,12 +582,19 @@ Thêm OAuth khi deploy thật:
 ```dotenv
 GOOGLE_CLIENT_ID=...
 GOOGLE_CLIENT_SECRET=...
-GOOGLE_REDIRECT_URI="${APP_URL}/auth/google/callback"
 
 FACEBOOK_CLIENT_ID=...
 FACEBOOK_CLIENT_SECRET=...
-FACEBOOK_REDIRECT_URI="${APP_URL}/auth/facebook/callback"
 ```
+
+> **Lưu ý:** trên Railway, không đặt `GOOGLE_REDIRECT_URI="${APP_URL}/..."` vì Railway không tự expand `${APP_URL}` như file `.env`. Nếu muốn đặt riêng, dùng URL đầy đủ, ví dụ:
+>
+> ```dotenv
+> GOOGLE_REDIRECT_URI=https://techzone-production-d4b5.up.railway.app/auth/google/callback
+> FACEBOOK_REDIRECT_URI=https://techzone-production-d4b5.up.railway.app/auth/facebook/callback
+> ```
+>
+> Nếu bỏ trống hai biến này, Laravel sẽ tự dùng `APP_URL` + `/auth/google|facebook/callback`.
 
 ### 4. Tạo domain và cập nhật APP_URL
 

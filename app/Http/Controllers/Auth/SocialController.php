@@ -23,7 +23,7 @@ class SocialController extends Controller
         if (! $this->configured($provider)) {
             return redirect()->route('login')->with(
                 'error',
-                'Chưa cấu hình '.$this->label($provider).' OAuth. Thêm client ID/secret vào .env rồi thử lại.'
+                'Chưa cấu hình '.$this->label($provider).' OAuth. Thêm client ID/secret vào biến môi trường (Railway/VPS) hoặc .env rồi thử lại.'
             );
         }
 
