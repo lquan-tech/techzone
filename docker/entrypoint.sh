@@ -18,6 +18,9 @@ while ! php artisan migrate --force --seed --no-interaction; do
     sleep 2
 done
 
+echo "==> Generating missing product images..."
+php artisan products:missing-images
+
 echo "==> Caching config, routes and views..."
 php artisan config:cache
 php artisan route:cache
