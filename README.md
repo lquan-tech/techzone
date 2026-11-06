@@ -229,6 +229,16 @@ Nếu chưa điền `VIETQR_BANK_ID` / `VIETQR_ACCOUNT_NO`, trang thành công v
 
 > VietQR chỉ hiển thị mã QR để khách chuyển khoản; hệ thống **chưa tự động xác nhận** thanh toán. Admin cần đối soát và cập nhật trạng thái đơn hàng.
 
+### Nâng cấp lên API VietQR chính thức
+
+Trang web đang dùng ảnh QR miễn phí từ `img.vietqr.io`. Nếu bạn có tài khoản merchant tại [vietqr.vn](https://vietqr.vn/merchant/request), có thể dùng API chính thức (`dev.vietqr.org` cho sandbox, `api.vietqr.org` cho production) để:
+
+- Tạo QR động theo từng đơn hàng
+- Nhận callback biến động số dư và tự động xác nhận thanh toán
+- Đối soát giao dịch qua API Transaction Sync
+
+API chính thức cần bộ credentials do VietQR cấp (username/password Basic Auth, access token, secret/checksum) và một URL callback HTTPS công khai. Repo chưa tích hợp sẵn vì cần tài khoản merchant thực tế.
+
 ### MoMo
 
 MoMo cần tài khoản merchant/partner chính thức (`partnerCode`, `accessKey`, `secretKey`) và API tạo payment + webhook xác nhận. Repo hiện chưa tích hợp MoMo; nếu có bộ credentials, có thể bổ sung sau.
