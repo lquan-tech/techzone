@@ -21,9 +21,6 @@ done
 echo "==> Importing full catalog if needed..."
 php artisan catalog:import-sql
 
-echo "==> Ensuring test QR product..."
-php artisan catalog:ensure-test-product
-
 echo "==> Generating missing product images..."
 php artisan products:missing-images
 
