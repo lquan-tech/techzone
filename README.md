@@ -227,6 +227,16 @@ VIETQR_TEMPLATE=compact2
 
 Nếu chưa điền `VIETQR_BANK_ID` / `VIETQR_ACCOUNT_NO`, trang thành công vẫn hiển thị thông báo nhân viên sẽ gửi thông tin tài khoản.
 
+### Sản phẩm test QR
+
+Entrypoint tự tạo sản phẩm test giá **10.000₫**:
+
+```text
+/san-pham/test-qr-10k
+```
+
+Sản phẩm nằm trong danh mục **Phụ kiện**. Lưu ý phí giao hàng mặc định là 50.000₫ cho đơn dưới 5 triệu, nên tổng đơn test sẽ là **60.000₫**. Mã QR sẽ hiển thị đúng số tiền này.
+
 > VietQR chỉ hiển thị mã QR để khách chuyển khoản; hệ thống **chưa tự động xác nhận** thanh toán. Admin cần đối soát và cập nhật trạng thái đơn hàng.
 
 ### Nâng cấp lên API VietQR chính thức
