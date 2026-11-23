@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', $product->name.' — TECHZONE')
-@section('meta_description', $product->short_description)
+@section('meta_description', $product->short_description ?? $product->name)
 
 @section('content')
     <div class="container page">
@@ -36,11 +36,23 @@
             </div>
 
             <div>
+                @php
+                    $reviewsCount = $reviewsCount ?? $product->approvedReviews->count();
+                    $filledTopStars = $reviewsCount > 0 ? max(1, min(5, (int) round($rating))) : 0;
+                    $starLabels = [
+                        1 => 'Rất tệ',
+                        2 => 'Tệ',
+                        3 => 'Bình thường',
+                        4 => 'Hài lòng',
+                        5 => 'Tuyệt vời',
+                    ];
+                    $selectedRating = (int) old('rating', $userReview->rating ?? 5);
+                @endphp
                 <h1 class="product-title">{{ $product->name }}</h1>
-                <div class="product-rating">
-                    ★★★★★
-                    <span>{{ $rating > 0 ? $rating.'/5' : 'Chưa có đánh giá' }} · {{ $product->approvedReviews->count() }} nhận xét</span>
-                </div>
+                <a href="#danh-gia" class="product-rating">
+                    <span class="stars {{ $reviewsCount === 0 ? 'stars-empty' : '' }}" aria-hidden="true">{{ str_repeat('★', $filledTopStars) }}{{ str_repeat('☆', 5 - $filledTopStars) }}</span>
+                    <span>{{ $reviewsCount > 0 ? number_format($rating, 1).'/5' : 'Chưa có đánh giá' }} · {{ $reviewsCount }} nhận xét</span>
+                </a>
 
                 <div class="detail-price">
                     <strong>{{ number_format($product->final_price, 0, ',', '.') }}₫</strong>
@@ -77,7 +89,6 @@
                 <ul class="policy-list">
                     <li>Bảo hành {{ $product->warranty_months }} tháng chính hãng</li>
                     <li>Đổi mới trong 7 ngày nếu lỗi nhà sản xuất</li>
-                    <li>Miễn phí giao hàng cho đơn từ 5.000.000₫</li>
                     <li>Hỗ trợ trả góp 0% qua thẻ tín dụng</li>
                 </ul>
             </div>
@@ -106,20 +117,113 @@
             <div class="article-body">{!! $product->description !!}</div>
         </section>
 
-        <section class="tab-section">
-            <h2>Đánh giá ({{ $product->approvedReviews->count() }})</h2>
-            @forelse($product->approvedReviews as $review)
-                <div class="review">
-                    <div class="review-head">
-                        <strong>{{ $review->name }}</strong>
-                        <span class="stars">{{ str_repeat('★', $review->rating) }}{{ str_repeat('☆', 5 - $review->rating) }}</span>
-                        <span class="cart-sub">{{ $review->created_at->format('d/m/Y') }}</span>
+        <section class="tab-section" id="danh-gia">
+            <h2>Đánh giá &amp; nhận xét ({{ $reviewsCount }})</h2>
+
+            <div class="rating-overview">
+                <div class="rating-summary-score">
+                    <div class="rating-big">
+                        <strong>{{ $reviewsCount > 0 ? number_format($rating, 1) : '0.0' }}</strong><span>/5</span>
                     </div>
-                    <p>{{ $review->comment }}</p>
+                    <div class="rating-stars-lg {{ $reviewsCount === 0 ? 'stars-empty' : '' }}" aria-hidden="true">
+                        {{ str_repeat('★', $filledTopStars) }}{{ str_repeat('☆', 5 - $filledTopStars) }}
+                    </div>
+                    <p class="cart-sub">{{ $reviewsCount > 0 ? $reviewsCount.' đánh giá từ khách hàng' : 'Hãy là người đầu tiên đánh giá' }}</p>
                 </div>
-            @empty
-                <p class="cart-sub">Chưa có đánh giá nào cho sản phẩm này.</p>
-            @endforelse
+
+                <div class="rating-bars">
+                    @for($star = 5; $star >= 1; $star--)
+                        @php
+                            $bar = $ratingBreakdown[$star] ?? ['count' => 0, 'percent' => 0];
+                        @endphp
+                        <div class="rating-bar-row">
+                            <span class="rating-bar-label">{{ $star }} <span class="star-icon">★</span></span>
+                            <div class="rating-bar-track" role="progressbar" aria-valuenow="{{ $bar['percent'] }}" aria-valuemin="0" aria-valuemax="100">
+                                <div class="rating-bar-fill" style="width: {{ $bar['percent'] }}%"></div>
+                            </div>
+                            <span class="rating-bar-count">{{ $bar['count'] }} đánh giá ({{ $bar['percent'] }}%)</span>
+                        </div>
+                    @endfor
+                </div>
+            </div>
+
+            <div class="review-form-card">
+                <h3>{{ isset($userReview) && $userReview ? 'Cập nhật đánh giá của bạn' : 'Đánh giá sản phẩm này' }}</h3>
+                <form method="POST" action="{{ route('product.reviews.store', $product) }}" class="review-form" data-review-form>
+                    @csrf
+
+                    <div class="star-picker-wrap" data-star-picker>
+                        <span class="star-picker-title">Chọn mức đánh giá:</span>
+                        <div class="star-picker" role="radiogroup" aria-label="Chọn số sao đánh giá">
+                            @foreach($starLabels as $val => $label)
+                                <label class="star-option {{ $val <= $selectedRating ? 'is-active' : '' }}" data-star-value="{{ $val }}" data-star-label="{{ $label }}" title="{{ $val }} sao - {{ $label }}">
+                                    <input type="radio" name="rating" value="{{ $val }}" @checked($selectedRating === $val)>
+                                    <span class="star-glyph" aria-hidden="true">★</span>
+                                    <span class="sr-only">{{ $val }} sao ({{ $label }})</span>
+                                </label>
+                            @endforeach
+                        </div>
+                        <span class="star-picker-badge" data-star-caption>{{ $selectedRating }} sao — {{ $starLabels[$selectedRating] ?? 'Tuyệt vời' }}</span>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-field">
+                            <label for="review_name">Họ và tên <span class="req">*</span></label>
+                            <input
+                                type="text"
+                                id="review_name"
+                                name="name"
+                                value="{{ old('name', $userReview->name ?? auth()->user()?->name) }}"
+                                placeholder="Nhập họ tên của bạn"
+                                maxlength="100"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-field full">
+                            <label for="review_comment">Nhận xét về sản phẩm</label>
+                            <textarea
+                                id="review_comment"
+                                name="comment"
+                                rows="3"
+                                maxlength="1000"
+                                placeholder="Chia sẻ cảm nhận thực tế của bạn về thiết kế, hiệu năng, thời lượng pin... (không bắt buộc)"
+                            >{{ old('comment', $userReview->comment ?? '') }}</textarea>
+                        </div>
+                    </div>
+
+                    <div class="review-form-actions">
+                        <button type="submit" class="btn btn-primary">
+                            {{ isset($userReview) && $userReview ? 'Cập nhật đánh giá' : 'Gửi đánh giá 5 sao' }}
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="review-list">
+                @forelse($product->approvedReviews as $review)
+                    <div class="review">
+                        <div class="review-avatar" aria-hidden="true">
+                            {{ mb_strtoupper(mb_substr(trim($review->name), 0, 1)) ?: 'K' }}
+                        </div>
+                        <div class="review-content">
+                            <div class="review-head">
+                                <strong>{{ $review->name }}</strong>
+                                <span class="stars" aria-label="{{ $review->rating }} trên 5 sao">{{ str_repeat('★', $review->rating) }}{{ str_repeat('☆', 5 - $review->rating) }}</span>
+                                <span class="rating-tag">{{ $starLabels[$review->rating] ?? '' }}</span>
+                                <span class="cart-sub">{{ $review->created_at?->format('d/m/Y') }}</span>
+                            </div>
+                            @if($review->comment)
+                                <p>{{ $review->comment }}</p>
+                            @else
+                                <p class="review-no-comment">Đã đánh giá {{ $review->rating }}/5 sao.</p>
+                            @endif
+                        </div>
+                    </div>
+                @empty
+                    <p class="cart-sub">Chưa có đánh giá nào cho sản phẩm này. Hãy là người đầu tiên đánh giá!</p>
+                @endforelse
+            </div>
         </section>
 
         @if($related->isNotEmpty())

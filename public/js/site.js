@@ -30,6 +30,60 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         }
     });
+
+    document.querySelectorAll('[data-star-picker]').forEach(function (pickerWrap) {
+        const options = Array.from(pickerWrap.querySelectorAll('.star-option'));
+        const caption = pickerWrap.querySelector('[data-star-caption]');
+
+        if (options.length === 0) return;
+
+        function getSelectedValue() {
+            const checked = pickerWrap.querySelector('input[name="rating"]:checked');
+            return checked ? parseInt(checked.value, 10) : 5;
+        }
+
+        function renderStars(activeVal, isHover) {
+            let activeLabel = '';
+            options.forEach(function (opt) {
+                const val = parseInt(opt.getAttribute('data-star-value') || '0', 10);
+                if (val === activeVal) {
+                    activeLabel = opt.getAttribute('data-star-label') || '';
+                }
+                opt.classList.toggle('is-active', !isHover && val <= activeVal);
+                opt.classList.toggle('is-hovered', isHover && val <= activeVal);
+            });
+
+            if (caption && activeVal > 0) {
+                caption.textContent = activeVal + ' sao — ' + activeLabel;
+            }
+        }
+
+        options.forEach(function (opt) {
+            const val = parseInt(opt.getAttribute('data-star-value') || '5', 10);
+            const input = opt.querySelector('input[name="rating"]');
+
+            opt.addEventListener('mouseenter', function () {
+                renderStars(val, true);
+            });
+
+            opt.addEventListener('click', function () {
+                if (input) {
+                    input.checked = true;
+                }
+                renderStars(val, false);
+            });
+
+            if (input) {
+                input.addEventListener('change', function () {
+                    renderStars(getSelectedValue(), false);
+                });
+            }
+        });
+
+        pickerWrap.addEventListener('mouseleave', function () {
+            renderStars(getSelectedValue(), false);
+        });
+    });
 });
 /* ---------- AJAX: live search + add-to-cart ---------- */
 document.addEventListener('DOMContentLoaded', function () {

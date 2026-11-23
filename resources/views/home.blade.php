@@ -131,7 +131,7 @@
                         <circle cx="17.5" cy="18" r="1.6"/>
                     </svg>
                 </span>
-                <div><strong>Giao hàng toàn quốc</strong><span>Miễn phí từ 5 triệu</span></div>
+                <div><strong>Giao hàng toàn quốc</strong><span>Nhanh chóng &amp; an toàn</span></div>
             </div>
             <div class="trust-item">
                 <span class="trust-icon">
@@ -152,24 +152,6 @@
         <div class="product-grid">
             @foreach($newest as $product)
                 @include('partials.product-card', ['product' => $product])
-            @endforeach
-        </div>
-    </section>
-
-    <section class="container section">
-        <div class="section-head">
-            <h2>Tư vấn &amp; thủ thuật</h2>
-        </div>
-        <div class="post-grid">
-            @foreach($posts as $post)
-                <article class="post-card">
-                    <a href="{{ route('post.show', $post) }}" class="post-cover">TECHZONE Blog</a>
-                    <div class="post-body">
-                        <h3><a href="{{ route('post.show', $post) }}">{{ $post->title }}</a></h3>
-                        <p>{{ $post->excerpt }}</p>
-                        <span class="date">{{ $post->published_at?->format('d/m/Y') }}</span>
-                    </div>
-                </article>
             @endforeach
         </div>
     </section>

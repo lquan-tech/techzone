@@ -12,6 +12,7 @@ class ProductController extends Controller
         $products = Product::query()
             ->with(['brand', 'category'])
             ->withCount('images')
+            ->withRatingStats()
             ->orderBy('name')
             ->paginate(20);
 

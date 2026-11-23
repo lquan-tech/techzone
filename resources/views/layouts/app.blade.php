@@ -18,11 +18,8 @@
 <body>
 <div class="topbar">
     <div class="container topbar-inner">
-        <span>Miễn phí giao hàng cho đơn từ 5.000.000₫</span>
         <span class="topbar-links">
             <a href="{{ route('account.orders') }}">Đơn hàng của tôi</a>
-            <span class="dot">·</span>
-            <a href="tel:0898143789">Hotline: 0898 143 789</a>
         </span>
     </div>
 </div>
@@ -39,11 +36,6 @@
             <input type="search" name="q" value="{{ request('q') }}" placeholder="Bạn cần tìm laptop, macbook, điện thoại...?" aria-label="Tìm kiếm sản phẩm">
             <button type="submit">Tìm kiếm</button>
         </form>
-
-        <a class="header-hotline" href="tel:0898143789">
-            <span class="small">Hotline CSKH</span>
-            <strong>0898 143 789</strong>
-        </a>
 
         <a class="header-cart" href="{{ route('cart.index') }}">
             <span class="small">Giỏ hàng</span>
@@ -114,7 +106,8 @@
         <div>
             <a href="{{ route('home') }}" class="logo logo-light">TECH<span>ZONE</span></a>
             <p class="footer-text">Hệ thống bán lẻ laptop, MacBook, điện thoại và tablet chính hãng. Bảo hành minh bạch, hỗ trợ trả góp 0%.</p>
-            <p class="footer-text"><strong>Hotline:</strong> 0898 143 789<br><strong>Email:</strong> cskh@techzone.test</p>
+            <p class="footer-text"><strong>Email:</strong> cskh@techzone.test</p>
+            <p class="footer-text small">Giấy phép ĐKKD số 0100000000 do Sở KH&amp;ĐT cấp.</p>
         </div>
         <div>
             <h4>Danh mục</h4>
@@ -123,24 +116,6 @@
                     <li><a href="{{ route('category.show', $category) }}">{{ $category->name }}</a></li>
                 @endforeach
             </ul>
-        </div>
-        <div>
-            <h4>Chính sách</h4>
-            <ul class="footer-links">
-                <li><a href="#">Bảo hành &amp; đổi trả</a></li>
-                <li><a href="#">Vận chuyển</a></li>
-                <li><a href="#">Thanh toán</a></li>
-                <li><a href="#">Bảo mật thông tin</a></li>
-            </ul>
-        </div>
-        <div>
-            <h4>Kết nối</h4>
-            <ul class="footer-links">
-                <li><a href="#">Facebook</a></li>
-                <li><a href="#">YouTube</a></li>
-                <li><a href="#">Zalo</a></li>
-            </ul>
-            <p class="footer-text small">Giấy phép ĐKKD số 0100000000 do Sở KH&amp;ĐT cấp.</p>
         </div>
     </div>
     <div class="footer-bottom">

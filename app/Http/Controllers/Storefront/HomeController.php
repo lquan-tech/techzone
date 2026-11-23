@@ -24,6 +24,7 @@ class HomeController extends Controller
             ->active()
             ->featured()
             ->with(['brand', 'category'])
+            ->withRatingStats()
             ->latest()
             ->take(8)
             ->get();
@@ -32,6 +33,7 @@ class HomeController extends Controller
             ->active()
             ->whereNotIn('id', $featured->pluck('id'))
             ->with(['brand', 'category'])
+            ->withRatingStats()
             ->latest()
             ->take(8)
             ->get();
@@ -49,8 +51,6 @@ class HomeController extends Controller
             ->orderBy('name')
             ->get();
 
-        $posts = Post::query()->published()->latest('published_at')->take(3)->get();
-
-        return view('home', compact('categories', 'featured', 'newest', 'posts', 'heroProduct', 'brands'));
+        return view('home', compact('categories', 'featured', 'newest', 'heroProduct', 'brands'));
     }
 }

@@ -18,6 +18,7 @@
 
         <nav class="admin-nav">
             <a href="{{ route('admin.products.index') }}" class="@if(request()->routeIs('admin.products.*')) active @endif">Sản phẩm</a>
+            <a href="{{ route('admin.reviews.index') }}" class="@if(request()->routeIs('admin.reviews.*')) active @endif">Đánh giá</a>
             <a href="{{ route('home') }}" target="_blank" rel="noopener">Xem shop ↗</a>
         </nav>
 

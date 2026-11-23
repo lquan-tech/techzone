@@ -18,7 +18,8 @@ class CategoryController extends Controller
         $query = Product::query()
             ->active()
             ->whereIn('category_id', $category->descendantIds())
-            ->with(['brand', 'category']);
+            ->with(['brand', 'category'])
+            ->withRatingStats();
 
         if ($brands = array_filter((array) $request->query('brand', []))) {
             $query->whereHas('brand', fn ($q) => $q->whereIn('slug', $brands));
@@ -42,6 +43,7 @@ class CategoryController extends Controller
             'price_asc' => $query->orderByRaw('COALESCE(NULLIF(sale_price, 0), price) asc'),
             'price_desc' => $query->orderByRaw('COALESCE(NULLIF(sale_price, 0), price) desc'),
             'bestseller' => $query->orderByDesc('sold_count'),
+            'top_rated' => $query->orderByDesc('approved_reviews_avg_rating')->orderByDesc('approved_reviews_count'),
             default => $query->latest(),
         };
 

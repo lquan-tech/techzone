@@ -83,7 +83,6 @@
                     </div>
 
                     <a href="{{ route('checkout.index') }}" class="btn btn-primary btn-block btn-lg">Tiến hành thanh toán</a>
-                    <p class="summary-note">Miễn phí giao hàng cho đơn từ 5.000.000₫</p>
                     <a href="{{ route('home') }}" class="btn btn-outline btn-block">Tiếp tục mua sắm</a>
                 </aside>
             </div>

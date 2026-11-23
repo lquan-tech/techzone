@@ -2,6 +2,9 @@
     $price = $product->final_price;
     $original = (float) $product->price;
     $displayName = trim(explode('|', $product->name)[0]) ?: $product->name;
+    $avgRating = $product->average_rating;
+    $revCount = $product->reviews_count;
+    $filledStars = $revCount > 0 ? max(1, min(5, (int) round($avgRating))) : 0;
 @endphp
 <article class="product-card">
     <a href="{{ route('product.show', $product) }}" class="product-thumb">
@@ -20,6 +23,16 @@
     <div class="product-body">
         <a class="product-name" href="{{ route('product.show', $product) }}" title="{{ $product->name }}">{{ $displayName }}</a>
         <div class="product-meta">{{ $product->category?->name }}</div>
+        <a href="{{ route('product.show', $product) }}#danh-gia" class="product-card-rating" title="{{ $revCount > 0 ? 'Đánh giá '.$avgRating.'/5 ('.$revCount.' nhận xét)' : 'Đánh giá sản phẩm này' }}">
+            <span class="stars {{ $revCount === 0 ? 'stars-empty' : '' }}" aria-hidden="true">{{ str_repeat('★', $filledStars) }}{{ str_repeat('☆', 5 - $filledStars) }}</span>
+            <span class="rating-meta">
+                @if($revCount > 0)
+                    <strong>{{ number_format($avgRating, 1) }}</strong> <span>({{ $revCount }})</span>
+                @else
+                    <span>Đánh giá</span>
+                @endif
+            </span>
+        </a>
         <div class="product-price">
             <strong>{{ number_format($price, 0, ',', '.') }}₫</strong>
             @if($original > $price)

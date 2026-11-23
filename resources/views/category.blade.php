@@ -70,6 +70,7 @@
                             <option value="price_asc" @selected($filters['sort'] === 'price_asc')>Giá thấp → cao</option>
                             <option value="price_desc" @selected($filters['sort'] === 'price_desc')>Giá cao → thấp</option>
                             <option value="bestseller" @selected($filters['sort'] === 'bestseller')>Bán chạy</option>
+                            <option value="top_rated" @selected($filters['sort'] === 'top_rated')>Đánh giá cao</option>
                         </select>
                         <button type="submit" class="btn btn-outline">Lọc</button>
                     </form>

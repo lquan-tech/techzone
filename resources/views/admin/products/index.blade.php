@@ -18,6 +18,7 @@
                 <th>Sản phẩm</th>
                 <th>Danh mục</th>
                 <th>Giá bán</th>
+                <th>Đánh giá</th>
                 <th>Kho</th>
                 <th>Ảnh</th>
                 <th></th>
@@ -39,6 +40,14 @@
                     </td>
                     <td>{{ $product->category?->name }}</td>
                     <td>{{ number_format($product->final_price, 0, ',', '.') }}₫</td>
+                    <td>
+                        @if($product->reviews_count > 0)
+                            <span style="color:#f59e0b;font-weight:700;">★ {{ number_format($product->average_rating, 1) }}</span>
+                            <span class="admin-muted">({{ $product->reviews_count }})</span>
+                        @else
+                            <span class="admin-muted">—</span>
+                        @endif
+                    </td>
                     <td>{{ $product->stock }}</td>
                     <td>{{ $product->images_count }}</td>
                     <td><a class="btn btn-outline" href="{{ route('admin.products.images', $product) }}">Quản lý ảnh</a></td>

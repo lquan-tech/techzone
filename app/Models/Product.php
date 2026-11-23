@@ -52,7 +52,44 @@ class Product extends Model
 
     public function approvedReviews(): HasMany
     {
-        return $this->reviews()->where('is_approved', true);
+        return $this->reviews()->where('is_approved', true)->latest();
+    }
+
+    protected function averageRating(): Attribute
+    {
+        return Attribute::get(function () {
+            if (array_key_exists('approved_reviews_avg_rating', $this->attributes)) {
+                return round((float) $this->attributes['approved_reviews_avg_rating'], 1);
+            }
+
+            if ($this->relationLoaded('approvedReviews')) {
+                return round((float) $this->approvedReviews->avg('rating'), 1);
+            }
+
+            return round((float) $this->approvedReviews()->avg('rating'), 1);
+        });
+    }
+
+    protected function reviewsCount(): Attribute
+    {
+        return Attribute::get(function () {
+            if (array_key_exists('approved_reviews_count', $this->attributes)) {
+                return (int) $this->attributes['approved_reviews_count'];
+            }
+
+            if ($this->relationLoaded('approvedReviews')) {
+                return $this->approvedReviews->count();
+            }
+
+            return $this->approvedReviews()->count();
+        });
+    }
+
+    public function scopeWithRatingStats(Builder $query): Builder
+    {
+        return $query
+            ->withAvg('approvedReviews', 'rating')
+            ->withCount('approvedReviews');
     }
 
     protected function finalPrice(): Attribute
