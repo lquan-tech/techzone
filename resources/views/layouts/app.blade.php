@@ -16,14 +16,6 @@
     <link rel="stylesheet" href="{{ asset('css/site.css') }}?v=1">
 </head>
 <body>
-<div class="topbar">
-    <div class="container topbar-inner">
-        <span class="topbar-links">
-            <a href="{{ route('account.orders') }}">Đơn hàng của tôi</a>
-        </span>
-    </div>
-</div>
-
 <header class="site-header">
     <div class="container header-inner">
         <button type="button" class="menu-toggle" data-menu-toggle aria-label="Mở menu">
@@ -37,20 +29,32 @@
             <button type="submit">Tìm kiếm</button>
         </form>
 
-        <a class="header-cart" href="{{ route('cart.index') }}">
-            <span class="small">Giỏ hàng</span>
-            <strong>{{ $cartCount }} sản phẩm</strong>
+        <a class="header-cart" href="{{ route('cart.index') }}" title="Xem giỏ hàng">
+            <span class="cart-icon-wrap" aria-hidden="true">
+                <svg class="cart-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="9" cy="21" r="1"></circle>
+                    <circle cx="20" cy="21" r="1"></circle>
+                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                </svg>
+            </span>
+            <span class="cart-info">
+                <span class="cart-label">Giỏ hàng</span>
+                <strong>{{ $cartCount }} sản phẩm</strong>
+            </span>
         </a>
 
         <div class="header-account">
             @auth
                 <div class="header-user">
-                    <span class="small">Xin chào</span>
-                    <strong>{{ auth()->user()->name }}</strong>
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button type="submit" class="link-button">Đăng xuất</button>
-                    </form>
+                    <span class="small">Xin chào, <strong>{{ auth()->user()->name }}</strong></span>
+                    <div style="display:flex;gap:6px;align-items:center;font-size:12px;margin-top:2px">
+                        <a href="{{ route('account.orders') }}" style="color:var(--brand);font-weight:600">Đơn hàng</a>
+                        <span style="color:#cbd5e1">·</span>
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit" class="link-button">Đăng xuất</button>
+                        </form>
+                    </div>
                 </div>
             @else
                 <div class="header-auth-buttons">

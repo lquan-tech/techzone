@@ -138,19 +138,60 @@ p { margin: 0 0 1rem; }
 .search-form button:hover { background: var(--brand-dark); }
 
 .header-cart {
-    background: var(--brand-soft);
-    color: var(--brand-dark);
-    padding: 8px 14px;
-    border-radius: 10px;
-    display: flex;
-    flex-direction: column;
-    font-size: 12.5px;
-    line-height: 1.3;
+    background: #ffffff;
+    color: var(--ink);
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 6px 16px;
+    min-height: 44px;
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
     white-space: nowrap;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, .05);
+    transition: all .16s ease;
 }
 
-.header-cart strong { font-size: 13.5px; }
-.header-cart .small { color: var(--muted); }
+.header-cart:hover {
+    border-color: var(--brand);
+    color: var(--brand);
+    box-shadow: 0 3px 10px rgba(11, 99, 206, .12);
+}
+
+.cart-icon-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--brand);
+    flex-shrink: 0;
+}
+
+.cart-icon {
+    width: 22px;
+    height: 22px;
+    display: block;
+}
+
+.cart-info {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    line-height: 1.25;
+}
+
+.cart-label {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #1e293b;
+    letter-spacing: .2px;
+}
+
+.header-cart strong {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--brand);
+}
 
 .header-account {
     display: flex;
@@ -168,12 +209,13 @@ p { margin: 0 0 1rem; }
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 8px 14px;
-    border: 1px solid var(--line);
-    border-radius: 10px;
+    padding: 0 16px;
+    min-height: 44px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
     background: #fff;
     color: var(--ink);
-    font-size: 13px;
+    font-size: 13.5px;
     font-weight: 600;
     line-height: 1.3;
     transition: all .16s ease;
@@ -189,12 +231,13 @@ p { margin: 0 0 1rem; }
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 8px 14px;
-    border: 1px solid var(--brand);
-    border-radius: 10px;
+    padding: 0 16px;
+    min-height: 44px;
+    border: 1.5px solid var(--brand);
+    border-radius: 8px;
     background: var(--brand);
     color: #fff;
-    font-size: 13px;
+    font-size: 13.5px;
     font-weight: 600;
     line-height: 1.3;
     transition: all .16s ease;
