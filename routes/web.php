@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Account\OrderController;
+use App\Http\Controllers\Account\ProfileController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\ProductImageController as AdminProductImageController;
 use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
@@ -62,6 +63,9 @@ Route::post('/dang-xuat', [LoginController::class, 'destroy'])
     ->name('logout');
 
 Route::middleware('auth')->group(function () {
+    Route::get('/tai-khoan', [ProfileController::class, 'show'])->name('account.profile');
+    Route::put('/tai-khoan', [ProfileController::class, 'update'])->name('account.profile.update');
+    Route::put('/tai-khoan/doi-mat-khau', [ProfileController::class, 'updatePassword'])->name('account.password.update');
     Route::get('/tai-khoan/don-hang', [OrderController::class, 'index'])->name('account.orders');
 });
 

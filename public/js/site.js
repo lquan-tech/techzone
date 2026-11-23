@@ -8,6 +8,24 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    document.querySelectorAll('[data-user-menu-wrap]').forEach(function (wrap) {
+        const btn = wrap.querySelector('[data-user-menu-btn]');
+        if (!btn) return;
+
+        btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            const isOpen = wrap.classList.toggle('is-open');
+            btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+
+        document.addEventListener('click', function (e) {
+            if (!wrap.contains(e.target)) {
+                wrap.classList.remove('is-open');
+                btn.setAttribute('aria-expanded', 'false');
+            }
+        });
+    });
+
     document.querySelectorAll('[data-qty]').forEach(function (group) {
         const input = group.querySelector('input');
         const minus = group.querySelector('[data-qty-minus]');
