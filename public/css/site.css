@@ -137,9 +137,11 @@ p { margin: 0 0 1rem; }
 
 .search-form button:hover { background: var(--brand-dark); }
 
-.header-hotline,
-.header-cart,
-.header-account {
+.header-cart {
+    background: var(--brand-soft);
+    color: var(--brand-dark);
+    padding: 8px 14px;
+    border-radius: 10px;
     display: flex;
     flex-direction: column;
     font-size: 12.5px;
@@ -147,22 +149,74 @@ p { margin: 0 0 1rem; }
     white-space: nowrap;
 }
 
-.header-hotline strong,
-.header-cart strong,
-.header-account strong { font-size: 13.5px; }
+.header-cart strong { font-size: 13.5px; }
+.header-cart .small { color: var(--muted); }
 
-.header-hotline .small,
-.header-cart .small,
-.header-account .small { color: var(--muted); }
-
-.header-cart {
-    background: var(--brand-soft);
-    color: var(--brand-dark);
-    padding: 8px 14px;
-    border-radius: 10px;
+.header-account {
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
 }
 
-.header-account form { display: inline; }
+.header-auth-buttons {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-header-login {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 14px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+    transition: all .16s ease;
+}
+
+.btn-header-login:hover {
+    border-color: var(--brand);
+    color: var(--brand);
+    background: var(--brand-soft);
+}
+
+.btn-header-register {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 14px;
+    border: 1px solid var(--brand);
+    border-radius: 10px;
+    background: var(--brand);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+    transition: all .16s ease;
+}
+
+.btn-header-register:hover {
+    background: var(--brand-dark);
+    border-color: var(--brand-dark);
+    color: #fff;
+}
+
+.header-user {
+    display: flex;
+    flex-direction: column;
+    font-size: 12.5px;
+    line-height: 1.3;
+    white-space: nowrap;
+}
+
+.header-user strong { font-size: 13.5px; }
+.header-user .small { color: var(--muted); }
+.header-user form { display: inline; }
 
 .link-button {
     border: 0;

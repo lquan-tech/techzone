@@ -44,15 +44,19 @@
 
         <div class="header-account">
             @auth
-                <span class="small">Xin chào</span>
-                <strong>{{ auth()->user()->name }}</strong>
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button type="submit" class="link-button">Đăng xuất</button>
-                </form>
+                <div class="header-user">
+                    <span class="small">Xin chào</span>
+                    <strong>{{ auth()->user()->name }}</strong>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="link-button">Đăng xuất</button>
+                    </form>
+                </div>
             @else
-                <a href="{{ route('login') }}" class="small">Đăng nhập</a>
-                <a href="{{ route('register') }}"><strong>Đăng ký</strong></a>
+                <div class="header-auth-buttons">
+                    <a href="{{ route('login') }}" class="btn-header-login">Đăng nhập</a>
+                    <a href="{{ route('register') }}" class="btn-header-register">Đăng ký</a>
+                </div>
             @endauth
         </div>
     </div>
