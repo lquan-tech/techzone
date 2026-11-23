@@ -32,12 +32,6 @@
             @include('partials.social-login')
 
             <p class="auth-alt">Chưa có tài khoản? <a href="{{ route('register') }}">Đăng ký ngay</a></p>
-
-            <div class="auth-demo">
-                <strong>Tài khoản demo:</strong><br>
-                Khách: khach@techzone.test / Khach@12345<br>
-                Quản trị: admin@techzone.test / Admin@12345
-            </div>
         </div>
     </div>
 @endsection
