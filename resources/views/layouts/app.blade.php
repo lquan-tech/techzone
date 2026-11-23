@@ -106,8 +106,6 @@
         <div>
             <a href="{{ route('home') }}" class="logo logo-light">TECH<span>ZONE</span></a>
             <p class="footer-text">Hệ thống bán lẻ laptop, MacBook, điện thoại và tablet chính hãng. Bảo hành minh bạch, hỗ trợ trả góp 0%.</p>
-            <p class="footer-text"><strong>Email:</strong> cskh@techzone.test</p>
-            <p class="footer-text small">Giấy phép ĐKKD số 0100000000 do Sở KH&amp;ĐT cấp.</p>
         </div>
         <div>
             <h4>Danh mục</h4>
