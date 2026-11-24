@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600" role="img" aria-label="Lenovo IdeaPad Slim 5 14">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b2a5b"/>
+      <stop offset="100%" stop-color="#0b63ce"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <circle cx="700" cy="120" r="200" fill="#ffffff" opacity="0.07"/>
+  <circle cx="90" cy="540" r="180" fill="#ffffff" opacity="0.06"/>
+
+  <g><rect x="52" y="56" rx="16" width="162" height="32" fill="#ffffff" fill-opacity="0.16"/><text x="68" y="78" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600">Laptop Văn phòng</text></g>
+
+  <text x="52" y="260" fill="#ffffff" fill-opacity="0.8" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="600" letter-spacing="4">LENOVO</text>
+
+  <g><rect x="52" y="330" rx="12" width="198" height="56" fill="#ffffff" fill-opacity="0.14"/><text x="70" y="352" fill="#ffffff" fill-opacity="0.7" font-family="Segoe UI, Arial, sans-serif" font-size="12">CPU</text><text x="70" y="374" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="600">AMD Ryzen 7 7735HS</text></g><g><rect x="262" y="330" rx="12" width="150" height="56" fill="#ffffff" fill-opacity="0.14"/><text x="280" y="352" fill="#ffffff" fill-opacity="0.7" font-family="Segoe UI, Arial, sans-serif" font-size="12">RAM</text><text x="280" y="374" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="600">16GB LPDDR5</text></g><g><rect x="424" y="330" rx="12" width="150" height="56" fill="#ffffff" fill-opacity="0.14"/><text x="442" y="352" fill="#ffffff" fill-opacity="0.7" font-family="Segoe UI, Arial, sans-serif" font-size="12">Ổ cứng</text><text x="442" y="374" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="600">512GB SSD</text></g>
+
+  <text x="52" y="470" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="30" font-weight="700">Lenovo IdeaPad Slim 5 14</text>
+
+  <text x="700" y="540" fill="#ffffff" fill-opacity="0.45" font-family="Segoe UI, Arial, sans-serif" font-size="14">24 tháng bảo hành</text>
+</svg>

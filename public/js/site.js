@@ -8,6 +8,15 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    const filterToggle = document.querySelector('[data-filter-toggle]');
+    const filterSidebar = document.querySelector('[data-filter-sidebar]');
+    if (filterToggle && filterSidebar) {
+        filterToggle.addEventListener('click', function () {
+            const isOpen = filterSidebar.classList.toggle('is-open');
+            filterToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+    }
+
     document.querySelectorAll('[data-user-menu-wrap]').forEach(function (wrap) {
         const btn = wrap.querySelector('[data-user-menu-btn]');
         if (!btn) return;

@@ -70,30 +70,32 @@
                             <a href="{{ route('home') }}" class="btn btn-primary" style="margin-top:12px">Mua sắm ngay</a>
                         </div>
                     @else
-                        <table class="table">
-                            <thead>
-                            <tr>
-                                <th>Mã đơn</th>
-                                <th>Ngày đặt</th>
-                                <th>Sản phẩm</th>
-                                <th>Tổng tiền</th>
-                                <th>Trạng thái</th>
-                                <th></th>
-                            </tr>
-                            </thead>
-                            <tbody>
-                            @foreach($orders as $order)
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
                                 <tr>
-                                    <td><strong>{{ $order->code }}</strong></td>
-                                    <td>{{ $order->created_at->format('d/m/Y H:i') }}</td>
-                                    <td>{{ $order->items->sum('quantity') }} sản phẩm</td>
-                                    <td><strong>{{ number_format((float) $order->total, 0, ',', '.') }}₫</strong></td>
-                                    <td><span class="status-pill">{{ $order->statusLabel() }}</span></td>
-                                    <td><a href="{{ route('checkout.success', $order->code) }}" class="link-button" style="font-weight:600">Chi tiết</a></td>
+                                    <th>Mã đơn</th>
+                                    <th>Ngày đặt</th>
+                                    <th>Sản phẩm</th>
+                                    <th>Tổng tiền</th>
+                                    <th>Trạng thái</th>
+                                    <th></th>
                                 </tr>
-                            @endforeach
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody>
+                                @foreach($orders as $order)
+                                    <tr>
+                                        <td><strong>{{ $order->code }}</strong></td>
+                                        <td>{{ $order->created_at->format('d/m/Y H:i') }}</td>
+                                        <td>{{ $order->items->sum('quantity') }} sản phẩm</td>
+                                        <td><strong>{{ number_format((float) $order->total, 0, ',', '.') }}₫</strong></td>
+                                        <td><span class="status-pill">{{ $order->statusLabel() }}</span></td>
+                                        <td><a href="{{ route('checkout.success', $order->code) }}" class="link-button" style="font-weight:600">Chi tiết</a></td>
+                                    </tr>
+                                @endforeach
+                                </tbody>
+                            </table>
+                        </div>
 
                         {{ $orders->links('pagination.shop') }}
                     @endif

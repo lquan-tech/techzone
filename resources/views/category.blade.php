@@ -11,9 +11,26 @@
         </nav>
 
         <div class="catalog-layout">
-            <aside class="sidebar">
-                <form method="GET" action="{{ route('category.show', $category) }}">
-                    <h3>Bộ lọc</h3>
+            <aside class="sidebar {{ (count($filters['brand']) > 0 || $filters['price']) ? 'is-open' : '' }}" data-filter-sidebar>
+                @php
+                    $activeFiltersCount = count($filters['brand']) + ($filters['price'] ? 1 : 0);
+                @endphp
+                <button type="button" class="sidebar-toggle-btn" data-filter-toggle aria-expanded="{{ $activeFiltersCount > 0 ? 'true' : 'false' }}">
+                    <span class="sidebar-toggle-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px">
+                            <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+                        </svg>
+                        <span>Bộ lọc sản phẩm</span>
+                        @if($activeFiltersCount > 0)
+                            <span class="badge-filter-count">{{ $activeFiltersCount }}</span>
+                        @endif
+                    </span>
+                    <svg class="chevron-icon sidebar-chevron" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                        <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+                    </svg>
+                </button>
+                <form method="GET" action="{{ route('category.show', $category) }}" class="sidebar-form">
+                    <h3 class="sidebar-heading">Bộ lọc</h3>
 
                     @if($brands->isNotEmpty())
                         <div class="filter-group">

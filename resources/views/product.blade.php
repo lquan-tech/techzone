@@ -97,16 +97,18 @@
         <section class="tab-section">
             <h2>Thông số kỹ thuật</h2>
             @if($product->specs)
-                <table class="specs-table">
-                    <tbody>
-                    @foreach($product->specs as $label => $value)
-                        <tr>
-                            <th>{{ $label }}</th>
-                            <td>{{ $value }}</td>
-                        </tr>
-                    @endforeach
-                    </tbody>
-                </table>
+                <div class="table-responsive">
+                    <table class="specs-table">
+                        <tbody>
+                        @foreach($product->specs as $label => $value)
+                            <tr>
+                                <th>{{ $label }}</th>
+                                <td>{{ $value }}</td>
+                            </tr>
+                        @endforeach
+                        </tbody>
+                    </table>
+                </div>
             @else
                 <p class="cart-sub">Thông số đang được cập nhật.</p>
             @endif

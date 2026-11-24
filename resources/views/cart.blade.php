@@ -43,7 +43,7 @@
                                 <div class="cart-sub">Đơn giá: {{ number_format((float) $item->price, 0, ',', '.') }}₫</div>
                             </div>
 
-                            <form method="POST" action="{{ route('cart.update', $item) }}">
+                            <form method="POST" action="{{ route('cart.update', $item) }}" class="cart-qty-form">
                                 @csrf
                                 @method('PATCH')
                                 <div class="qty" data-qty>
