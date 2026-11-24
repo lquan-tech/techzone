@@ -18,6 +18,9 @@ while ! php artisan migrate --force --seed --no-interaction; do
     sleep 2
 done
 
+echo "==> Syncing catalog with CatalogSeeder..."
+php artisan db:seed --class=CatalogSeeder --force --no-interaction || true
+
 echo "==> Importing full catalog if needed..."
 php artisan catalog:import-sql
 
