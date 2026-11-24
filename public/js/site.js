@@ -222,7 +222,214 @@ document.addEventListener('DOMContentLoaded', function () {
         document.querySelectorAll('.header-cart strong').forEach(function (node) {
             node.textContent = count + ' sản phẩm';
         });
+        document.querySelectorAll('.cart-badge').forEach(function (node) {
+            node.textContent = count;
+        });
     }
+
+    function initCartSwipe() {
+        const cartItems = document.querySelectorAll('[data-cart-item]');
+        if (!cartItems.length) return;
+
+        let activeOpenItem = null;
+
+        cartItems.forEach(function (item) {
+            const row = item.querySelector('[data-swipe-content]');
+            const swipeForm = item.querySelector('.cart-swipe-form');
+            if (!row || !swipeForm) return;
+
+            let startX = 0;
+            let startY = 0;
+            let currentX = 0;
+            let currentY = 0;
+            let isTouching = false;
+            let isHorizontalSwipe = false;
+            let initialOffset = 0;
+            const REVEAL_WIDTH = 84;
+
+            function getTranslateX() {
+                const transform = row.style.transform;
+                if (!transform || transform === 'none') return 0;
+                const match = transform.match(/translateX\((-?\d+(?:\.\d+)?)px\)/);
+                return match ? parseFloat(match[1]) : 0;
+            }
+
+            function setTranslateX(x, animated) {
+                if (animated) {
+                    row.style.transition = 'transform 0.28s cubic-bezier(0.16, 1, 0.3, 1)';
+                } else {
+                    row.style.transition = 'none';
+                }
+                row.style.transform = 'translateX(' + x + 'px)';
+            }
+
+            function closeItem(el) {
+                if (!el) return;
+                const content = el.querySelector('[data-swipe-content]');
+                if (content) {
+                    content.style.transition = 'transform 0.28s cubic-bezier(0.16, 1, 0.3, 1)';
+                    content.style.transform = 'translateX(0px)';
+                }
+                const action = el.querySelector('[data-swipe-action]');
+                if (action) action.classList.remove('ready-to-delete');
+                el.classList.remove('is-swiping', 'is-open');
+                if (activeOpenItem === el) activeOpenItem = null;
+            }
+
+            function triggerDelete() {
+                setTranslateX(-item.offsetWidth, true);
+                item.classList.add('is-deleting');
+                setTimeout(function () {
+                    swipeForm.submit();
+                }, 280);
+            }
+
+            row.addEventListener('touchstart', function (e) {
+                if (activeOpenItem && activeOpenItem !== item) {
+                    closeItem(activeOpenItem);
+                }
+
+                const touch = e.touches[0];
+                startX = touch.clientX;
+                startY = touch.clientY;
+                currentX = startX;
+                currentY = startY;
+                isTouching = true;
+                isHorizontalSwipe = false;
+                initialOffset = (activeOpenItem === item) ? -REVEAL_WIDTH : 0;
+            }, { passive: true });
+
+            row.addEventListener('touchmove', function (e) {
+                if (!isTouching) return;
+                const touch = e.touches[0];
+                currentX = touch.clientX;
+                currentY = touch.clientY;
+
+                const deltaX = currentX - startX;
+                const deltaY = currentY - startY;
+
+                if (!isHorizontalSwipe) {
+                    if (Math.abs(deltaX) > 8 && Math.abs(deltaX) > Math.abs(deltaY)) {
+                        isHorizontalSwipe = true;
+                        item.classList.add('is-swiping');
+                    } else if (Math.abs(deltaY) > 8) {
+                        isTouching = false;
+                        return;
+                    }
+                }
+
+                if (isHorizontalSwipe) {
+                    if (e.cancelable) e.preventDefault();
+
+                    let newOffset = initialOffset + deltaX;
+                    if (newOffset > 10) newOffset = 10 * Math.log10(1 + newOffset / 10);
+                    setTranslateX(newOffset, false);
+
+                    const swipeAction = item.querySelector('[data-swipe-action]');
+                    const fullDeleteThreshold = item.offsetWidth * 0.45;
+                    if (swipeAction) {
+                        if (newOffset < -fullDeleteThreshold) {
+                            swipeAction.classList.add('ready-to-delete');
+                        } else {
+                            swipeAction.classList.remove('ready-to-delete');
+                        }
+                    }
+                }
+            }, { passive: false });
+
+            row.addEventListener('touchend', function () {
+                if (!isTouching || !isHorizontalSwipe) {
+                    isTouching = false;
+                    return;
+                }
+                isTouching = false;
+                item.classList.remove('is-swiping');
+                const currentOffset = getTranslateX();
+                const fullDeleteThreshold = item.offsetWidth * 0.45;
+
+                if (currentOffset < -fullDeleteThreshold) {
+                    triggerDelete();
+                } else if (currentOffset < -35) {
+                    setTranslateX(-REVEAL_WIDTH, true);
+                    item.classList.add('is-open');
+                    activeOpenItem = item;
+                } else {
+                    setTranslateX(0, true);
+                    item.classList.remove('is-open');
+                    if (activeOpenItem === item) activeOpenItem = null;
+                }
+            });
+
+            row.addEventListener('click', function (e) {
+                if (activeOpenItem === item) {
+                    if (!e.target.closest('button') && !e.target.closest('input')) {
+                        e.preventDefault();
+                        closeItem(item);
+                    }
+                }
+            });
+
+            let isMouseDown = false;
+            row.addEventListener('mousedown', function (e) {
+                if (e.target.closest('button') || e.target.closest('input') || e.target.closest('a')) return;
+                if (activeOpenItem && activeOpenItem !== item) {
+                    closeItem(activeOpenItem);
+                }
+                isMouseDown = true;
+                startX = e.clientX;
+                currentX = startX;
+                initialOffset = (activeOpenItem === item) ? -REVEAL_WIDTH : 0;
+                isHorizontalSwipe = false;
+            });
+
+            window.addEventListener('mousemove', function (e) {
+                if (!isMouseDown) return;
+                currentX = e.clientX;
+                const deltaX = currentX - startX;
+                if (Math.abs(deltaX) > 5) {
+                    isHorizontalSwipe = true;
+                    item.classList.add('is-swiping');
+                }
+                if (isHorizontalSwipe) {
+                    let newOffset = initialOffset + deltaX;
+                    if (newOffset > 10) newOffset = 10;
+                    setTranslateX(newOffset, false);
+                    const swipeAction = item.querySelector('[data-swipe-action]');
+                    const fullDeleteThreshold = item.offsetWidth * 0.45;
+                    if (swipeAction) {
+                        if (newOffset < -fullDeleteThreshold) {
+                            swipeAction.classList.add('ready-to-delete');
+                        } else {
+                            swipeAction.classList.remove('ready-to-delete');
+                        }
+                    }
+                }
+            });
+
+            window.addEventListener('mouseup', function () {
+                if (!isMouseDown) return;
+                isMouseDown = false;
+                if (!isHorizontalSwipe) return;
+                item.classList.remove('is-swiping');
+                const currentOffset = getTranslateX();
+                const fullDeleteThreshold = item.offsetWidth * 0.45;
+
+                if (currentOffset < -fullDeleteThreshold) {
+                    triggerDelete();
+                } else if (currentOffset < -35) {
+                    setTranslateX(-REVEAL_WIDTH, true);
+                    item.classList.add('is-open');
+                    activeOpenItem = item;
+                } else {
+                    setTranslateX(0, true);
+                    item.classList.remove('is-open');
+                    if (activeOpenItem === item) activeOpenItem = null;
+                }
+            });
+        });
+    }
+
+    initCartSwipe();
 
     document.addEventListener('submit', function (event) {
         const form = event.target;

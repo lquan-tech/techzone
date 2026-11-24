@@ -24,44 +24,69 @@
 
             <div class="cart-layout">
                 <div class="cart-box">
-                    <h2 style="font-size:17px;margin-bottom:8px">Sản phẩm trong giỏ ({{ $cart->count() }})</h2>
+                    <div class="cart-box-header">
+                        <h2 style="font-size:17px;margin:0">Sản phẩm trong giỏ ({{ $cart->count() }})</h2>
+                        <span class="cart-swipe-tip mobile-only">💡 Vuốt sang trái để xoá</span>
+                    </div>
 
                     @foreach($cart->items as $item)
-                        <div class="cart-row">
-                            <div class="cart-thumb">
-                                @if($item->product?->thumbnail)
-                                    <img src="{{ asset($item->product->thumbnail) }}" alt="{{ $item->product->name }}">
-                                @else
-                                    {{ $item->product?->brand?->name ?? 'TECHZONE' }}
-                                @endif
-                            </div>
-
-                            <div>
-                                <a class="cart-name" href="{{ route('product.show', $item->product) }}">
-                                    {{ $item->product?->name ?? 'Sản phẩm đã ngừng bán' }}
-                                </a>
-                                <div class="cart-sub">Đơn giá: {{ number_format((float) $item->price, 0, ',', '.') }}₫</div>
-                            </div>
-
-                            <form method="POST" action="{{ route('cart.update', $item) }}" class="cart-qty-form">
-                                @csrf
-                                @method('PATCH')
-                                <div class="qty" data-qty>
-                                    <button type="button" data-qty-minus aria-label="Giảm">−</button>
-                                    <input type="number" name="quantity" value="{{ $item->quantity }}" min="1" max="{{ max(1, (int) $item->product?->stock) }}">
-                                    <button type="button" data-qty-plus aria-label="Tăng">+</button>
-                                </div>
-                                <button type="submit" class="link-button" style="margin-top:6px">Cập nhật</button>
-                            </form>
-
-                            <div class="cart-total">{{ number_format($item->subtotal, 0, ',', '.') }}₫</div>
-
-                            <div class="cart-actions">
-                                <form method="POST" action="{{ route('cart.remove', $item) }}">
+                        <div class="cart-item" data-cart-item>
+                            <div class="cart-swipe-action" data-swipe-action>
+                                <form method="POST" action="{{ route('cart.remove', $item) }}" class="cart-swipe-form">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="icon-button" aria-label="Xoá">×</button>
+                                    <button type="submit" class="cart-swipe-btn" aria-label="Xoá sản phẩm">
+                                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="3 6 5 6 21 6"></polyline>
+                                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                            <line x1="10" y1="11" x2="10" y2="17"></line>
+                                            <line x1="14" y1="11" x2="14" y2="17"></line>
+                                        </svg>
+                                        <span>Xoá</span>
+                                    </button>
                                 </form>
+                            </div>
+
+                            <div class="cart-row" data-swipe-content>
+                                <div class="cart-item-top">
+                                    <div class="cart-thumb">
+                                        @if($item->product?->thumbnail)
+                                            <img src="{{ asset($item->product->thumbnail) }}" alt="{{ $item->product->name }}">
+                                        @else
+                                            {{ $item->product?->brand?->name ?? 'TECHZONE' }}
+                                        @endif
+                                    </div>
+
+                                    <div class="cart-info">
+                                        <a class="cart-name" href="{{ route('product.show', $item->product) }}">
+                                            {{ $item->product?->name ?? 'Sản phẩm đã ngừng bán' }}
+                                        </a>
+                                        <div class="cart-sub">Đơn giá: {{ number_format((float) $item->price, 0, ',', '.') }}₫</div>
+                                    </div>
+
+                                    <div class="cart-actions desktop-only">
+                                        <form method="POST" action="{{ route('cart.remove', $item) }}">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="icon-button" aria-label="Xoá">×</button>
+                                        </form>
+                                    </div>
+                                </div>
+
+                                <div class="cart-item-bottom">
+                                    <form method="POST" action="{{ route('cart.update', $item) }}" class="cart-qty-form">
+                                        @csrf
+                                        @method('PATCH')
+                                        <div class="qty" data-qty>
+                                            <button type="button" data-qty-minus aria-label="Giảm">−</button>
+                                            <input type="number" name="quantity" value="{{ $item->quantity }}" min="1" max="{{ max(1, (int) $item->product?->stock) }}">
+                                            <button type="button" data-qty-plus aria-label="Tăng">+</button>
+                                        </div>
+                                        <button type="submit" class="link-button cart-qty-submit">Cập nhật</button>
+                                    </form>
+
+                                    <div class="cart-total">{{ number_format($item->subtotal, 0, ',', '.') }}₫</div>
+                                </div>
                             </div>
                         </div>
                     @endforeach
