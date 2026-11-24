@@ -94,4 +94,34 @@ class ConfigurationFilterTest extends TestCase
         $response->assertSee('Core i5');
         $response->assertSee('Xoá bộ lọc');
     }
+
+    public function test_category_macbook_displays_macbook_filter_options(): void
+    {
+        $response = $this->get('/danh-muc/macbook');
+
+        $response->assertStatus(200);
+        $response->assertSee('Dòng MacBook');
+        $response->assertSee('MacBook Air');
+        $response->assertSee('MacBook Pro');
+        $response->assertSee('Chip Apple Silicon');
+        $response->assertSee('Apple M2');
+        $response->assertSee('Apple M3');
+        $response->assertSee('Apple M4');
+        $response->assertSee('Bộ nhớ RAM (Unified)');
+        $response->assertSee('16GB RAM');
+        $response->assertSee('24GB RAM');
+        $response->assertSee('36GB RAM');
+        $response->assertSee('Dung lượng SSD');
+        $response->assertSee('Kích thước màn hình');
+        $response->assertSee('14.2 inch');
+    }
+
+    public function test_filtering_macbook_by_chip_and_model(): void
+    {
+        $response = $this->get('/danh-muc/macbook?model[]=air&cpu_series[]=m2');
+
+        $response->assertStatus(200);
+        $response->assertSee('MacBook Air 13 M2');
+        $response->assertDontSee('MacBook Pro 16 M4 Max');
+    }
 }

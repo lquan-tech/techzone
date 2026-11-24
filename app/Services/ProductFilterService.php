@@ -115,6 +115,31 @@ class ProductFilterService
                         'pho-thong' => $q->orWhere(function ($w) {
                             $w->where('price', '<=', 15000000);
                         }),
+                        'lap-trinh' => $q->orWhere(function ($w) {
+                            $w->where('short_description', 'like', '%lập trình%')
+                              ->orWhere('short_description', 'like', '%đồ hoạ%')
+                              ->orWhere('specs', 'like', '%Pro%')
+                              ->orWhere('specs', 'like', '%16GB%')
+                              ->orWhere('specs', 'like', '%24GB%');
+                        }),
+                        default => null,
+                    };
+                }
+            });
+        }
+
+        // 3b. Lọc theo Dòng MacBook (model)
+        $models = array_filter((array) $request->query('model', []));
+        if (! empty($models)) {
+            $query->where(function (Builder $q) use ($models) {
+                foreach ($models as $mod) {
+                    match ($mod) {
+                        'air' => $q->orWhere(function ($w) {
+                            $w->where('name', 'like', '%Air%')->orWhere('short_description', 'like', '%Air%');
+                        }),
+                        'pro' => $q->orWhere(function ($w) {
+                            $w->where('name', 'like', '%Pro%')->orWhere('short_description', 'like', '%Pro%');
+                        }),
                         default => null,
                     };
                 }
@@ -196,6 +221,24 @@ class ProductFilterService
                               ->orWhere('name', 'like', '%M3%')
                               ->orWhere('name', 'like', '%M4%');
                         }),
+                        'm1' => $q->orWhere(function ($w) {
+                            $w->where('specs->CPU', 'like', '%M1%')->orWhere('name', 'like', '%M1%');
+                        }),
+                        'm2' => $q->orWhere(function ($w) {
+                            $w->where('specs->CPU', 'like', '%M2%')->orWhere('name', 'like', '%M2%');
+                        }),
+                        'm3' => $q->orWhere(function ($w) {
+                            $w->where('specs->CPU', 'like', '%M3%')->orWhere('name', 'like', '%M3%');
+                        }),
+                        'm4' => $q->orWhere(function ($w) {
+                            $w->where('specs->CPU', 'like', '%M4%')->orWhere('name', 'like', '%M4%');
+                        }),
+                        'm-pro-max' => $q->orWhere(function ($w) {
+                            $w->where('specs->CPU', 'like', '%Pro%')
+                              ->orWhere('specs->CPU', 'like', '%Max%')
+                              ->orWhere('name', 'like', '%Pro%')
+                              ->orWhere('name', 'like', '%Max%');
+                        }),
                         default => null,
                     };
                 }
@@ -237,7 +280,9 @@ class ProductFilterService
                         '8gb' => '8GB',
                         '12gb' => '12GB',
                         '16gb' => '16GB',
+                        '24gb' => '24GB',
                         '32gb' => '32GB',
+                        '36gb' => '36GB',
                         '64gb' => '64GB',
                         default => strtoupper($size),
                     };
@@ -390,9 +435,18 @@ class ProductFilterService
                             $w->where('specs', 'like', '%13%')
                               ->orWhere('specs', 'like', '%14%');
                         }),
+                        '14' => $q->orWhere(function ($w) {
+                            $w->where('specs', 'like', '%14%');
+                        }),
+                        '15' => $q->orWhere(function ($w) {
+                            $w->where('specs', 'like', '%15%');
+                        }),
                         '15-16' => $q->orWhere(function ($w) {
                             $w->where('specs', 'like', '%15%')
                               ->orWhere('specs', 'like', '%16%');
+                        }),
+                        '16' => $q->orWhere(function ($w) {
+                            $w->where('specs', 'like', '%16%');
                         }),
                         'over-16' => $q->orWhere(function ($w) {
                             $w->where('specs', 'like', '%17%')
@@ -621,6 +675,65 @@ class ProductFilterService
                     'options' => [
                         ['value' => '13-14', 'label' => '13 – 14 inch'],
                         ['value' => '15-16', 'label' => '15 – 16 inch'],
+                    ],
+                ],
+            ],
+
+            'macbook' => [
+                [
+                    'key' => 'model',
+                    'label' => 'Dòng MacBook',
+                    'options' => [
+                        ['value' => 'air', 'label' => 'MacBook Air'],
+                        ['value' => 'pro', 'label' => 'MacBook Pro'],
+                    ],
+                ],
+                [
+                    'key' => 'cpu_series',
+                    'label' => 'Chip Apple Silicon',
+                    'options' => [
+                        ['value' => 'm2', 'label' => 'Apple M2'],
+                        ['value' => 'm3', 'label' => 'Apple M3'],
+                        ['value' => 'm4', 'label' => 'Apple M4'],
+                        ['value' => 'm-pro-max', 'label' => 'M4 Pro / Max'],
+                    ],
+                ],
+                [
+                    'key' => 'ram_size',
+                    'label' => 'Bộ nhớ RAM (Unified)',
+                    'options' => [
+                        ['value' => '8gb', 'label' => '8GB RAM'],
+                        ['value' => '16gb', 'label' => '16GB RAM'],
+                        ['value' => '24gb', 'label' => '24GB RAM'],
+                        ['value' => '36gb', 'label' => '36GB RAM'],
+                    ],
+                ],
+                [
+                    'key' => 'storage',
+                    'label' => 'Dung lượng SSD',
+                    'options' => [
+                        ['value' => '256gb', 'label' => '256GB SSD'],
+                        ['value' => '512gb', 'label' => '512GB SSD'],
+                        ['value' => '1tb', 'label' => '1TB SSD'],
+                    ],
+                ],
+                [
+                    'key' => 'screen_size',
+                    'label' => 'Kích thước màn hình',
+                    'options' => [
+                        ['value' => '13-14', 'label' => '13.6 inch'],
+                        ['value' => '14', 'label' => '14.2 inch'],
+                        ['value' => '15', 'label' => '15.3 inch'],
+                        ['value' => '16', 'label' => '16.2 inch'],
+                    ],
+                ],
+                [
+                    'key' => 'demand',
+                    'label' => 'Nhu cầu sử dụng',
+                    'options' => [
+                        ['value' => 'van-phong', 'label' => 'Văn phòng - Mỏng nhẹ'],
+                        ['value' => 'lap-trinh', 'label' => 'Lập trình - Kỹ thuật'],
+                        ['value' => 'do-hoa', 'label' => 'Đồ hoạ - Studio'],
                     ],
                 ],
             ],

@@ -113,6 +113,7 @@
                 <div class="cfg-pills-wrap">
                     @php
                         $laptopUrl = request('q') ? route('search', array_merge(request()->except(['page']), ['device_type' => 'laptop'])) : route('category.show', 'laptop');
+                        $macbookUrl = request('q') ? route('search', array_merge(request()->except(['page']), ['device_type' => 'macbook'])) : route('category.show', 'macbook');
                         $pcUrl = request('q') ? route('search', array_merge(request()->except(['page']), ['device_type' => 'pc'])) : route('category.show', 'pc-man-hinh');
                         $phoneUrl = request('q') ? route('search', array_merge(request()->except(['page']), ['device_type' => 'phone'])) : route('category.show', 'dien-thoai');
                     @endphp
@@ -121,6 +122,12 @@
                        aria-pressed="{{ $currentDevice === 'laptop' ? 'true' : 'false' }}">
                         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px;margin-right:4px;"><rect x="4" y="4" width="16" height="12" rx="1"/><path d="M2 18h20"/><path d="M10 18v2"/><path d="M14 18v2"/></svg>
                         Laptop
+                    </a>
+                    <a href="{{ $macbookUrl }}" 
+                       class="cfg-pill-btn {{ $currentDevice === 'macbook' ? 'is-selected' : '' }}"
+                       aria-pressed="{{ $currentDevice === 'macbook' ? 'true' : 'false' }}">
+                        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px;margin-right:4px;"><rect x="3" y="4" width="18" height="12" rx="1"/><path d="M2 18h20"/><circle cx="12" cy="10" r="1.5" fill="currentColor"/></svg>
+                        MacBook
                     </a>
                     <a href="{{ $pcUrl }}" 
                        class="cfg-pill-btn {{ $currentDevice === 'pc' ? 'is-selected' : '' }}"

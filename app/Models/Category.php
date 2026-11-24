@@ -69,12 +69,16 @@ class Category extends Model
     }
 
     /**
-     * Xác định loại thiết bị cho bộ lọc cấu hình: 'pc', 'laptop', 'phone', hoặc null.
+     * Xác định loại thiết bị cho bộ lọc cấu hình: 'pc', 'laptop', 'macbook', 'phone', hoặc null.
      */
     public function deviceType(): ?string
     {
         $slug = $this->slug;
         $parentSlug = $this->parent?->slug ?? '';
+
+        if ($slug === 'macbook' || $parentSlug === 'macbook' || str_contains($slug, 'macbook')) {
+            return 'macbook';
+        }
 
         if (
             in_array($slug, ['pc-man-hinh', 'pc', 'pc-gaming', 'pc-do-hoa', 'pc-van-phong'])
@@ -86,10 +90,9 @@ class Category extends Model
         }
 
         if (
-            in_array($slug, ['laptop', 'macbook', 'laptop-gaming', 'laptop-van-phong', 'laptop-do-hoa'])
-            || in_array($parentSlug, ['laptop', 'macbook'])
+            in_array($slug, ['laptop', 'laptop-gaming', 'laptop-van-phong', 'laptop-do-hoa'])
+            || in_array($parentSlug, ['laptop'])
             || str_contains($slug, 'laptop')
-            || str_contains($slug, 'macbook')
         ) {
             return 'laptop';
         }
