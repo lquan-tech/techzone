@@ -10,6 +10,8 @@
             <span>{{ $term !== '' ? 'Tìm kiếm' : 'Sản phẩm' }}</span>
         </nav>
 
+        @include('partials.config-filter')
+
         <div class="toolbar">
             <div>
                 <h1>{{ $term !== '' ? 'Kết quả cho “'.$term.'”' : 'Tất cả sản phẩm' }}</h1>

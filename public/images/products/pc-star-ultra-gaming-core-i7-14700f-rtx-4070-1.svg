@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600" role="img" aria-label="PC STAR Ultra Gaming Core i7 14700F RTX 4070">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1e3a8a"/>
+      <stop offset="100%" stop-color="#4f46e5"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#eef2ff" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#a5b4fc" stop-opacity="0.55"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#020617" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <circle cx="690" cy="90" r="180" fill="#ffffff" opacity="0.07"/>
+  <circle cx="120" cy="520" r="210" fill="#ffffff" opacity="0.06"/>
+  <circle cx="720" cy="470" r="90" fill="#ffffff" opacity="0.05"/>
+
+  <g><rect x="52" y="56" rx="16" width="138" height="32" fill="#ffffff" fill-opacity="0.16"/><text x="68" y="78" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600">PC - Màn hình</text></g>
+
+  <g >
+    <g filter="url(#shadow)" >
+  <rect x="176" y="128" width="388" height="238" rx="14" fill="#0f172a"/>
+  <rect x="190" y="142" width="360" height="196" rx="8" fill="url(#screen)"/>
+  <rect x="214" y="168" width="140" height="11" rx="5" fill="#ffffff" fill-opacity="0.85"/>
+  <rect x="214" y="194" width="238" height="8" rx="4" fill="#ffffff" fill-opacity="0.4"/>
+  <rect x="214" y="214" width="196" height="8" rx="4" fill="#ffffff" fill-opacity="0.3"/>
+  <rect x="214" y="248" width="96" height="58" rx="8" fill="#ffffff" fill-opacity="0.22"/>
+  <rect x="322" y="248" width="96" height="58" rx="8" fill="#ffffff" fill-opacity="0.16"/>
+  <rect x="346" y="366" width="48" height="34" fill="#cbd5e1"/>
+  <rect x="296" y="398" width="148" height="12" rx="6" fill="#e2e8f0"/>
+  <rect x="590" y="150" width="96" height="248" rx="12" fill="#0f172a"/>
+  <rect x="604" y="170" width="68" height="52" rx="6" fill="#1e293b"/>
+  <circle cx="638" cy="248" r="13" fill="#ffffff" fill-opacity="0.3"/>
+  <rect x="604" y="282" width="68" height="8" rx="4" fill="#ffffff" fill-opacity="0.25"/>
+  <rect x="604" y="300" width="48" height="8" rx="4" fill="#ffffff" fill-opacity="0.18"/>
+</g>
+  </g>
+
+  <text x="52" y="470" fill="#ffffff" fill-opacity="0.75" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" letter-spacing="3">MSI</text>
+  <text x="52" y="512" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="27" font-weight="700">PC STAR Ultra Gaming Core i7</text><text x="52" y="542" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="700">14700F RTX 4070</text>
+</svg>

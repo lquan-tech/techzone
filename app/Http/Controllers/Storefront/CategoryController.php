@@ -3,17 +3,21 @@
 namespace App\Http\Controllers\Storefront;
 
 use App\Http\Controllers\Controller;
+use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
+use App\Services\ProductFilterService;
 use Illuminate\Http\Request;
 
 class CategoryController extends Controller
 {
-    public function show(Request $request, Category $category)
+    public function show(Request $request, Category $category, ProductFilterService $filterService)
     {
         abort_unless($category->is_active, 404);
 
-        $category->load('children');
+        $category->load('children', 'parent');
+
+        $deviceType = $request->query('device_type') ?: ($category->deviceType() ?? 'laptop');
 
         $query = Product::query()
             ->active()
@@ -21,22 +25,8 @@ class CategoryController extends Controller
             ->with(['brand', 'category'])
             ->withRatingStats();
 
-        if ($brands = array_filter((array) $request->query('brand', []))) {
-            $query->whereHas('brand', fn ($q) => $q->whereIn('slug', $brands));
-        }
-
-        if ($range = $request->query('price')) {
-            [$min, $max] = array_pad(explode('-', $range, 2), 2, null);
-            $priceExpression = 'COALESCE(NULLIF(sale_price, 0), price)';
-
-            if (is_numeric($min)) {
-                $query->whereRaw("$priceExpression >= ?", [(float) $min]);
-            }
-
-            if (is_numeric($max)) {
-                $query->whereRaw("$priceExpression <= ?", [(float) $max]);
-            }
-        }
+        // Áp dụng bộ lọc cấu hình, thương hiệu, khoảng giá
+        $query = $filterService->filter($query, $request, $deviceType);
 
         $sort = $request->query('sort', 'newest');
         match ($sort) {
@@ -49,19 +39,27 @@ class CategoryController extends Controller
 
         $products = $query->paginate(12)->withQueryString();
 
-        $brands = \App\Models\Brand::query()
+        $brands = Brand::query()
             ->active()
             ->whereHas('products', fn ($q) => $q->whereIn('category_id', $category->descendantIds())->where('is_active', true))
             ->orderBy('name')
             ->get();
 
+        $filterDefinitions = $filterService->getFilterDefinitions($deviceType, $category);
+        $activeFilterChips = $filterService->getActiveFilterChips($request, $deviceType);
+
         return view('category', [
             'category' => $category,
             'products' => $products,
             'brands' => $brands,
+            'deviceType' => $deviceType,
+            'filterDefinitions' => $filterDefinitions,
+            'activeFilterChips' => $activeFilterChips,
             'filters' => [
                 'brand' => (array) $request->query('brand', []),
                 'price' => $request->query('price'),
+                'price_min' => $request->query('price_min'),
+                'price_max' => $request->query('price_max'),
                 'sort' => $sort,
             ],
         ]);

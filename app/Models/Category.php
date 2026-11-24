@@ -53,11 +53,56 @@ class Category extends Model
             $ids = array_merge($ids, $child->descendantIds());
         }
 
-        return $ids;
+        if ($this->slug === 'laptop') {
+            $macbook = self::where('slug', 'macbook')->first();
+            if ($macbook) {
+                $ids[] = $macbook->id;
+            }
+        }
+
+        return array_values(array_unique($ids));
     }
 
     public function getRouteKeyName(): string
     {
         return 'slug';
+    }
+
+    /**
+     * Xác định loại thiết bị cho bộ lọc cấu hình: 'pc', 'laptop', 'phone', hoặc null.
+     */
+    public function deviceType(): ?string
+    {
+        $slug = $this->slug;
+        $parentSlug = $this->parent?->slug ?? '';
+
+        if (
+            in_array($slug, ['pc-man-hinh', 'pc', 'pc-gaming', 'pc-do-hoa', 'pc-van-phong'])
+            || in_array($parentSlug, ['pc-man-hinh', 'pc'])
+            || str_starts_with($slug, 'pc-')
+            || $slug === 'pc'
+        ) {
+            return 'pc';
+        }
+
+        if (
+            in_array($slug, ['laptop', 'macbook', 'laptop-gaming', 'laptop-van-phong', 'laptop-do-hoa'])
+            || in_array($parentSlug, ['laptop', 'macbook'])
+            || str_contains($slug, 'laptop')
+            || str_contains($slug, 'macbook')
+        ) {
+            return 'laptop';
+        }
+
+        if (
+            in_array($slug, ['dien-thoai', 'phone', 'smartphone'])
+            || in_array($parentSlug, ['dien-thoai', 'phone'])
+            || str_contains($slug, 'dien-thoai')
+            || str_contains($slug, 'phone')
+        ) {
+            return 'phone';
+        }
+
+        return null;
     }
 }

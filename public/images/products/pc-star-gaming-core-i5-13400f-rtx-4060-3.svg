@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600" role="img" aria-label="PC STAR Gaming Core i5 13400F RTX 4060">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1e3a8a"/>
+      <stop offset="100%" stop-color="#4f46e5"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <circle cx="700" cy="120" r="200" fill="#ffffff" opacity="0.07"/>
+  <circle cx="90" cy="540" r="180" fill="#ffffff" opacity="0.06"/>
+
+  <g><rect x="52" y="56" rx="16" width="138" height="32" fill="#ffffff" fill-opacity="0.16"/><text x="68" y="78" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600">PC - Màn hình</text></g>
+
+  <text x="52" y="260" fill="#ffffff" fill-opacity="0.8" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="600" letter-spacing="4">ASUS</text>
+
+  <g><rect x="52" y="330" rx="12" width="216" height="56" fill="#ffffff" fill-opacity="0.14"/><text x="70" y="352" fill="#ffffff" fill-opacity="0.7" font-family="Segoe UI, Arial, sans-serif" font-size="12">CPU</text><text x="70" y="374" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="600">Intel Core i5-13400F</text></g><g><rect x="280" y="330" rx="12" width="150" height="56" fill="#ffffff" fill-opacity="0.14"/><text x="298" y="352" fill="#ffffff" fill-opacity="0.7" font-family="Segoe UI, Arial, sans-serif" font-size="12">RAM</text><text x="298" y="374" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="600">16GB DDR4</text></g><g><rect x="442" y="330" rx="12" width="162" height="56" fill="#ffffff" fill-opacity="0.14"/><text x="460" y="352" fill="#ffffff" fill-opacity="0.7" font-family="Segoe UI, Arial, sans-serif" font-size="12">Ổ cứng</text><text x="460" y="374" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="600">512GB SSD NVMe</text></g>
+
+  <text x="52" y="470" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="30" font-weight="700">PC STAR Gaming Core i5 13400F</text><text x="52" y="504" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="26" font-weight="700">RTX 4060</text>
+
+  <text x="700" y="540" fill="#ffffff" fill-opacity="0.45" font-family="Segoe UI, Arial, sans-serif" font-size="14">36 tháng bảo hành</text>
+</svg>

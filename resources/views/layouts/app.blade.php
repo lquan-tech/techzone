@@ -13,7 +13,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/site.css') }}?v=1">
+    <link rel="stylesheet" href="{{ asset('css/site.css') }}?v=2">
 </head>
 <body>
 <header class="site-header">
@@ -207,7 +207,7 @@
     </div>
 </footer>
 
-<script src="{{ asset('js/site.js') }}?v=1" defer></script>
+<script src="{{ asset('js/site.js') }}?v=2" defer></script>
 <script src="{{ asset('js/assistant.js') }}?v=1" defer></script>
 </body>
 </html>

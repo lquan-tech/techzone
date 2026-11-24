@@ -431,6 +431,154 @@ document.addEventListener('DOMContentLoaded', function () {
 
     initCartSwipe();
 
+    function initConfigurationFilter() {
+        const filterWrap = document.querySelector('[data-config-filter]');
+        if (!filterWrap) return;
+
+        const form = document.getElementById('cfgFilterNativeForm');
+        if (!form) return;
+
+        // 0. Toggle entire configuration filter (collapse / expand)
+        const mainToggle = filterWrap.querySelector('[data-cfg-main-toggle]');
+        const toggleBtnText = filterWrap.querySelector('.cfg-toggle-collapse-text');
+        const toggleBtn = filterWrap.querySelector('.cfg-toggle-collapse-btn');
+
+        function updateMainCollapseState(isCollapsed) {
+            filterWrap.classList.toggle('is-collapsed', isCollapsed);
+            if (toggleBtn) {
+                toggleBtn.setAttribute('aria-expanded', isCollapsed ? 'false' : 'true');
+            }
+            if (toggleBtnText) {
+                toggleBtnText.textContent = isCollapsed ? 'Mở rộng' : 'Thu gọn';
+            }
+            try {
+                sessionStorage.setItem('cfg_filter_collapsed', isCollapsed ? '1' : '0');
+            } catch (e) {}
+        }
+
+        if (mainToggle) {
+            mainToggle.addEventListener('click', function (e) {
+                if (e.target.closest('a')) return;
+                const willCollapse = !filterWrap.classList.contains('is-collapsed');
+                updateMainCollapseState(willCollapse);
+            });
+
+            mainToggle.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    mainToggle.click();
+                }
+            });
+
+            try {
+                if (sessionStorage.getItem('cfg_filter_collapsed') === '1') {
+                    updateMainCollapseState(true);
+                }
+            } catch (e) {}
+        }
+
+        // 1. Toggle collapse groups
+        filterWrap.querySelectorAll('.cfg-group-header').forEach(function (header) {
+            header.addEventListener('click', function () {
+                const card = header.closest('.cfg-group-card');
+                if (card) {
+                    card.classList.toggle('is-collapsed');
+                }
+            });
+        });
+
+        // 2. Click Pill Buttons
+        filterWrap.querySelectorAll('button.cfg-pill-btn[data-filter-key]').forEach(function (btn) {
+            btn.addEventListener('click', function (e) {
+                e.preventDefault();
+                const key = btn.getAttribute('data-filter-key');
+                const val = btn.getAttribute('data-filter-value');
+                const isSelected = btn.classList.contains('is-selected');
+
+                if (isSelected) {
+                    const existingInput = form.querySelector('input[name="' + key + '[]"][value="' + val + '"]');
+                    if (existingInput) {
+                        existingInput.remove();
+                    }
+                } else {
+                    const input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = key + '[]';
+                    input.value = val;
+                    input.setAttribute('data-filter-field', key);
+                    form.appendChild(input);
+                }
+
+                form.submit();
+            });
+        });
+
+        // 3. Double Price Range Slider
+        const sliderZone = filterWrap.querySelector('[data-price-slider]');
+        if (sliderZone) {
+            const rangeMin = sliderZone.querySelector('[data-range-min]');
+            const rangeMax = sliderZone.querySelector('[data-range-max]');
+            const displayMin = sliderZone.querySelector('[data-price-min-display]');
+            const displayMax = sliderZone.querySelector('[data-price-max-display]');
+            const highlight = sliderZone.querySelector('[data-slider-highlight]');
+            const hiddenMin = document.getElementById('cfgHiddenPriceMin');
+            const hiddenMax = document.getElementById('cfgHiddenPriceMax');
+            const maxLimit = 100000000;
+
+            function formatCurrency(val) {
+                return new Intl.NumberFormat('vi-VN').format(val) + 'đ';
+            }
+
+            function updateSliderUI() {
+                let minVal = parseInt(rangeMin.value, 10) || 0;
+                let maxVal = parseInt(rangeMax.value, 10) || maxLimit;
+
+                if (minVal > maxVal) {
+                    const temp = minVal;
+                    minVal = maxVal;
+                    maxVal = temp;
+                }
+
+                if (displayMin) displayMin.value = formatCurrency(minVal);
+                if (displayMax) displayMax.value = formatCurrency(maxVal);
+
+                if (highlight) {
+                    const leftPct = Math.max(0, Math.min(100, (minVal / maxLimit) * 100));
+                    const rightPct = Math.max(0, Math.min(100, 100 - (maxVal / maxLimit) * 100));
+                    highlight.style.left = leftPct + '%';
+                    highlight.style.right = rightPct + '%';
+                }
+            }
+
+            rangeMin.addEventListener('input', updateSliderUI);
+            rangeMax.addEventListener('input', updateSliderUI);
+
+            function onSliderRelease() {
+                let minVal = parseInt(rangeMin.value, 10) || 0;
+                let maxVal = parseInt(rangeMax.value, 10) || maxLimit;
+
+                if (minVal > maxVal) {
+                    const temp = minVal;
+                    minVal = maxVal;
+                    maxVal = temp;
+                }
+
+                if (hiddenMin) hiddenMin.value = minVal > 0 ? minVal : '';
+                if (hiddenMax) hiddenMax.value = maxVal < maxLimit ? maxVal : '';
+
+                form.submit();
+            }
+
+            rangeMin.addEventListener('change', onSliderRelease);
+            rangeMax.addEventListener('change', onSliderRelease);
+
+            // Initial position
+            updateSliderUI();
+        }
+    }
+
+    initConfigurationFilter();
+
     document.addEventListener('submit', function (event) {
         const form = event.target;
         if (!form || !form.action) return;

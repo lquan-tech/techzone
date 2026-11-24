@@ -45,6 +45,7 @@ class CatalogSeeder extends Seeder
         $brands = [
             'dell' => 'Dell', 'asus' => 'ASUS', 'acer' => 'Acer', 'lenovo' => 'Lenovo',
             'hp' => 'HP', 'apple' => 'Apple', 'msi' => 'MSI', 'samsung' => 'Samsung', 'lg' => 'LG',
+            'gigabyte' => 'GIGABYTE', 'asrock' => 'ASRock', 'xiaomi' => 'Xiaomi', 'oppo' => 'OPPO',
         ];
 
         $brandLogos = [
@@ -192,19 +193,125 @@ class CatalogSeeder extends Seeder
                 'short' => 'Màn hình gaming 27 inch QHD 210Hz, Fast IPS, 1ms, có loa.',
                 'specs' => ['Kích thước' => '27"', 'Độ phân giải' => '2560 x 1440', 'Tần số' => '210Hz', 'Tấm nền' => 'Fast IPS', 'Cổng' => 'HDMI, DisplayPort'],
             ],
+            // --- PC Products ---
+            [
+                'name' => 'PC STAR Gaming Core i5 13400F RTX 4060',
+                'category' => 'pc-man-hinh', 'brand' => 'asus', 'price' => 19890000, 'sale' => 18490000,
+                'stock' => 15, 'featured' => true, 'warranty' => 36, 'sold' => 88,
+                'short' => 'PC Gaming PC STAR Intel Core i5 13400F, RAM 16GB DDR4, SSD 512GB, RTX 4060 8GB.',
+                'specs' => ['CPU' => 'Intel Core i5-13400F', 'RAM' => '16GB DDR4', 'Ổ cứng' => '512GB SSD NVMe', 'Đồ hoạ' => 'RTX 4060 8GB', 'Nguồn' => '650W 80 Plus', 'HĐH' => 'Windows 11'],
+            ],
+            [
+                'name' => 'PC STAR Ultra Gaming Core i7 14700F RTX 4070',
+                'category' => 'pc-man-hinh', 'brand' => 'msi', 'price' => 33990000, 'sale' => 31990000,
+                'stock' => 8, 'featured' => true, 'warranty' => 36, 'sold' => 45,
+                'short' => 'PC đồ hoạ và gaming cao cấp, Core i7-14700F, RAM 32GB DDR5, SSD 1TB, RTX 4070 12GB.',
+                'specs' => ['CPU' => 'Intel Core i7-14700F', 'RAM' => '32GB DDR5', 'Ổ cứng' => '1TB SSD NVMe', 'Đồ hoạ' => 'RTX 4070 12GB', 'Nguồn' => '750W Gold', 'HĐH' => 'Windows 11'],
+            ],
+            [
+                'name' => 'PC ASUS ROG Strix Core i9 14900K RTX 4080',
+                'category' => 'pc-man-hinh', 'brand' => 'asus', 'price' => 59990000, 'sale' => 56990000,
+                'stock' => 4, 'featured' => true, 'warranty' => 36, 'sold' => 23,
+                'short' => 'Siêu cỗ máy Gaming & AI hàng đầu, Core i9 14900K, RAM 64GB DDR5, SSD 2TB, RTX 4080 16GB.',
+                'specs' => ['CPU' => 'Intel Core i9-14900K', 'RAM' => '64GB DDR5', 'Ổ cứng' => '2TB SSD NVMe', 'Đồ hoạ' => 'RTX 4080 16GB', 'Nguồn' => '1000W Platinum', 'HĐH' => 'Windows 11'],
+            ],
+            [
+                'name' => 'PC GIGABYTE AORUS Ryzen 7 7800X3D RTX 4070',
+                'category' => 'pc-man-hinh', 'brand' => 'gigabyte', 'price' => 36490000, 'sale' => 34990000,
+                'stock' => 6, 'featured' => true, 'warranty' => 36, 'sold' => 59,
+                'short' => 'PC Gaming AMD vô địch phân khúc, Ryzen 7 7800X3D, RAM 32GB DDR5, SSD 1TB, RTX 4070 12GB.',
+                'specs' => ['CPU' => 'AMD Ryzen 7 7800X3D', 'RAM' => '32GB DDR5', 'Ổ cứng' => '1TB SSD NVMe', 'Đồ hoạ' => 'RTX 4070 12GB', 'Nguồn' => '750W 80 Plus Gold', 'HĐH' => 'Windows 11'],
+            ],
+            [
+                'name' => 'PC Văn Phòng ASROCK Core i3 12100',
+                'category' => 'pc-man-hinh', 'brand' => 'asrock', 'price' => 7990000, 'sale' => 7290000,
+                'stock' => 25, 'featured' => false, 'warranty' => 24, 'sold' => 142,
+                'short' => 'PC văn phòng học tập gọn gàng bền bỉ, Intel Core i3 12100, RAM 8GB DDR4, SSD 256GB.',
+                'specs' => ['CPU' => 'Intel Core i3-12100', 'RAM' => '8GB DDR4', 'Ổ cứng' => '256GB SSD', 'Đồ hoạ' => 'Intel UHD 730 tích hợp', 'Nguồn' => '450W', 'HĐH' => 'Windows 11'],
+            ],
+            [
+                'name' => 'PC AI DeepLearning AMD Threadripper 7960X RTX 4090',
+                'category' => 'pc-man-hinh', 'brand' => 'asus', 'price' => 89900000, 'sale' => null,
+                'stock' => 3, 'featured' => true, 'warranty' => 36, 'sold' => 12,
+                'short' => 'Workstation chuyên dụng mô phỏng AI và giả lập nhiều tài khoản, AMD Threadripper 7960X 24 nhân 48 luồng, RAM 64GB DDR5, SSD 2TB, RTX 4090 24GB.',
+                'specs' => ['CPU' => 'AMD Threadripper 7960X', 'RAM' => '64GB DDR5', 'Ổ cứng' => '2TB SSD NVMe', 'Đồ hoạ' => 'RTX 4090 24GB', 'Nguồn' => '1200W Platinum', 'HĐH' => 'Windows 11 Pro'],
+            ],
+            [
+                'name' => 'PC Mini ASUS NUC 14 Pro Core Ultra 5',
+                'category' => 'pc-man-hinh', 'brand' => 'asus', 'price' => 13990000, 'sale' => 12990000,
+                'stock' => 10, 'featured' => false, 'warranty' => 24, 'sold' => 31,
+                'short' => 'Máy tính siêu nhỏ gọn PC Mini, Intel Core Ultra 5 125H, RAM 16GB DDR5, SSD 512GB, hỗ trợ Wi-Fi 6E.',
+                'specs' => ['CPU' => 'Intel Core Ultra 5 125H', 'RAM' => '16GB DDR5', 'Ổ cứng' => '512GB SSD', 'Đồ hoạ' => 'Intel Arc tích hợp', 'Nguồn' => 'Adapter 120W', 'HĐH' => 'Windows 11'],
+            ],
+            // --- Phone Products ---
+            [
+                'name' => 'Samsung Galaxy S24 Ultra 12GB 512GB',
+                'category' => 'dien-thoai', 'brand' => 'samsung', 'price' => 31990000, 'sale' => 29990000,
+                'stock' => 18, 'featured' => true, 'warranty' => 12, 'sold' => 245,
+                'short' => 'Điện thoại Galaxy S24 Ultra, Snapdragon 8 Gen 3 for Galaxy, RAM 12GB, ROM 512GB, camera 200MP, bút S-Pen, pin 5000mAh.',
+                'specs' => ['Màn hình' => '6.8" Dynamic AMOLED 2X 120Hz', 'Chip' => 'Snapdragon 8 Gen 3', 'RAM' => '12GB', 'Bộ nhớ' => '512GB', 'Camera' => '200MP + 50MP + 12MP + 10MP', 'Pin' => '5000mAh', 'HĐH' => 'Android 14 (One UI 6.1)'],
+            ],
+            [
+                'name' => 'Samsung Galaxy A55 5G 8GB 128GB',
+                'category' => 'dien-thoai', 'brand' => 'samsung', 'price' => 9990000, 'sale' => 8990000,
+                'stock' => 35, 'featured' => false, 'warranty' => 12, 'sold' => 480,
+                'short' => 'Điện thoại tầm trung bán chạy nhất, Exynos 1480, RAM 8GB, ROM 128GB, màn hình 120Hz Super AMOLED, pin 5000mAh.',
+                'specs' => ['Màn hình' => '6.6" Super AMOLED 120Hz', 'Chip' => 'Exynos 1480', 'RAM' => '8GB', 'Bộ nhớ' => '128GB', 'Camera' => '50MP + 12MP + 5MP', 'Pin' => '5000mAh', 'HĐH' => 'Android 14'],
+            ],
+            [
+                'name' => 'Xiaomi 14 12GB 256GB',
+                'category' => 'dien-thoai', 'brand' => 'xiaomi', 'price' => 19990000, 'sale' => 18490000,
+                'stock' => 14, 'featured' => true, 'warranty' => 18, 'sold' => 112,
+                'short' => 'Flagship cao cấp ống kính Leica, Snapdragon 8 Gen 3, RAM 12GB, ROM 256GB, sạc nhanh 90W.',
+                'specs' => ['Màn hình' => '6.36" LTPO AMOLED 120Hz', 'Chip' => 'Snapdragon 8 Gen 3', 'RAM' => '12GB', 'Bộ nhớ' => '256GB', 'Camera' => '50MP Leica', 'Pin' => '4610mAh', 'HĐH' => 'Xiaomi HyperOS'],
+            ],
+            [
+                'name' => 'iPhone 15 128GB',
+                'category' => 'dien-thoai', 'brand' => 'apple', 'price' => 19490000, 'sale' => 17990000,
+                'stock' => 28, 'featured' => true, 'warranty' => 12, 'sold' => 520,
+                'short' => 'Chip Apple A16 Bionic, màn hình Dynamic Island 6.1 inch, camera 48MP sắc nét.',
+                'specs' => ['Màn hình' => '6.1" Super Retina XDR', 'Chip' => 'Apple A16', 'RAM' => '6GB', 'Bộ nhớ' => '128GB', 'Camera' => '48MP + 12MP', 'Pin' => '3349mAh', 'HĐH' => 'iOS 17'],
+            ],
+            [
+                'name' => 'OPPO Reno 12 5G 12GB 256GB',
+                'category' => 'dien-thoai', 'brand' => 'oppo', 'price' => 12490000, 'sale' => 11490000,
+                'stock' => 20, 'featured' => false, 'warranty' => 12, 'sold' => 176,
+                'short' => 'Chuyên gia chụp ảnh chân dung AI, MediaTek Dimensity 7300-Energy, RAM 12GB, ROM 256GB, pin 5000mAh.',
+                'specs' => ['Màn hình' => '6.7" AMOLED 120Hz', 'Chip' => 'Dimensity 7300', 'RAM' => '12GB', 'Bộ nhớ' => '256GB', 'Camera' => '50MP AI', 'Pin' => '5000mAh', 'HĐH' => 'ColorOS 14.1'],
+            ],
+            // --- Extra Laptops ---
+            [
+                'name' => 'Dell Gaming G15 5530 i7 13650HX 32GB',
+                'category' => 'laptop-gaming', 'brand' => 'dell', 'price' => 31490000, 'sale' => 29990000,
+                'stock' => 7, 'featured' => true, 'warranty' => 24, 'sold' => 48,
+                'short' => 'Laptop Gaming siêu bền, Intel Core i7 13650HX, RAM 32GB DDR5, SSD 1TB, RTX 4060 8GB, màn hình 165Hz.',
+                'specs' => ['CPU' => 'Intel Core i7-13650HX', 'RAM' => '32GB DDR5', 'Ổ cứng' => '1TB SSD', 'Màn hình' => '15.6" FHD 165Hz', 'Đồ hoạ' => 'RTX 4060 8GB', 'Pin' => '86Wh', 'Khối lượng' => '2.6 kg', 'HĐH' => 'Windows 11'],
+            ],
+            [
+                'name' => 'Lenovo ThinkPad E14 Gen 6 Core Ultra 5',
+                'category' => 'laptop-van-phong', 'brand' => 'lenovo', 'price' => 21990000, 'sale' => 20490000,
+                'stock' => 12, 'featured' => false, 'warranty' => 24, 'sold' => 65,
+                'short' => 'Laptop doanh nhân bền bỉ chuẩn quân đội, Intel Core Ultra 5 125H, RAM 16GB DDR5, SSD 512GB, bàn phím gõ êm.',
+                'specs' => ['CPU' => 'Intel Core Ultra 5 125H', 'RAM' => '16GB DDR5', 'Ổ cứng' => '512GB SSD', 'Màn hình' => '14" 2.2K IPS', 'Đồ hoạ' => 'Intel Arc tích hợp', 'Pin' => '57Wh', 'Khối lượng' => '1.44 kg', 'HĐH' => 'Windows 11'],
+            ],
         ];
 
+        $skuCounter = (int) (Product::max('id') ?? 0);
         foreach ($products as $row) {
             $category = Category::where('slug', $row['category'])->first();
             $brand = Brand::where('slug', $row['brand'])->first();
+            $slug = Str::slug($row['name']);
+            $existing = Product::where('slug', $slug)->first();
+            $skuCounter++;
+            $sku = $existing?->sku ?? (strtoupper($row['brand']).'-'.str_pad((string) $skuCounter, 4, '0', STR_PAD_LEFT));
 
             $product = Product::updateOrCreate(
-                ['slug' => Str::slug($row['name'])],
+                ['slug' => $slug],
                 [
                     'category_id' => $category?->id,
                     'brand_id' => $brand?->id,
                     'name' => $row['name'],
-                    'sku' => strtoupper($row['brand']).'-'.str_pad((string) (Product::count() + 1), 4, '0', STR_PAD_LEFT),
+                    'sku' => $sku,
                     'short_description' => $row['short'],
                     'description' => '<p>'.$row['short'].'</p><p>Sản phẩm chính hãng, bảo hành '.$row['warranty'].' tháng, hỗ trợ trả góp 0% và giao hàng toàn quốc.</p>',
                     'price' => $row['price'],

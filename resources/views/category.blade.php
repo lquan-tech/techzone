@@ -68,28 +68,32 @@
                 </form>
             </aside>
 
-            <section>
+            <section class="catalog-main-content">
+                @include('partials.config-filter')
+
                 <div class="toolbar">
                     <div>
                         <h1>{{ $category->name }}</h1>
-                        <span class="cart-sub">{{ $products->total() }} sản phẩm</span>
+                        <span class="cart-sub">{{ $products->total() }} sản phẩm phù hợp</span>
                     </div>
-                    <form method="GET" action="{{ route('category.show', $category) }}">
-                        @foreach($filters['brand'] as $brand)
-                            <input type="hidden" name="brand[]" value="{{ $brand }}">
+                    <form method="GET" action="{{ route('category.show', $category) }}" class="sort-form">
+                        @foreach(request()->except(['sort', 'page']) as $k => $v)
+                            @if(is_array($v))
+                                @foreach($v as $subV)
+                                    <input type="hidden" name="{{ $k }}[]" value="{{ $subV }}">
+                                @endforeach
+                            @else
+                                <input type="hidden" name="{{ $k }}" value="{{ $v }}">
+                            @endif
                         @endforeach
-                        @if($filters['price'])
-                            <input type="hidden" name="price" value="{{ $filters['price'] }}">
-                        @endif
                         <label for="sort">Sắp xếp</label>
-                        <select id="sort" name="sort">
+                        <select id="sort" name="sort" onchange="this.form.submit()">
                             <option value="newest" @selected($filters['sort'] === 'newest')>Mới nhất</option>
                             <option value="price_asc" @selected($filters['sort'] === 'price_asc')>Giá thấp → cao</option>
                             <option value="price_desc" @selected($filters['sort'] === 'price_desc')>Giá cao → thấp</option>
                             <option value="bestseller" @selected($filters['sort'] === 'bestseller')>Bán chạy</option>
                             <option value="top_rated" @selected($filters['sort'] === 'top_rated')>Đánh giá cao</option>
                         </select>
-                        <button type="submit" class="btn btn-outline">Lọc</button>
                     </form>
                 </div>
 
