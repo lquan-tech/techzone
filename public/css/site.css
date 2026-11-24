@@ -3448,3 +3448,120 @@ input[type="number"] {
         font-size: 12.5px;
     }
 }
+
+/* --- Product Storage Variants & Options Styling --- */
+.product-card-storages {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 4px 0 6px 0;
+}
+
+.storage-pill {
+    display: inline-block;
+    padding: 1.5px 6px;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #475569;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+}
+
+.price-prefix {
+    font-size: 12px;
+    font-weight: 500;
+    color: #64748b;
+    margin-right: 3px;
+}
+
+.product-variants {
+    margin: 16px 0;
+    padding: 12px 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.variants-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    color: #334155;
+    margin-bottom: 10px;
+}
+
+.variants-active-name {
+    color: var(--primary, #0b63ce);
+    font-weight: 700;
+}
+
+.variants-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.variant-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 14px;
+    min-width: 86px;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    text-align: center;
+    font-family: inherit;
+}
+
+.variant-btn:hover {
+    border-color: #93c5fd;
+    background: #f0f7ff;
+}
+
+.variant-btn.is-active {
+    border-color: var(--primary, #0b63ce);
+    background: #eff6ff;
+    box-shadow: 0 0 0 1px var(--primary, #0b63ce);
+}
+
+.variant-btn-storage {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.variant-btn.is-active .variant-btn-storage {
+    color: var(--primary, #0b63ce);
+}
+
+.variant-btn-price {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #64748b;
+    margin-top: 2px;
+}
+
+.variant-btn.is-active .variant-btn-price {
+    color: var(--primary, #0b63ce);
+}
+
+.cart-item-variant {
+    margin: 3px 0;
+}
+
+.badge-variant {
+    display: inline-block;
+    padding: 2px 7px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #0b63ce;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 4px;
+}

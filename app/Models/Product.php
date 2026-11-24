@@ -117,6 +117,67 @@ class Product extends Model
         });
     }
 
+    public function hasStorageOptions(): bool
+    {
+        return ! empty($this->specs['storage_options']) && is_array($this->specs['storage_options']);
+    }
+
+    public function storageOptions(): array
+    {
+        if (! $this->hasStorageOptions()) {
+            return [];
+        }
+
+        return array_values(array_map(function ($opt) {
+            $price = (float) ($opt['price'] ?? $this->price);
+            $sale = isset($opt['sale_price']) && (float) $opt['sale_price'] > 0 ? (float) $opt['sale_price'] : null;
+            $final = $sale !== null && $sale < $price ? $sale : $price;
+            $discount = $price > 0 && $final < $price ? (int) round((($price - $final) / $price) * 100) : 0;
+
+            return [
+                'storage' => (string) ($opt['storage'] ?? ''),
+                'price' => $price,
+                'sale_price' => $sale,
+                'final_price' => $final,
+                'discount_percent' => $discount,
+                'stock' => (int) ($opt['stock'] ?? $this->stock),
+            ];
+        }, $this->specs['storage_options']));
+    }
+
+    public function getStorageOption(?string $storage): ?array
+    {
+        if (! $storage) {
+            return null;
+        }
+
+        foreach ($this->storageOptions() as $opt) {
+            if (strcasecmp($opt['storage'], trim($storage)) === 0) {
+                return $opt;
+            }
+        }
+
+        return null;
+    }
+
+    public function defaultStorageOption(): ?array
+    {
+        $options = $this->storageOptions();
+
+        return $options[0] ?? null;
+    }
+
+    public function startingPrice(): float
+    {
+        if ($this->hasStorageOptions()) {
+            $prices = array_column($this->storageOptions(), 'final_price');
+
+            return ! empty($prices) ? (float) min($prices) : (float) $this->final_price;
+        }
+
+        return (float) $this->final_price;
+    }
+
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);

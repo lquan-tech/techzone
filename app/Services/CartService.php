@@ -26,24 +26,35 @@ class CartService
         return $cart ? (int) $cart->items()->sum('quantity') : 0;
     }
 
-    public function add(Product $product, int $quantity = 1): Cart
+    public function add(Product $product, int $quantity = 1, ?string $variant = null): Cart
     {
         $cart = $this->current();
-        $max = max(1, $product->stock);
-        $quantity = max(1, min($quantity, $max));
+        $option = $product->getStorageOption($variant) ?? ($variant ? null : $product->defaultStorageOption());
+        $variantLabel = $option ? $option['storage'] : ($variant ?: null);
+        $unitPrice = $option ? (float) $option['final_price'] : (float) $product->final_price;
+        $maxStock = $option ? max(1, (int) $option['stock']) : max(1, (int) $product->stock);
 
-        $item = $cart->items()->where('product_id', $product->id)->first();
+        $quantity = max(1, min($quantity, $maxStock));
+
+        $itemQuery = $cart->items()->where('product_id', $product->id);
+        if ($variantLabel !== null) {
+            $itemQuery->where('variant', $variantLabel);
+        } else {
+            $itemQuery->whereNull('variant');
+        }
+        $item = $itemQuery->first();
 
         if ($item) {
             $item->update([
-                'quantity' => min($item->quantity + $quantity, $max),
-                'price' => $product->final_price,
+                'quantity' => min($item->quantity + $quantity, $maxStock),
+                'price' => $unitPrice,
             ]);
         } else {
             $cart->items()->create([
                 'product_id' => $product->id,
+                'variant' => $variantLabel,
                 'quantity' => $quantity,
-                'price' => $product->final_price,
+                'price' => $unitPrice,
             ]);
         }
 
@@ -52,7 +63,13 @@ class CartService
 
     public function update(CartItem $item, int $quantity): void
     {
-        $max = max(1, $item->product->stock);
+        $max = max(1, (int) ($item->product?->stock ?? 1));
+        if ($item->variant && $item->product) {
+            $opt = $item->product->getStorageOption($item->variant);
+            if ($opt) {
+                $max = max(1, (int) $opt['stock']);
+            }
+        }
 
         $item->update(['quantity' => max(1, min($quantity, $max))]);
     }

@@ -61,6 +61,11 @@
                                         <a class="cart-name" href="{{ route('product.show', $item->product) }}">
                                             {{ $item->product?->name ?? 'Sản phẩm đã ngừng bán' }}
                                         </a>
+                                        @if($item->variant)
+                                            <div class="cart-item-variant">
+                                                <span class="badge-variant">Dung lượng: {{ $item->variant }}</span>
+                                            </div>
+                                        @endif
                                         <div class="cart-sub">Đơn giá: {{ number_format((float) $item->price, 0, ',', '.') }}₫</div>
                                     </div>
 

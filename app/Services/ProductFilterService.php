@@ -381,17 +381,37 @@ class ProductFilterService
             $query->where(function (Builder $q) use ($chips) {
                 foreach ($chips as $ch) {
                     match ($ch) {
+                        'a20' => $q->orWhere(function ($w) {
+                            $w->where('specs', 'like', '%A20%');
+                        }),
+                        'a19' => $q->orWhere(function ($w) {
+                            $w->where('specs', 'like', '%A19%');
+                        }),
                         'a18' => $q->orWhere(function ($w) {
-                            $w->where('specs', 'like', '%A18%')->orWhere('name', 'like', '%16%');
+                            $w->where('specs', 'like', '%A18%')
+                              ->where('specs', 'not like', '%A18 Pro%');
                         }),
                         'a18-pro' => $q->orWhere(function ($w) {
-                            $w->where('specs', 'like', '%A18 Pro%')->orWhere('name', 'like', '%16 Pro%');
+                            $w->where('specs', 'like', '%A18 Pro%');
                         }),
-                        'a17' => $q->orWhere(function ($w) {
-                            $w->where('specs', 'like', '%A17%')->orWhere('name', 'like', '%15 Pro%');
+                        'a17', 'a17-pro' => $q->orWhere(function ($w) {
+                            $w->where('specs', 'like', '%A17%');
                         }),
                         'a16' => $q->orWhere(function ($w) {
-                            $w->where('specs', 'like', '%A16%')->orWhere('name', 'like', '%15%');
+                            $w->where('specs', 'like', '%A16%');
+                        }),
+                        'a15' => $q->orWhere(function ($w) {
+                            $w->where('specs', 'like', '%A15%');
+                        }),
+                        'a14' => $q->orWhere(function ($w) {
+                            $w->where('specs', 'like', '%A14%');
+                        }),
+                        'a13' => $q->orWhere(function ($w) {
+                            $w->where('specs', 'like', '%A13%');
+                        }),
+                        'a11-a12' => $q->orWhere(function ($w) {
+                            $w->where('specs', 'like', '%A11%')
+                              ->orWhere('specs', 'like', '%A12%');
                         }),
                         'snapdragon' => $q->orWhere(function ($w) {
                             $w->where('specs', 'like', '%Snapdragon%');
@@ -429,7 +449,9 @@ class ProductFilterService
                         }),
                         'over-6.7' => $q->orWhere(function ($w) {
                             $w->where('specs', 'like', '%6.8%')
-                              ->orWhere('specs', 'like', '%6.9%');
+                              ->orWhere('specs', 'like', '%6.9%')
+                              ->orWhere('specs', 'like', '%7.%')
+                              ->orWhere('specs', 'like', '%8.%');
                         }),
                         '13-14' => $q->orWhere(function ($w) {
                             $w->where('specs', 'like', '%13%')
@@ -769,25 +791,36 @@ class ProductFilterService
                         ['value' => '256gb', 'label' => '256GB'],
                         ['value' => '512gb', 'label' => '512GB'],
                         ['value' => '1tb', 'label' => '1TB'],
+                        ['value' => '2tb', 'label' => '2TB'],
                     ],
                 ],
                 [
                     'key' => 'ram_size',
                     'label' => 'Dung lượng RAM',
                     'options' => [
+                        ['value' => '3gb', 'label' => '3GB RAM'],
                         ['value' => '4gb', 'label' => '4GB RAM'],
                         ['value' => '6gb', 'label' => '6GB RAM'],
                         ['value' => '8gb', 'label' => '8GB RAM'],
+                        ['value' => '10gb', 'label' => '10GB RAM'],
                         ['value' => '12gb', 'label' => '12GB RAM'],
+                        ['value' => '16gb', 'label' => '16GB RAM'],
                     ],
                 ],
                 [
                     'key' => 'phone_chip',
                     'label' => 'Chip xử lý',
                     'options' => [
+                        ['value' => 'a20', 'label' => 'Apple A20 / A20 Pro'],
+                        ['value' => 'a19', 'label' => 'Apple A19 / A19 Pro'],
                         ['value' => 'a18-pro', 'label' => 'Apple A18 Pro'],
                         ['value' => 'a18', 'label' => 'Apple A18'],
-                        ['value' => 'a16', 'label' => 'Apple A16'],
+                        ['value' => 'a17-pro', 'label' => 'Apple A17 Pro'],
+                        ['value' => 'a16', 'label' => 'Apple A16 Bionic'],
+                        ['value' => 'a15', 'label' => 'Apple A15 Bionic'],
+                        ['value' => 'a14', 'label' => 'Apple A14 Bionic'],
+                        ['value' => 'a13', 'label' => 'Apple A13 Bionic'],
+                        ['value' => 'a11-a12', 'label' => 'Apple A11 / A12 Bionic'],
                         ['value' => 'snapdragon', 'label' => 'Snapdragon (Qualcomm)'],
                         ['value' => 'dimensity', 'label' => 'MediaTek Dimensity'],
                         ['value' => 'exynos', 'label' => 'Samsung Exynos'],

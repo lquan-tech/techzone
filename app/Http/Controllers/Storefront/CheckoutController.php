@@ -109,9 +109,11 @@ class CheckoutController extends Controller
             ]);
 
             foreach ($cart->items as $item) {
+                $productTitle = ($item->product?->name ?? 'Sản phẩm') . ($item->variant ? ' ('.$item->variant.')' : '');
                 $order->items()->create([
                     'product_id' => $item->product_id,
-                    'product_name' => $item->product?->name ?? 'Sản phẩm',
+                    'product_name' => $productTitle,
+                    'variant' => $item->variant,
                     'price' => $item->price,
                     'quantity' => $item->quantity,
                     'subtotal' => $item->price * $item->quantity,

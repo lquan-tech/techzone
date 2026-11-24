@@ -26,17 +26,20 @@ class CartController extends Controller
         abort_unless($product->is_active, 404);
 
         $quantity = max(1, (int) $request->input('quantity', 1));
-        $this->cart->add($product, $quantity);
+        $variant = $request->input('variant') ?: $request->input('storage');
+        $this->cart->add($product, $quantity, $variant);
+
+        $title = $product->name . ($variant ? " ({$variant})" : '');
 
         if ($request->ajax() || $request->wantsJson()) {
             return response()->json([
                 'ok' => true,
-                'message' => 'Đã thêm "'.$product->name.'" vào giỏ hàng.',
+                'message' => 'Đã thêm "'.$title.'" vào giỏ hàng.',
                 'cart_count' => $this->cart->count(),
             ]);
         }
 
-        return back()->with('status', 'Đã thêm "'.$product->name.'" vào giỏ hàng.');
+        return back()->with('status', 'Đã thêm "'.$title.'" vào giỏ hàng.');
     }
 
     public function update(Request $request, CartItem $item)

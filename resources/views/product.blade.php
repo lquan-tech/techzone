@@ -54,26 +54,58 @@
                     <span>{{ $reviewsCount > 0 ? number_format($rating, 1).'/5' : 'Chưa có đánh giá' }} · {{ $reviewsCount }} nhận xét</span>
                 </a>
 
-                <div class="detail-price">
-                    <strong>{{ number_format($product->final_price, 0, ',', '.') }}₫</strong>
-                    @if($product->final_price < (float) $product->price)
-                        <s>{{ number_format((float) $product->price, 0, ',', '.') }}₫</s>
-                        <span class="badge-sale" style="position:static">-{{ $product->discount_percent }}%</span>
-                    @endif
+                <div class="detail-price" data-detail-price>
+                    <strong data-final-price-text>{{ number_format($product->final_price, 0, ',', '.') }}₫</strong>
+                    <s data-original-price-text @style(['display: none' => $product->final_price >= (float) $product->price])>{{ number_format((float) $product->price, 0, ',', '.') }}₫</s>
+                    <span class="badge-sale" data-discount-badge style="position:static" @style(['display: none' => $product->discount_percent <= 0])>-{{ $product->discount_percent }}%</span>
                 </div>
+
+                @if($product->hasStorageOptions())
+                    <div class="product-variants" data-product-variants>
+                        <div class="variants-heading">
+                            <span class="variants-label">Chọn dung lượng:</span>
+                            <strong class="variants-active-name" data-selected-storage-text>{{ $product->defaultStorageOption()['storage'] ?? '' }}</strong>
+                        </div>
+                        <div class="variants-grid">
+                            @foreach($product->storageOptions() as $opt)
+                                @php
+                                    $isSelected = $loop->first;
+                                @endphp
+                                <button type="button" 
+                                        class="variant-btn {{ $isSelected ? 'is-active' : '' }}"
+                                        data-variant-btn
+                                        data-storage="{{ $opt['storage'] }}"
+                                        data-price="{{ $opt['price'] }}"
+                                        data-sale-price="{{ $opt['sale_price'] ?? '' }}"
+                                        data-final-price="{{ $opt['final_price'] }}"
+                                        data-formatted-final="{{ number_format($opt['final_price'], 0, ',', '.') }}₫"
+                                        data-formatted-original="{{ number_format($opt['price'], 0, ',', '.') }}₫"
+                                        data-discount="{{ $opt['discount_percent'] }}"
+                                        data-stock="{{ $opt['stock'] }}"
+                                        aria-pressed="{{ $isSelected ? 'true' : 'false' }}">
+                                    <span class="variant-btn-storage">{{ $opt['storage'] }}</span>
+                                    <span class="variant-btn-price">{{ number_format($opt['final_price'], 0, ',', '.') }}₫</span>
+                                </button>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
 
                 <p class="stock-line">
                     Tình trạng:
                     @if($product->stock > 0)
-                        <span class="in">Còn {{ $product->stock }} sản phẩm</span>
+                        <span class="in" data-stock-text>Còn {{ $product->stock }} sản phẩm</span>
                     @else
-                        <span class="out">Tạm hết hàng</span>
+                        <span class="out" data-stock-text>Tạm hết hàng</span>
                     @endif
                     · Đã bán {{ $product->sold_count }}
                 </p>
 
                 <form method="POST" action="{{ route('cart.add', $product) }}">
                     @csrf
+                    @if($product->hasStorageOptions())
+                        <input type="hidden" name="variant" value="{{ $product->defaultStorageOption()['storage'] ?? '' }}" data-variant-input>
+                    @endif
                     <div class="buy-box">
                         <div class="qty" data-qty>
                             <button type="button" data-qty-minus aria-label="Giảm">−</button>
@@ -101,6 +133,7 @@
                     <table class="specs-table">
                         <tbody>
                         @foreach($product->specs as $label => $value)
+                            @continue($label === 'storage_options' || is_array($value))
                             <tr>
                                 <th>{{ $label }}</th>
                                 <td>{{ $value }}</td>

@@ -579,6 +579,75 @@ document.addEventListener('DOMContentLoaded', function () {
 
     initConfigurationFilter();
 
+    // Product Variant Selector (Storage Options)
+    function initProductVariants() {
+        const container = document.querySelector('[data-product-variants]');
+        if (!container) return;
+
+        const buttons = container.querySelectorAll('[data-variant-btn]');
+        const storageText = container.querySelector('[data-selected-storage-text]');
+        const variantInput = document.querySelector('[data-variant-input]');
+        const finalPriceEl = document.querySelector('[data-final-price-text]');
+        const originalPriceEl = document.querySelector('[data-original-price-text]');
+        const discountBadgeEl = document.querySelector('[data-discount-badge]');
+        const stockEl = document.querySelector('[data-stock-text]');
+
+        buttons.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                buttons.forEach(function (b) {
+                    b.classList.remove('is-active');
+                    b.setAttribute('aria-pressed', 'false');
+                });
+                btn.classList.add('is-active');
+                btn.setAttribute('aria-pressed', 'true');
+
+                const storage = btn.getAttribute('data-storage') || '';
+                const finalFormatted = btn.getAttribute('data-formatted-final') || '';
+                const origFormatted = btn.getAttribute('data-formatted-original') || '';
+                const discount = parseInt(btn.getAttribute('data-discount') || '0', 10);
+                const stock = parseInt(btn.getAttribute('data-stock') || '0', 10);
+
+                if (storageText) storageText.textContent = storage;
+                if (variantInput) variantInput.value = storage;
+                if (finalPriceEl) finalPriceEl.textContent = finalFormatted;
+
+                if (originalPriceEl) {
+                    if (discount > 0) {
+                        originalPriceEl.textContent = origFormatted;
+                        originalPriceEl.style.display = '';
+                    } else {
+                        originalPriceEl.style.display = 'none';
+                    }
+                }
+
+                if (discountBadgeEl) {
+                    if (discount > 0) {
+                        discountBadgeEl.textContent = '-' + discount + '%';
+                        discountBadgeEl.style.display = '';
+                    } else {
+                        discountBadgeEl.style.display = 'none';
+                    }
+                }
+
+                if (stockEl) {
+                    stockEl.textContent = stock > 0 ? ('Còn ' + stock + ' sản phẩm') : 'Tạm hết hàng';
+                }
+
+                // Update specs table row for storage
+                const specsRows = document.querySelectorAll('.specs-table tr');
+                specsRows.forEach(function (row) {
+                    const th = row.querySelector('th');
+                    if (th && (th.textContent.includes('Bộ nhớ') || th.textContent.includes('Dung lượng'))) {
+                        const td = row.querySelector('td');
+                        if (td) td.textContent = storage;
+                    }
+                });
+            });
+        });
+    }
+
+    initProductVariants();
+
     document.addEventListener('submit', function (event) {
         const form = event.target;
         if (!form || !form.action) return;

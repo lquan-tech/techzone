@@ -71,9 +71,9 @@ class ConfigurationFilterTest extends TestCase
         $response = $this->get('/danh-muc/dien-thoai?brand[]=samsung&storage[]=512gb');
 
         $response->assertStatus(200);
-        $response->assertSee('Samsung Galaxy S24 Ultra 12GB 512GB');
-        $response->assertDontSee('Samsung Galaxy A55 5G 8GB 128GB');
-        $response->assertDontSee('iPhone 16 Pro Max 256GB');
+        $response->assertSee('Samsung Galaxy S24 Ultra');
+        $response->assertDontSee('Samsung Galaxy A55 5G');
+        $response->assertDontSee('iPhone 16 Pro Max');
     }
 
     public function test_filtering_by_price_range(): void
@@ -123,5 +123,103 @@ class ConfigurationFilterTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('MacBook Air 13 M2');
         $response->assertDontSee('MacBook Pro 16 M4 Max');
+    }
+
+    public function test_iphone_detail_page_displays_storage_options(): void
+    {
+        $response = $this->get('/san-pham/iphone-16-pro-max');
+
+        $response->assertStatus(200);
+        $response->assertSee('iPhone 16 Pro Max');
+        $response->assertSee('Chọn dung lượng:');
+        $response->assertSee('256GB');
+        $response->assertSee('512GB');
+        $response->assertSee('1TB');
+    }
+
+    public function test_adding_iphone_with_storage_variant_to_cart(): void
+    {
+        $user = \App\Models\User::factory()->create();
+
+        $response = $this->actingAs($user)->post('/gio-hang/them/iphone-16-pro-max', [
+            'quantity' => 1,
+            'variant' => '512GB',
+        ]);
+
+        $response->assertSessionHas('status');
+
+        $cartResponse = $this->actingAs($user)->get('/gio-hang');
+        $cartResponse->assertStatus(200);
+        $cartResponse->assertSee('iPhone 16 Pro Max');
+        $cartResponse->assertSee('Dung lượng: 512GB');
+        $cartResponse->assertSee('38.690.000₫');
+    }
+
+    public function test_phone_catalog_shows_iphone_17_18_and_duo_series(): void
+    {
+        $response = $this->get('/danh-muc/dien-thoai');
+
+        $response->assertStatus(200);
+        $response->assertSee('Apple A20 / A20 Pro');
+        $response->assertSee('Apple A19 / A19 Pro');
+        $response->assertSee('2TB');
+
+        $responseA19 = $this->get('/danh-muc/dien-thoai?phone_chip[]=a19');
+        $responseA19->assertStatus(200);
+        $responseA19->assertSee('iPhone 17 Pro Max');
+        $responseA19->assertSee('iPhone 17 Air');
+
+        $responseA20 = $this->get('/danh-muc/dien-thoai?phone_chip[]=a20');
+        $responseA20->assertStatus(200);
+        $responseA20->assertSee('iPhone 18 Pro Max');
+        $responseA20->assertSee('iPhone Duo Pro');
+    }
+
+    public function test_filtering_phones_by_a20_chip(): void
+    {
+        $response = $this->get('/danh-muc/dien-thoai?phone_chip[]=a20');
+
+        $response->assertStatus(200);
+        $response->assertSee('iPhone 18 Pro Max');
+        $response->assertSee('iPhone Duo Pro');
+        $response->assertDontSee('iPhone 16 Pro Max');
+        $response->assertDontSee('iPhone 17 Pro Max');
+    }
+
+    public function test_filtering_phones_by_2tb_storage(): void
+    {
+        $response = $this->get('/danh-muc/dien-thoai?storage[]=2tb');
+
+        $response->assertStatus(200);
+        $response->assertSee('iPhone 17 Pro Max');
+        $response->assertSee('iPhone 18 Pro Max');
+        $response->assertSee('iPhone Duo Pro');
+        $response->assertDontSee('iPhone 16');
+    }
+
+    public function test_iphone_duo_pro_detail_and_cart(): void
+    {
+        $response = $this->get('/san-pham/iphone-duo-pro');
+
+        $response->assertStatus(200);
+        $response->assertSee('iPhone Duo Pro');
+        $response->assertSee('Apple A20 Pro Duo');
+        $response->assertSee('8.1" Gập Ultra XDR');
+        $response->assertSee('Chọn dung lượng:');
+        $response->assertSee('2TB');
+
+        $user = \App\Models\User::factory()->create();
+
+        $cartAdd = $this->actingAs($user)->post('/gio-hang/them/iphone-duo-pro', [
+            'quantity' => 1,
+            'variant' => '2TB',
+        ]);
+        $cartAdd->assertSessionHas('status');
+
+        $cartResponse = $this->actingAs($user)->get('/gio-hang');
+        $cartResponse->assertStatus(200);
+        $cartResponse->assertSee('iPhone Duo Pro');
+        $cartResponse->assertSee('Dung lượng: 2TB');
+        $cartResponse->assertSee('62.990.000₫');
     }
 }
