@@ -24,6 +24,9 @@ php artisan db:seed --class=CatalogSeeder --force --no-interaction || true
 echo "==> Importing full catalog if needed..."
 php artisan catalog:import-sql
 
+echo "==> Restoring all real product images and homepage balance..."
+php artisan catalog:restore-images
+
 echo "==> Generating missing product images..."
 php artisan products:missing-images
 

@@ -14,6 +14,11 @@ class ProductImageGenerator
      */
     public function generate(Product $product): array
     {
+        // Không ghi đè nếu sản phẩm đã có ảnh thật (WebP/PNG/JPG) tồn tại trên ổ đĩa
+        if ($product->thumbnail && ! str_ends_with($product->thumbnail, '.svg') && file_exists(public_path($product->thumbnail))) {
+            return [$product->thumbnail];
+        }
+
         $directory = public_path('images/products');
 
         if (! is_dir($directory)) {

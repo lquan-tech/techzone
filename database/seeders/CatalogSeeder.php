@@ -353,7 +353,7 @@ class CatalogSeeder extends Seeder
             [
                 'name' => 'iPhone 11',
                 'category' => 'dien-thoai', 'brand' => 'apple', 'price' => 8990000, 'sale' => 8190000,
-                'stock' => 35, 'featured' => true, 'warranty' => 12, 'sold' => 890,
+                'stock' => 35, 'featured' => false, 'warranty' => 12, 'sold' => 890,
                 'short' => 'Chiếc iPhone quốc dân bán chạy nhất, camera kép góc siêu rộng, chip A13 Bionic bền bỉ.',
                 'specs' => [
                     'Màn hình' => '6.1" Liquid Retina HD',
@@ -393,7 +393,7 @@ class CatalogSeeder extends Seeder
             [
                 'name' => 'iPhone 11 Pro Max',
                 'category' => 'dien-thoai', 'brand' => 'apple', 'price' => 11490000, 'sale' => 10490000,
-                'stock' => 24, 'featured' => true, 'warranty' => 12, 'sold' => 740,
+                'stock' => 24, 'featured' => false, 'warranty' => 12, 'sold' => 740,
                 'short' => 'Thời lượng pin ấn tượng, màn hình 6.5 inch Super Retina XDR, cụm 3 camera đỉnh cao, chip A13 Bionic.',
                 'specs' => [
                     'Màn hình' => '6.5" Super Retina XDR',
@@ -453,7 +453,7 @@ class CatalogSeeder extends Seeder
             [
                 'name' => 'iPhone 12',
                 'category' => 'dien-thoai', 'brand' => 'apple', 'price' => 11990000, 'sale' => 10990000,
-                'stock' => 28, 'featured' => true, 'warranty' => 12, 'sold' => 610,
+                'stock' => 28, 'featured' => false, 'warranty' => 12, 'sold' => 610,
                 'short' => 'Thiết kế cạnh phẳng hiện đại, kính Ceramic Shield chống trầy, màn hình OLED 6.1 inch, chip A14 Bionic.',
                 'specs' => [
                     'Màn hình' => '6.1" Super Retina XDR',
@@ -493,7 +493,7 @@ class CatalogSeeder extends Seeder
             [
                 'name' => 'iPhone 12 Pro Max',
                 'category' => 'dien-thoai', 'brand' => 'apple', 'price' => 15990000, 'sale' => 14990000,
-                'stock' => 25, 'featured' => true, 'warranty' => 12, 'sold' => 780,
+                'stock' => 25, 'featured' => false, 'warranty' => 12, 'sold' => 780,
                 'short' => 'Màn hình 6.7 inch siêu lớn, cảm biến camera Sensor-shift chống rung quang học, pin bền, hiệu năng mạnh mẽ.',
                 'specs' => [
                     'Màn hình' => '6.7" Super Retina XDR',
@@ -533,7 +533,7 @@ class CatalogSeeder extends Seeder
             [
                 'name' => 'iPhone 13',
                 'category' => 'dien-thoai', 'brand' => 'apple', 'price' => 14990000, 'sale' => 13790000,
-                'stock' => 32, 'featured' => true, 'warranty' => 12, 'sold' => 840,
+                'stock' => 32, 'featured' => false, 'warranty' => 12, 'sold' => 840,
                 'short' => 'Camera đặt chéo nổi bật, chế độ Điện ảnh Cinematic Mode quay phim chuyên nghiệp, chip A15 Bionic.',
                 'specs' => [
                     'Màn hình' => '6.1" Super Retina XDR',
@@ -574,7 +574,7 @@ class CatalogSeeder extends Seeder
             [
                 'name' => 'iPhone 13 Pro Max',
                 'category' => 'dien-thoai', 'brand' => 'apple', 'price' => 19990000, 'sale' => 18990000,
-                'stock' => 25, 'featured' => true, 'warranty' => 12, 'sold' => 920,
+                'stock' => 25, 'featured' => false, 'warranty' => 12, 'sold' => 920,
                 'short' => 'Màn hình 6.7 inch ProMotion 120Hz mượt mà, thời lượng pin trâu vô địch, camera tele zoom 3x.',
                 'specs' => [
                     'Màn hình' => '6.7" Super Retina XDR 120Hz',
@@ -635,7 +635,7 @@ class CatalogSeeder extends Seeder
             [
                 'name' => 'iPhone 14 Pro',
                 'category' => 'dien-thoai', 'brand' => 'apple', 'price' => 22990000, 'sale' => 21490000,
-                'stock' => 22, 'featured' => true, 'warranty' => 12, 'sold' => 610,
+                'stock' => 22, 'featured' => false, 'warranty' => 12, 'sold' => 610,
                 'short' => 'Đột phá Dynamic Island, camera chính 48MP sắc nét gấp 4 lần, Always-On Display, chip Apple A16 Bionic.',
                 'specs' => [
                     'Màn hình' => '6.1" Super Retina XDR 120Hz',
@@ -656,7 +656,7 @@ class CatalogSeeder extends Seeder
             [
                 'name' => 'iPhone 14 Pro Max',
                 'category' => 'dien-thoai', 'brand' => 'apple', 'price' => 25490000, 'sale' => 23990000,
-                'stock' => 30, 'featured' => true, 'warranty' => 12, 'sold' => 880,
+                'stock' => 30, 'featured' => false, 'warranty' => 12, 'sold' => 880,
                 'short' => 'Flagship màn hình 6.7 inch Dynamic Island, camera 48MP ProRAW, thời lượng pin hàng đầu, chip A16 Bionic.',
                 'specs' => [
                     'Màn hình' => '6.7" Super Retina XDR 120Hz',
@@ -677,7 +677,7 @@ class CatalogSeeder extends Seeder
             [
                 'name' => 'iPhone 15',
                 'category' => 'dien-thoai', 'brand' => 'apple', 'price' => 19490000, 'sale' => 17990000,
-                'stock' => 28, 'featured' => true, 'warranty' => 12, 'sold' => 520,
+                'stock' => 28, 'featured' => false, 'warranty' => 12, 'sold' => 520,
                 'short' => 'Chip Apple A16 Bionic, màn hình Dynamic Island 6.1 inch, cổng USB-C tiện dụng, camera chính 48MP.',
                 'specs' => [
                     'Màn hình' => '6.1" Super Retina XDR',
@@ -717,7 +717,7 @@ class CatalogSeeder extends Seeder
             [
                 'name' => 'iPhone 15 Pro',
                 'category' => 'dien-thoai', 'brand' => 'apple', 'price' => 25990000, 'sale' => 24290000,
-                'stock' => 24, 'featured' => true, 'warranty' => 12, 'sold' => 670,
+                'stock' => 24, 'featured' => false, 'warranty' => 12, 'sold' => 670,
                 'short' => 'Khung viền Titanium chuẩn hàng không vũ trụ siêu nhẹ, chip A17 Pro chơi game AAA ray tracing, nút Tác vụ Action Button.',
                 'specs' => [
                     'Màn hình' => '6.1" Super Retina XDR 120Hz',
@@ -738,7 +738,7 @@ class CatalogSeeder extends Seeder
             [
                 'name' => 'iPhone 15 Pro Max',
                 'category' => 'dien-thoai', 'brand' => 'apple', 'price' => 29990000, 'sale' => 28190000,
-                'stock' => 30, 'featured' => true, 'warranty' => 12, 'sold' => 960,
+                'stock' => 30, 'featured' => false, 'warranty' => 12, 'sold' => 960,
                 'short' => 'Khung Titanium nhẹ và bền, ống kính tiềm vọng Tele 5x quang học, chip A17 Pro 3nm, cổng USB-C tốc độ 10Gbps.',
                 'specs' => [
                     'Màn hình' => '6.7" Super Retina XDR 120Hz',
@@ -758,7 +758,7 @@ class CatalogSeeder extends Seeder
             [
                 'name' => 'iPhone 16',
                 'category' => 'dien-thoai', 'brand' => 'apple', 'price' => 21990000, 'sale' => 20490000,
-                'stock' => 30, 'featured' => true, 'warranty' => 12, 'sold' => 356,
+                'stock' => 30, 'featured' => false, 'warranty' => 12, 'sold' => 356,
                 'short' => 'Chip Apple A18 thế hệ mới tối ưu Apple Intelligence, nút Điều khiển Camera Control, nút Action Button.',
                 'specs' => [
                     'Màn hình' => '6.1" Super Retina XDR',
@@ -798,7 +798,7 @@ class CatalogSeeder extends Seeder
             [
                 'name' => 'iPhone 16 Pro',
                 'category' => 'dien-thoai', 'brand' => 'apple', 'price' => 28990000, 'sale' => 27190000,
-                'stock' => 28, 'featured' => true, 'warranty' => 12, 'sold' => 450,
+                'stock' => 28, 'featured' => false, 'warranty' => 12, 'sold' => 450,
                 'short' => 'Màn hình 6.3 inch viền mỏng kỷ lục, chip Apple A18 Pro sức mạnh vượt trội, camera 48MP Ultra Wide và Tele 5x.',
                 'specs' => [
                     'Màn hình' => '6.3" Super Retina XDR 120Hz',
@@ -841,7 +841,7 @@ class CatalogSeeder extends Seeder
             [
                 'name' => 'iPhone 17',
                 'category' => 'dien-thoai', 'brand' => 'apple', 'price' => 22990000, 'sale' => 21490000,
-                'stock' => 35, 'featured' => true, 'warranty' => 12, 'sold' => 195,
+                'stock' => 35, 'featured' => false, 'warranty' => 12, 'sold' => 195,
                 'short' => 'Thế hệ iPhone 17 trang bị chip Apple A19 siêu mượt, màn hình 120Hz ProMotion 6.3 inch, camera kép 48MP và Wi-Fi 7 siêu tốc.',
                 'specs' => [
                     'Màn hình' => '6.3" Super Retina XDR OLED 120Hz ProMotion',
@@ -861,7 +861,7 @@ class CatalogSeeder extends Seeder
             [
                 'name' => 'iPhone 17 Air',
                 'category' => 'dien-thoai', 'brand' => 'apple', 'price' => 26990000, 'sale' => 25490000,
-                'stock' => 30, 'featured' => true, 'warranty' => 12, 'sold' => 280,
+                'stock' => 30, 'featured' => false, 'warranty' => 12, 'sold' => 280,
                 'short' => 'Đột phá thiết kế siêu mỏng 5.5mm thời thượng, khung titan siêu nhẹ, chip Apple A19 mạnh mẽ, camera 48MP thế hệ mới.',
                 'specs' => [
                     'Màn hình' => '6.6" Super Retina XDR OLED 120Hz ProMotion',
@@ -881,7 +881,7 @@ class CatalogSeeder extends Seeder
             [
                 'name' => 'iPhone 17 Pro',
                 'category' => 'dien-thoai', 'brand' => 'apple', 'price' => 29990000, 'sale' => 28490000,
-                'stock' => 40, 'featured' => true, 'warranty' => 12, 'sold' => 520,
+                'stock' => 40, 'featured' => false, 'warranty' => 12, 'sold' => 520,
                 'short' => 'Chip Apple A19 Pro tiến trình 2nm đỉnh cao, RAM 12GB Apple Intelligence siêu tốc, hệ thống 3 camera 48MP toàn diện zoom quang học 5x.',
                 'specs' => [
                     'Màn hình' => '6.3" Super Retina XDR OLED 120Hz ProMotion Always-on',
@@ -902,7 +902,7 @@ class CatalogSeeder extends Seeder
             [
                 'name' => 'iPhone 17 Pro Max',
                 'category' => 'dien-thoai', 'brand' => 'apple', 'price' => 35990000, 'sale' => 34190000,
-                'stock' => 45, 'featured' => true, 'warranty' => 12, 'sold' => 890,
+                'stock' => 45, 'featured' => false, 'warranty' => 12, 'sold' => 890,
                 'short' => 'Flagship tối thượng của Apple: Màn hình 6.9 inch viền siêu mỏng, chip Apple A19 Pro 2nm, RAM 12GB, pin khủng 5000mAh bền bỉ.',
                 'specs' => [
                     'Màn hình' => '6.9" Super Retina XDR OLED 120Hz ProMotion',
@@ -925,7 +925,7 @@ class CatalogSeeder extends Seeder
             [
                 'name' => 'iPhone 18',
                 'category' => 'dien-thoai', 'brand' => 'apple', 'price' => 23990000, 'sale' => 22490000,
-                'stock' => 30, 'featured' => true, 'warranty' => 12, 'sold' => 140,
+                'stock' => 30, 'featured' => false, 'warranty' => 12, 'sold' => 140,
                 'short' => 'Thế hệ tương lai với chip Apple A20 2nm thế hệ 2, Under-Display Face ID thu nhỏ Dynamic Island, RAM 10GB mượt mà.',
                 'specs' => [
                     'Màn hình' => '6.3" Super Retina XDR OLED 120Hz Micro-lens',
@@ -965,7 +965,7 @@ class CatalogSeeder extends Seeder
             [
                 'name' => 'iPhone 18 Pro',
                 'category' => 'dien-thoai', 'brand' => 'apple', 'price' => 31990000, 'sale' => 29990000,
-                'stock' => 35, 'featured' => true, 'warranty' => 12, 'sold' => 380,
+                'stock' => 35, 'featured' => false, 'warranty' => 12, 'sold' => 380,
                 'short' => 'Công nghệ màn hình tràn viền không khuyết điểm với Under-Display Face ID, chip Apple A20 Pro 2nm, RAM 12GB, bộ nhớ lên tới 2TB.',
                 'specs' => [
                     'Màn hình' => '6.3" Ultra Retina XDR OLED 120Hz True Full-Screen',
@@ -986,7 +986,7 @@ class CatalogSeeder extends Seeder
             [
                 'name' => 'iPhone 18 Pro Max',
                 'category' => 'dien-thoai', 'brand' => 'apple', 'price' => 37990000, 'sale' => 35990000,
-                'stock' => 40, 'featured' => true, 'warranty' => 12, 'sold' => 640,
+                'stock' => 40, 'featured' => false, 'warranty' => 12, 'sold' => 640,
                 'short' => 'Siêu phẩm công nghệ đột phá: Màn hình vô cực 6.9 inch, chip Apple A20 Pro 2nm, RAM 16GB, camera tiềm vọng 10x, pin 5200mAh.',
                 'specs' => [
                     'Màn hình' => '6.9" Ultra Retina XDR OLED 120Hz True Full-Screen',
@@ -1009,7 +1009,7 @@ class CatalogSeeder extends Seeder
             [
                 'name' => 'iPhone Duo',
                 'category' => 'dien-thoai', 'brand' => 'apple', 'price' => 42990000, 'sale' => 40990000,
-                'stock' => 20, 'featured' => true, 'warranty' => 12, 'sold' => 150,
+                'stock' => 20, 'featured' => false, 'warranty' => 12, 'sold' => 150,
                 'short' => 'Điện thoại màn hình gập kép Apple đột phá: Màn hình phụ 5.8 inch và màn hình chính gập mở 7.6 inch Liquid Retina XDR, chip A20 Duo, bản lề titan không nếp gấp.',
                 'specs' => [
                     'Màn hình' => 'Chính: 7.6" Gập OLED 120Hz + Phụ: 5.8" Super Retina XDR',
@@ -1029,7 +1029,7 @@ class CatalogSeeder extends Seeder
             [
                 'name' => 'iPhone Duo Pro',
                 'category' => 'dien-thoai', 'brand' => 'apple', 'price' => 49990000, 'sale' => 47990000,
-                'stock' => 18, 'featured' => true, 'warranty' => 12, 'sold' => 210,
+                'stock' => 18, 'featured' => false, 'warranty' => 12, 'sold' => 210,
                 'short' => 'Đỉnh cao smartphone gập kép của Apple: Màn hình phụ 6.4 inch, màn hình gập 8.1 inch Ultra Retina XDR hỗ trợ Apple Pencil, chip Apple A20 Pro Duo, RAM 16GB, dung lượng đến 2TB.',
                 'specs' => [
                     'Màn hình' => 'Chính: 8.1" Gập Ultra XDR 120Hz + Phụ: 6.4" OLED 120Hz ProMotion',
@@ -1050,7 +1050,7 @@ class CatalogSeeder extends Seeder
             [
                 'name' => 'Samsung Galaxy S24 Ultra',
                 'category' => 'dien-thoai', 'brand' => 'samsung', 'price' => 31990000, 'sale' => 29990000,
-                'stock' => 18, 'featured' => true, 'warranty' => 12, 'sold' => 245,
+                'stock' => 18, 'featured' => false, 'warranty' => 12, 'sold' => 245,
                 'short' => 'Điện thoại Galaxy S24 Ultra, Snapdragon 8 Gen 3 for Galaxy, RAM 12GB, camera 200MP, bút S-Pen, pin 5000mAh.',
                 'specs' => [
                     'Màn hình' => '6.8" Dynamic AMOLED 2X 120Hz',
@@ -1089,7 +1089,7 @@ class CatalogSeeder extends Seeder
             [
                 'name' => 'Xiaomi 14',
                 'category' => 'dien-thoai', 'brand' => 'xiaomi', 'price' => 19990000, 'sale' => 18490000,
-                'stock' => 14, 'featured' => true, 'warranty' => 18, 'sold' => 112,
+                'stock' => 14, 'featured' => false, 'warranty' => 18, 'sold' => 112,
                 'short' => 'Flagship cao cấp ống kính Leica, Snapdragon 8 Gen 3, RAM 12GB, sạc nhanh 90W.',
                 'specs' => [
                     'Màn hình' => '6.36" LTPO AMOLED 120Hz',
@@ -1128,7 +1128,7 @@ class CatalogSeeder extends Seeder
             [
                 'name' => 'Dell Gaming G15 5530 i7 13650HX 32GB',
                 'category' => 'laptop-gaming', 'brand' => 'dell', 'price' => 31490000, 'sale' => 29990000,
-                'stock' => 7, 'featured' => true, 'warranty' => 24, 'sold' => 48,
+                'stock' => 7, 'featured' => false, 'warranty' => 24, 'sold' => 48,
                 'short' => 'Laptop Gaming siêu bền, Intel Core i7 13650HX, RAM 32GB DDR5, SSD 1TB, RTX 4060 8GB, màn hình 165Hz.',
                 'specs' => ['CPU' => 'Intel Core i7-13650HX', 'RAM' => '32GB DDR5', 'Ổ cứng' => '1TB SSD', 'Màn hình' => '15.6" FHD 165Hz', 'Đồ hoạ' => 'RTX 4060 8GB', 'Pin' => '86Wh', 'Khối lượng' => '2.6 kg', 'HĐH' => 'Windows 11'],
             ],
@@ -1180,7 +1180,9 @@ class CatalogSeeder extends Seeder
                 ]
             );
 
-            app(ProductImageGenerator::class)->generate($product);
+            if (! $product->thumbnail || str_ends_with($product->thumbnail, '.svg') || ! file_exists(public_path($product->thumbnail))) {
+                app(ProductImageGenerator::class)->generate($product);
+            }
 
             if ($product->reviews()->count() === 0) {
                 foreach ([
@@ -1197,5 +1199,7 @@ class CatalogSeeder extends Seeder
                 }
             }
         }
+
+        \Illuminate\Support\Facades\Artisan::call('catalog:restore-images');
     }
 }
