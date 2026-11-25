@@ -2,32 +2,153 @@
 
 namespace App\Services;
 
-use App\Models\Brand;
 use App\Models\Category;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 
 class ProductFilterService
 {
+    /** @var array<string, list<string>> */
+    private const CPU_SERIES_TOKENS = [
+        'i3' => ['i3'],
+        'i5' => ['i5'],
+        'i7' => ['i7'],
+        'i9' => ['i9'],
+        'ultra' => ['Ultra'],
+        'ryzen-3' => ['Ryzen%3'],
+        'ryzen-5' => ['Ryzen%5'],
+        'ryzen-7' => ['Ryzen%7'],
+        'ryzen-9' => ['Ryzen%9'],
+        'threadripper' => ['Threadripper'],
+        'm1' => ['M1'],
+        'm2' => ['M2'],
+        'm3' => ['M3'],
+        'm4' => ['M4'],
+        'm5' => ['M5'],
+        'm-pro-max' => ['Pro', 'Max'],
+    ];
+
+    /** @var array<string, string> */
+    private const RAM_TYPES = [
+        'ddr4' => 'DDR4',
+        'ddr5' => 'DDR5',
+        'lpddr5' => 'LPDDR5',
+        'unified' => 'Unified',
+    ];
+
+    /** @var array<string, list<string>> */
+    private const STORAGE_PATTERNS = [
+        '64gb' => ['64GB'],
+        '128gb' => ['128GB'],
+        '240gb' => ['256GB', '240GB'],
+        '256gb' => ['256GB', '240GB'],
+        '512gb' => ['512GB'],
+        '1tb' => ['1TB', '1024GB'],
+        '2tb' => ['2TB'],
+    ];
+
+    /** @var array<string, list<string>> */
+    private const PHONE_CHIP_PATTERNS = [
+        'a20' => ['A20'],
+        'a19' => ['A19'],
+        'a18-pro' => ['A18 Pro'],
+        'a17' => ['A17'],
+        'a17-pro' => ['A17'],
+        'a16' => ['A16'],
+        'a15' => ['A15'],
+        'a14' => ['A14'],
+        'a13' => ['A13'],
+        'a11-a12' => ['A11', 'A12'],
+        'snapdragon' => ['Snapdragon'],
+        'dimensity' => ['Dimensity'],
+        'exynos' => ['Exynos'],
+    ];
+
+    /** @var array<string, list<string>> */
+    private const SCREEN_SIZE_PATTERNS = [
+        'under-6' => ['5.', '6.0'],
+        '6-6.7' => ['6.1', '6.2', '6.3', '6.4', '6.5', '6.6', '6.7'],
+        'over-6.7' => ['6.8', '6.9', '7.', '8.'],
+        '13-14' => ['13', '14'],
+        '14' => ['14'],
+        '15' => ['15'],
+        '15-16' => ['15', '16'],
+        '16' => ['16'],
+        'over-16' => ['17', '27'],
+    ];
+
+    /** @var array<string, list<string>> */
+    private const BATTERY_PATTERNS = [
+        'under-4000' => ['2%mAh', '3%mAh'],
+        '4000-5000' => ['4%mAh', '5000mAh', '5000 mAh'],
+        'over-5000' => ['5%mAh', '6%mAh', '7%mAh', '8%mAh', '9%mAh'],
+    ];
+
     /**
      * Áp dụng tất cả bộ lọc cấu hình, thương hiệu và khoảng giá vào query sản phẩm.
      */
     public function filter(Builder $query, Request $request, ?string $deviceType = null): Builder
     {
-        // 1. Lọc theo thương hiệu (brand)
+        $this->applyBrandFilter($query, $request);
+        $this->applyPriceFilter($query, $request);
+
+        $this->applyMultiOptionFilter($query, $request, 'demand', fn (Builder $w, string $val) => $this->applyDemandCriterion($w, $val));
+        $this->applyMultiOptionFilter($query, $request, 'model', fn (Builder $w, string $val) => match ($val) {
+            'air' => $this->orLikeColumns($w, ['name', 'short_description'], ['Air']),
+            'pro' => $this->orLikeColumns($w, ['name', 'short_description'], ['Pro']),
+            default => null,
+        });
+        $this->applyMultiOptionFilter($query, $request, 'cpu_brand', fn (Builder $w, string $val) => $this->applyCpuBrandCriterion($w, $val));
+        $this->applyMultiOptionFilter($query, $request, 'cpu_series', fn (Builder $w, string $val) => $this->applyCpuSeriesCriterion($w, $val));
+        $this->applyMultiOptionFilter($query, $request, 'ram_type', function (Builder $w, string $val) {
+            if (isset(self::RAM_TYPES[$val])) {
+                $this->orLikeColumns($w, ['specs->RAM', 'specs'], [self::RAM_TYPES[$val]]);
+            }
+        });
+        $this->applyMultiOptionFilter($query, $request, 'ram_size', function (Builder $w, string $val) {
+            $token = strtoupper($val);
+            $this->orLikeColumns($w, ['specs->RAM', 'name', 'specs'], [$token]);
+        });
+        $this->applyMultiOptionFilter($query, $request, 'storage', function (Builder $w, string $val) {
+            if (isset(self::STORAGE_PATTERNS[$val])) {
+                $this->orLikeColumns($w, ['specs', 'name'], self::STORAGE_PATTERNS[$val]);
+            }
+        });
+        $this->applyMultiOptionFilter($query, $request, 'vga', fn (Builder $w, string $val) => $this->applyVgaCriterion($w, $val));
+        $this->applyMultiOptionFilter($query, $request, 'phone_chip', fn (Builder $w, string $val) => $this->applyPhoneChipCriterion($w, $val));
+        $this->applyMultiOptionFilter($query, $request, 'screen_size', function (Builder $w, string $val) {
+            if (isset(self::SCREEN_SIZE_PATTERNS[$val])) {
+                $this->orLikeColumns($w, ['specs'], self::SCREEN_SIZE_PATTERNS[$val]);
+            }
+        });
+        $this->applyMultiOptionFilter($query, $request, 'battery', function (Builder $w, string $val) {
+            if (isset(self::BATTERY_PATTERNS[$val])) {
+                $this->orLikeColumns($w, ['specs'], self::BATTERY_PATTERNS[$val]);
+            }
+        });
+
+        return $query;
+    }
+
+    private function applyBrandFilter(Builder $query, Request $request): void
+    {
         $brands = array_filter((array) $request->query('brand', []));
-        if (! empty($brands)) {
-            $query->where(function (Builder $subQ) use ($brands) {
-                $subQ->whereHas('brand', fn ($bq) => $bq->whereIn('slug', $brands))
-                     ->orWhere(function ($nameQ) use ($brands) {
-                         foreach ($brands as $b) {
-                             $nameQ->orWhere('name', 'like', "%{$b}%");
-                         }
-                     });
-            });
+        if (empty($brands)) {
+            return;
         }
 
-        // 2. Lọc theo khoảng giá (price_min, price_max hoặc price="min-max")
+        $query->where(function (Builder $subQ) use ($brands) {
+            $subQ->whereHas('brand', fn ($bq) => $bq->whereIn('slug', $brands))
+                ->orWhere(function ($nameQ) use ($brands) {
+                    foreach ($brands as $b) {
+                        $nameQ->orWhere('name', 'like', "%{$b}%");
+                    }
+                });
+        });
+    }
+
+    private function applyPriceFilter(Builder $query, Request $request): void
+    {
         $priceExpression = 'CAST(COALESCE(NULLIF(sale_price, 0), price) AS DECIMAL(12, 2))';
         $minPrice = $request->query('price_min');
         $maxPrice = $request->query('price_max');
@@ -45,488 +166,148 @@ class ProductFilterService
         if (is_numeric($maxPrice) && (float) $maxPrice > 0) {
             $query->whereRaw("$priceExpression <= ?", [(float) $maxPrice]);
         }
+    }
 
-        // 3. Lọc theo Nhu cầu (demand)
-        $demands = array_filter((array) $request->query('demand', []));
-        if (! empty($demands)) {
-            $query->where(function (Builder $q) use ($demands) {
-                foreach ($demands as $demand) {
-                    match ($demand) {
-                        'pc-gaming', 'gaming' => $q->orWhere(function ($w) {
-                            $w->where('name', 'like', '%Gaming%')
-                              ->orWhere('short_description', 'like', '%gaming%')
-                              ->orWhere('specs', 'like', '%Gaming%')
-                              ->orWhere('specs', 'like', '%RTX%')
-                              ->orWhereHas('category', fn ($cq) => $cq->where('slug', 'like', '%gaming%'));
-                        }),
-                        'pc-do-hoa', 'do-hoa' => $q->orWhere(function ($w) {
-                            $w->where('name', 'like', '%Đồ hoạ%')
-                              ->orWhere('name', 'like', '%Đồ họa%')
-                              ->orWhere('short_description', 'like', '%đồ hoạ%')
-                              ->orWhere('short_description', 'like', '%đồ họa%')
-                              ->orWhere('specs', 'like', '%Đồ hoạ%')
-                              ->orWhere('specs', 'like', '%Đồ họa%')
-                              ->orWhere('specs', 'like', '%OLED%')
-                              ->orWhere('specs', 'like', '%RTX%')
-                              ->orWhereHas('category', fn ($cq) => $cq->where('slug', 'like', '%do-hoa%'));
-                        }),
-                        'pc-van-phong', 'van-phong' => $q->orWhere(function ($w) {
-                            $w->where('name', 'like', '%Văn phòng%')
-                              ->orWhere('name', 'like', '%Office%')
-                              ->orWhere('short_description', 'like', '%văn phòng%')
-                              ->orWhere('short_description', 'like', '%học tập%')
-                              ->orWhere('specs', 'like', '%Văn phòng%')
-                              ->orWhereHas('category', fn ($cq) => $cq->where('slug', 'like', '%van-phong%'));
-                        }),
-                        'pc-ai', 'ai' => $q->orWhere(function ($w) {
-                            $w->where('name', 'like', '%AI%')
-                              ->orWhere('short_description', 'like', '%AI%')
-                              ->orWhere('specs', 'like', '%Threadripper%')
-                              ->orWhere('specs', 'like', '%Ultra%');
-                        }),
-                        'pc-gia-lap', 'gia-lap' => $q->orWhere(function ($w) {
-                            $w->where('name', 'like', '%Giả lập%')
-                              ->orWhere('short_description', 'like', '%giả lập%')
-                              ->orWhere('specs', 'like', '%Threadripper%')
-                              ->orWhere('specs', 'like', '%64GB%')
-                              ->orWhere('specs', 'like', '%32GB%');
-                        }),
-                        'pc-mini', 'mini' => $q->orWhere(function ($w) {
-                            $w->where('name', 'like', '%Mini%')
-                              ->orWhere('name', 'like', '%NUC%')
-                              ->orWhere('short_description', 'like', '%mini%');
-                        }),
-                        'mong-nhe' => $q->orWhere(function ($w) {
-                            $w->where('short_description', 'like', '%mỏng nhẹ%')
-                              ->orWhere('name', 'like', '%Slim%')
-                              ->orWhere('name', 'like', '%Air%')
-                              ->orWhere('name', 'like', '%XPS%');
-                        }),
-                        'chup-anh' => $q->orWhere(function ($w) {
-                            $w->where('short_description', 'like', '%camera%')
-                              ->orWhere('specs', 'like', '%48MP%')
-                              ->orWhere('name', 'like', '%Pro Max%');
-                        }),
-                        'pin-trau' => $q->orWhere(function ($w) {
-                            $w->where('short_description', 'like', '%pin%')
-                              ->orWhere('specs', 'like', '%5000mAh%')
-                              ->orWhere('specs', 'like', '%4685mAh%');
-                        }),
-                        'cao-cap' => $q->orWhere(function ($w) {
-                            $w->where('price', '>=', 25000000)
-                              ->orWhere('name', 'like', '%Pro Max%')
-                              ->orWhere('name', 'like', '%Ultra%');
-                        }),
-                        'pho-thong' => $q->orWhere(function ($w) {
-                            $w->where('price', '<=', 15000000);
-                        }),
-                        'lap-trinh' => $q->orWhere(function ($w) {
-                            $w->where('short_description', 'like', '%lập trình%')
-                              ->orWhere('short_description', 'like', '%đồ hoạ%')
-                              ->orWhere('specs', 'like', '%Pro%')
-                              ->orWhere('specs', 'like', '%16GB%')
-                              ->orWhere('specs', 'like', '%24GB%');
-                        }),
-                        default => null,
-                    };
-                }
-            });
+    private function applyMultiOptionFilter(Builder $query, Request $request, string $param, callable $applyOption): void
+    {
+        $values = array_filter((array) $request->query($param, []));
+        if (empty($values)) {
+            return;
         }
 
-        // 3b. Lọc theo Dòng MacBook (model)
-        $models = array_filter((array) $request->query('model', []));
-        if (! empty($models)) {
-            $query->where(function (Builder $q) use ($models) {
-                foreach ($models as $mod) {
-                    match ($mod) {
-                        'air' => $q->orWhere(function ($w) {
-                            $w->where('name', 'like', '%Air%')->orWhere('short_description', 'like', '%Air%');
-                        }),
-                        'pro' => $q->orWhere(function ($w) {
-                            $w->where('name', 'like', '%Pro%')->orWhere('short_description', 'like', '%Pro%');
-                        }),
-                        default => null,
-                    };
-                }
-            });
+        $query->where(function (Builder $q) use ($values, $applyOption) {
+            foreach ($values as $value) {
+                $q->orWhere(fn (Builder $w) => $applyOption($w, (string) $value));
+            }
+        });
+    }
+
+    /**
+     * @param  list<string>  $columns
+     * @param  list<string>  $tokens
+     */
+    private function orLikeColumns(Builder $query, array $columns, array $tokens): void
+    {
+        foreach ($columns as $col) {
+            foreach ($tokens as $token) {
+                $query->orWhere($col, 'like', "%{$token}%");
+            }
+        }
+    }
+
+    private function applyDemandCriterion(Builder $w, string $demand): void
+    {
+        match ($demand) {
+            'pc-gaming', 'gaming' => $w->where(function ($sub) {
+                $this->orLikeColumns($sub, ['name', 'short_description', 'specs'], ['Gaming']);
+                $sub->orWhere('specs', 'like', '%RTX%')
+                    ->orWhereHas('category', fn ($cq) => $cq->where('slug', 'like', '%gaming%'));
+            }),
+            'pc-do-hoa', 'do-hoa' => $w->where(function ($sub) {
+                $this->orLikeColumns($sub, ['name', 'short_description', 'specs'], ['Đồ hoạ', 'Đồ họa']);
+                $sub->orWhere('specs', 'like', '%OLED%')
+                    ->orWhere('specs', 'like', '%RTX%')
+                    ->orWhereHas('category', fn ($cq) => $cq->where('slug', 'like', '%do-hoa%'));
+            }),
+            'pc-van-phong', 'van-phong' => $w->where(function ($sub) {
+                $this->orLikeColumns($sub, ['name', 'short_description', 'specs'], ['Văn phòng']);
+                $sub->orWhere('name', 'like', '%Office%')
+                    ->orWhere('short_description', 'like', '%học tập%')
+                    ->orWhereHas('category', fn ($cq) => $cq->where('slug', 'like', '%van-phong%'));
+            }),
+            'pc-ai', 'ai' => $w->where(function ($sub) {
+                $this->orLikeColumns($sub, ['name', 'short_description'], ['AI']);
+                $this->orLikeColumns($sub, ['specs'], ['Threadripper', 'Ultra']);
+            }),
+            'pc-gia-lap', 'gia-lap' => $w->where(function ($sub) {
+                $this->orLikeColumns($sub, ['name', 'short_description'], ['Giả lập']);
+                $this->orLikeColumns($sub, ['specs'], ['Threadripper', '64GB', '32GB']);
+            }),
+            'pc-mini', 'mini' => $w->where(function ($sub) {
+                $this->orLikeColumns($sub, ['name'], ['Mini', 'NUC']);
+                $sub->orWhere('short_description', 'like', '%mini%');
+            }),
+            'mong-nhe' => $w->where(function ($sub) {
+                $sub->orWhere('short_description', 'like', '%mỏng nhẹ%');
+                $this->orLikeColumns($sub, ['name'], ['Slim', 'Air', 'XPS']);
+            }),
+            'chup-anh' => $w->orWhere('short_description', 'like', '%camera%')
+                ->orWhere('specs', 'like', '%48MP%')
+                ->orWhere('name', 'like', '%Pro Max%'),
+            'pin-trau' => $w->orWhere('short_description', 'like', '%pin%')
+                ->orWhere('specs', 'like', '%5000mAh%')
+                ->orWhere('specs', 'like', '%4685mAh%'),
+            'cao-cap' => $w->orWhere('price', '>=', 25000000)
+                ->orWhere('name', 'like', '%Pro Max%')
+                ->orWhere('name', 'like', '%Ultra%'),
+            'pho-thong' => $w->where('price', '<=', 15000000),
+            'lap-trinh' => $w->where(function ($sub) {
+                $this->orLikeColumns($sub, ['short_description'], ['lập trình', 'đồ hoạ']);
+                $this->orLikeColumns($sub, ['specs'], ['Pro', '16GB', '24GB']);
+            }),
+            default => null,
+        };
+    }
+
+    private function applyCpuBrandCriterion(Builder $w, string $brand): void
+    {
+        match ($brand) {
+            'intel' => $w->where(function ($sub) {
+                $sub->orWhere('specs->CPU', 'like', '%Intel%');
+                $this->orLikeColumns($sub, ['name'], ['Intel', 'i3', 'i5', 'i7', 'i9', 'Ultra']);
+            }),
+            'amd' => $w->where(function ($sub) {
+                $this->orLikeColumns($sub, ['specs->CPU'], ['AMD', 'Ryzen', 'Threadripper']);
+                $sub->orWhere('name', 'like', '%Ryzen%');
+            }),
+            'apple' => $w->orWhere('specs->CPU', 'like', '%Apple M%')
+                ->orWhere('specs->Chip', 'like', '%Apple%')
+                ->orWhere('name', 'like', '%MacBook%')
+                ->orWhere('name', 'like', '%iPhone%'),
+            default => null,
+        };
+    }
+
+    private function applyCpuSeriesCriterion(Builder $w, string $series): void
+    {
+        if ($series === 'm-series') {
+            $w->orWhere('specs->CPU', 'like', '%Apple M%');
+            $this->orLikeColumns($w, ['name'], ['M2', 'M3', 'M4', 'M5']);
+
+            return;
         }
 
-        // 4. Lọc theo Thương hiệu CPU (cpu_brand)
-        $cpuBrands = array_filter((array) $request->query('cpu_brand', []));
-        if (! empty($cpuBrands)) {
-            $query->where(function (Builder $q) use ($cpuBrands) {
-                foreach ($cpuBrands as $brand) {
-                    match ($brand) {
-                        'intel' => $q->orWhere(function ($w) {
-                            $w->where('specs->CPU', 'like', '%Intel%')
-                              ->orWhere('name', 'like', '%Intel%')
-                              ->orWhere('name', 'like', '%i3%')
-                              ->orWhere('name', 'like', '%i5%')
-                              ->orWhere('name', 'like', '%i7%')
-                              ->orWhere('name', 'like', '%i9%')
-                              ->orWhere('name', 'like', '%Ultra%');
-                        }),
-                        'amd' => $q->orWhere(function ($w) {
-                            $w->where('specs->CPU', 'like', '%AMD%')
-                              ->orWhere('name', 'like', '%Ryzen%')
-                              ->orWhere('specs->CPU', 'like', '%Ryzen%')
-                              ->orWhere('specs->CPU', 'like', '%Threadripper%');
-                        }),
-                        'apple' => $q->orWhere(function ($w) {
-                            $w->where('specs->CPU', 'like', '%Apple M%')
-                              ->orWhere('specs->Chip', 'like', '%Apple%')
-                              ->orWhere('name', 'like', '%MacBook%')
-                              ->orWhere('name', 'like', '%iPhone%');
-                        }),
-                        default => null,
-                    };
-                }
-            });
+        if (isset(self::CPU_SERIES_TOKENS[$series])) {
+            $this->orLikeColumns($w, ['specs->CPU', 'name'], self::CPU_SERIES_TOKENS[$series]);
+        }
+    }
+
+    private function applyVgaCriterion(Builder $w, string $vga): void
+    {
+        if (preg_match('/^rtx-(\d{4})$/', $vga, $m)) {
+            $this->orLikeColumns($w, ['specs', 'name'], ["RTX%{$m[1]}"]);
+
+            return;
         }
 
-        // 5. Lọc theo Dòng CPU (cpu_series)
-        $cpuSeries = array_filter((array) $request->query('cpu_series', []));
-        if (! empty($cpuSeries)) {
-            $query->where(function (Builder $q) use ($cpuSeries) {
-                foreach ($cpuSeries as $series) {
-                    match ($series) {
-                        'i3' => $q->orWhere(function ($w) {
-                            $w->where('specs->CPU', 'like', '%i3%')->orWhere('name', 'like', '%i3%');
-                        }),
-                        'i5' => $q->orWhere(function ($w) {
-                            $w->where('specs->CPU', 'like', '%i5%')->orWhere('name', 'like', '%i5%');
-                        }),
-                        'i7' => $q->orWhere(function ($w) {
-                            $w->where('specs->CPU', 'like', '%i7%')->orWhere('name', 'like', '%i7%');
-                        }),
-                        'i9' => $q->orWhere(function ($w) {
-                            $w->where('specs->CPU', 'like', '%i9%')->orWhere('name', 'like', '%i9%');
-                        }),
-                        'ultra' => $q->orWhere(function ($w) {
-                            $w->where('specs->CPU', 'like', '%Ultra%')->orWhere('name', 'like', '%Ultra%');
-                        }),
-                        'ryzen-3' => $q->orWhere(function ($w) {
-                            $w->where('specs->CPU', 'like', '%Ryzen%3%')->orWhere('name', 'like', '%Ryzen%3%');
-                        }),
-                        'ryzen-5' => $q->orWhere(function ($w) {
-                            $w->where('specs->CPU', 'like', '%Ryzen%5%')->orWhere('name', 'like', '%Ryzen%5%');
-                        }),
-                        'ryzen-7' => $q->orWhere(function ($w) {
-                            $w->where('specs->CPU', 'like', '%Ryzen%7%')->orWhere('name', 'like', '%Ryzen%7%');
-                        }),
-                        'ryzen-9' => $q->orWhere(function ($w) {
-                            $w->where('specs->CPU', 'like', '%Ryzen%9%')->orWhere('name', 'like', '%Ryzen%9%');
-                        }),
-                        'threadripper' => $q->orWhere(function ($w) {
-                            $w->where('specs->CPU', 'like', '%Threadripper%')->orWhere('name', 'like', '%Threadripper%');
-                        }),
-                        'm-series' => $q->orWhere(function ($w) {
-                            $w->where('specs->CPU', 'like', '%Apple M%')
-                              ->orWhere('name', 'like', '%M2%')
-                              ->orWhere('name', 'like', '%M3%')
-                              ->orWhere('name', 'like', '%M4%')
-                              ->orWhere('name', 'like', '%M5%');
-                        }),
-                        'm1' => $q->orWhere(function ($w) {
-                            $w->where('specs->CPU', 'like', '%M1%')->orWhere('name', 'like', '%M1%');
-                        }),
-                        'm2' => $q->orWhere(function ($w) {
-                            $w->where('specs->CPU', 'like', '%M2%')->orWhere('name', 'like', '%M2%');
-                        }),
-                        'm3' => $q->orWhere(function ($w) {
-                            $w->where('specs->CPU', 'like', '%M3%')->orWhere('name', 'like', '%M3%');
-                        }),
-                        'm4' => $q->orWhere(function ($w) {
-                            $w->where('specs->CPU', 'like', '%M4%')->orWhere('name', 'like', '%M4%');
-                        }),
-                        'm5' => $q->orWhere(function ($w) {
-                            $w->where('specs->CPU', 'like', '%M5%')->orWhere('name', 'like', '%M5%');
-                        }),
-                        'm-pro-max' => $q->orWhere(function ($w) {
-                            $w->where('specs->CPU', 'like', '%Pro%')
-                              ->orWhere('specs->CPU', 'like', '%Max%')
-                              ->orWhere('name', 'like', '%Pro%')
-                              ->orWhere('name', 'like', '%Max%');
-                        }),
-                        default => null,
-                    };
-                }
-            });
+        if ($vga === 'onboard') {
+            $this->orLikeColumns($w, ['specs'], ['Iris', 'UHD', 'Arc', 'Radeon', 'GPU', 'tích hợp']);
+        }
+    }
+
+    private function applyPhoneChipCriterion(Builder $w, string $chip): void
+    {
+        // Giữ tách biệt A18 tiêu chuẩn khỏi biến thể A18 Pro
+        if ($chip === 'a18') {
+            $w->where('specs', 'like', '%A18%')
+                ->where('specs', 'not like', '%A18 Pro%');
+
+            return;
         }
 
-        // 6. Lọc theo Loại / Chuẩn RAM (ram_type)
-        $ramTypes = array_filter((array) $request->query('ram_type', []));
-        if (! empty($ramTypes)) {
-            $query->where(function (Builder $q) use ($ramTypes) {
-                foreach ($ramTypes as $type) {
-                    match ($type) {
-                        'ddr4' => $q->orWhere(function ($w) {
-                            $w->where('specs->RAM', 'like', '%DDR4%')->orWhere('specs', 'like', '%DDR4%');
-                        }),
-                        'ddr5' => $q->orWhere(function ($w) {
-                            $w->where('specs->RAM', 'like', '%DDR5%')->orWhere('specs', 'like', '%DDR5%');
-                        }),
-                        'lpddr5' => $q->orWhere(function ($w) {
-                            $w->where('specs->RAM', 'like', '%LPDDR5%')->orWhere('specs', 'like', '%LPDDR5%');
-                        }),
-                        'unified' => $q->orWhere(function ($w) {
-                            $w->where('specs->RAM', 'like', '%Unified%')->orWhere('specs', 'like', '%Unified%');
-                        }),
-                        default => null,
-                    };
-                }
-            });
+        if (isset(self::PHONE_CHIP_PATTERNS[$chip])) {
+            $this->orLikeColumns($w, ['specs'], self::PHONE_CHIP_PATTERNS[$chip]);
         }
-
-        // 7. Lọc theo Dung lượng RAM (ram_size)
-        $ramSizes = array_filter((array) $request->query('ram_size', []));
-        if (! empty($ramSizes)) {
-            $query->where(function (Builder $q) use ($ramSizes) {
-                foreach ($ramSizes as $size) {
-                    $pattern = match ($size) {
-                        '4gb' => '4GB',
-                        '6gb' => '6GB',
-                        '8gb' => '8GB',
-                        '12gb' => '12GB',
-                        '16gb' => '16GB',
-                        '24gb' => '24GB',
-                        '32gb' => '32GB',
-                        '36gb' => '36GB',
-                        '64gb' => '64GB',
-                        default => strtoupper($size),
-                    };
-                    $q->orWhere(function ($w) use ($pattern) {
-                        $w->where('specs->RAM', 'like', "%{$pattern}%")
-                          ->orWhere('name', 'like', "%{$pattern}%")
-                          ->orWhere('specs', 'like', "%{$pattern}%");
-                    });
-                }
-            });
-        }
-
-        // 8. Lọc theo Dung lượng ổ cứng / Bộ nhớ lưu trữ (storage)
-        $storages = array_filter((array) $request->query('storage', []));
-        if (! empty($storages)) {
-            $query->where(function (Builder $q) use ($storages) {
-                foreach ($storages as $st) {
-                    match ($st) {
-                        '64gb' => $q->orWhere(function ($w) {
-                            $w->where('specs', 'like', '%64GB%')
-                              ->orWhere('name', 'like', '%64GB%');
-                        }),
-                        '128gb' => $q->orWhere(function ($w) {
-                            $w->where('specs', 'like', '%128GB%')
-                              ->orWhere('name', 'like', '%128GB%');
-                        }),
-                        '240gb', '256gb' => $q->orWhere(function ($w) {
-                            $w->where('specs', 'like', '%256GB%')
-                              ->orWhere('specs', 'like', '%240GB%')
-                              ->orWhere('name', 'like', '%256GB%')
-                              ->orWhere('name', 'like', '%240GB%');
-                        }),
-                        '512gb' => $q->orWhere(function ($w) {
-                            $w->where('specs', 'like', '%512GB%')
-                              ->orWhere('name', 'like', '%512GB%');
-                        }),
-                        '1tb' => $q->orWhere(function ($w) {
-                            $w->where('specs', 'like', '%1TB%')
-                              ->orWhere('specs', 'like', '%1024GB%')
-                              ->orWhere('name', 'like', '%1TB%');
-                        }),
-                        '2tb' => $q->orWhere(function ($w) {
-                            $w->where('specs', 'like', '%2TB%')
-                              ->orWhere('name', 'like', '%2TB%');
-                        }),
-                        default => null,
-                    };
-                }
-            });
-        }
-
-        // 9. Lọc theo Card đồ họa / VGA (vga)
-        $vgas = array_filter((array) $request->query('vga', []));
-        if (! empty($vgas)) {
-            $query->where(function (Builder $q) use ($vgas) {
-                foreach ($vgas as $vga) {
-                    match ($vga) {
-                        'rtx-3050' => $q->orWhere(function ($w) {
-                            $w->where('specs', 'like', '%RTX%3050%')->orWhere('name', 'like', '%RTX%3050%');
-                        }),
-                        'rtx-3060' => $q->orWhere(function ($w) {
-                            $w->where('specs', 'like', '%RTX%3060%')->orWhere('name', 'like', '%RTX%3060%');
-                        }),
-                        'rtx-4050' => $q->orWhere(function ($w) {
-                            $w->where('specs', 'like', '%RTX%4050%')->orWhere('name', 'like', '%RTX%4050%');
-                        }),
-                        'rtx-4060' => $q->orWhere(function ($w) {
-                            $w->where('specs', 'like', '%RTX%4060%')->orWhere('name', 'like', '%RTX%4060%');
-                        }),
-                        'rtx-4070' => $q->orWhere(function ($w) {
-                            $w->where('specs', 'like', '%RTX%4070%')->orWhere('name', 'like', '%RTX%4070%');
-                        }),
-                        'rtx-4080' => $q->orWhere(function ($w) {
-                            $w->where('specs', 'like', '%RTX%4080%')->orWhere('name', 'like', '%RTX%4080%');
-                        }),
-                        'rtx-4090' => $q->orWhere(function ($w) {
-                            $w->where('specs', 'like', '%RTX%4090%')->orWhere('name', 'like', '%RTX%4090%');
-                        }),
-                        'rtx-5050' => $q->orWhere(function ($w) {
-                            $w->where('specs', 'like', '%RTX%5050%')->orWhere('name', 'like', '%RTX%5050%');
-                        }),
-                        'rtx-5060' => $q->orWhere(function ($w) {
-                            $w->where('specs', 'like', '%RTX%5060%')->orWhere('name', 'like', '%RTX%5060%');
-                        }),
-                        'rtx-5070' => $q->orWhere(function ($w) {
-                            $w->where('specs', 'like', '%RTX%5070%')->orWhere('name', 'like', '%RTX%5070%');
-                        }),
-                        'onboard' => $q->orWhere(function ($w) {
-                            $w->where('specs', 'like', '%Iris%')
-                              ->orWhere('specs', 'like', '%UHD%')
-                              ->orWhere('specs', 'like', '%Arc%')
-                              ->orWhere('specs', 'like', '%Radeon%')
-                              ->orWhere('specs', 'like', '%GPU%')
-                              ->orWhere('specs', 'like', '%tích hợp%');
-                        }),
-                        default => null,
-                    };
-                }
-            });
-        }
-
-        // 10. Lọc theo Chip điện thoại (phone_chip)
-        $chips = array_filter((array) $request->query('phone_chip', []));
-        if (! empty($chips)) {
-            $query->where(function (Builder $q) use ($chips) {
-                foreach ($chips as $ch) {
-                    match ($ch) {
-                        'a20' => $q->orWhere(function ($w) {
-                            $w->where('specs', 'like', '%A20%');
-                        }),
-                        'a19' => $q->orWhere(function ($w) {
-                            $w->where('specs', 'like', '%A19%');
-                        }),
-                        'a18' => $q->orWhere(function ($w) {
-                            $w->where('specs', 'like', '%A18%')
-                              ->where('specs', 'not like', '%A18 Pro%');
-                        }),
-                        'a18-pro' => $q->orWhere(function ($w) {
-                            $w->where('specs', 'like', '%A18 Pro%');
-                        }),
-                        'a17', 'a17-pro' => $q->orWhere(function ($w) {
-                            $w->where('specs', 'like', '%A17%');
-                        }),
-                        'a16' => $q->orWhere(function ($w) {
-                            $w->where('specs', 'like', '%A16%');
-                        }),
-                        'a15' => $q->orWhere(function ($w) {
-                            $w->where('specs', 'like', '%A15%');
-                        }),
-                        'a14' => $q->orWhere(function ($w) {
-                            $w->where('specs', 'like', '%A14%');
-                        }),
-                        'a13' => $q->orWhere(function ($w) {
-                            $w->where('specs', 'like', '%A13%');
-                        }),
-                        'a11-a12' => $q->orWhere(function ($w) {
-                            $w->where('specs', 'like', '%A11%')
-                              ->orWhere('specs', 'like', '%A12%');
-                        }),
-                        'snapdragon' => $q->orWhere(function ($w) {
-                            $w->where('specs', 'like', '%Snapdragon%');
-                        }),
-                        'dimensity' => $q->orWhere(function ($w) {
-                            $w->where('specs', 'like', '%Dimensity%');
-                        }),
-                        'exynos' => $q->orWhere(function ($w) {
-                            $w->where('specs', 'like', '%Exynos%');
-                        }),
-                        default => null,
-                    };
-                }
-            });
-        }
-
-        // 11. Lọc theo Kích thước màn hình (screen_size)
-        $screenSizes = array_filter((array) $request->query('screen_size', []));
-        if (! empty($screenSizes)) {
-            $query->where(function (Builder $q) use ($screenSizes) {
-                foreach ($screenSizes as $ss) {
-                    match ($ss) {
-                        'under-6' => $q->orWhere(function ($w) {
-                            $w->where('specs', 'like', '%5.%')
-                              ->orWhere('specs', 'like', '%6.0%');
-                        }),
-                        '6-6.7' => $q->orWhere(function ($w) {
-                            $w->where('specs', 'like', '%6.1%')
-                              ->orWhere('specs', 'like', '%6.2%')
-                              ->orWhere('specs', 'like', '%6.3%')
-                              ->orWhere('specs', 'like', '%6.4%')
-                              ->orWhere('specs', 'like', '%6.5%')
-                              ->orWhere('specs', 'like', '%6.6%')
-                              ->orWhere('specs', 'like', '%6.7%');
-                        }),
-                        'over-6.7' => $q->orWhere(function ($w) {
-                            $w->where('specs', 'like', '%6.8%')
-                              ->orWhere('specs', 'like', '%6.9%')
-                              ->orWhere('specs', 'like', '%7.%')
-                              ->orWhere('specs', 'like', '%8.%');
-                        }),
-                        '13-14' => $q->orWhere(function ($w) {
-                            $w->where('specs', 'like', '%13%')
-                              ->orWhere('specs', 'like', '%14%');
-                        }),
-                        '14' => $q->orWhere(function ($w) {
-                            $w->where('specs', 'like', '%14%');
-                        }),
-                        '15' => $q->orWhere(function ($w) {
-                            $w->where('specs', 'like', '%15%');
-                        }),
-                        '15-16' => $q->orWhere(function ($w) {
-                            $w->where('specs', 'like', '%15%')
-                              ->orWhere('specs', 'like', '%16%');
-                        }),
-                        '16' => $q->orWhere(function ($w) {
-                            $w->where('specs', 'like', '%16%');
-                        }),
-                        'over-16' => $q->orWhere(function ($w) {
-                            $w->where('specs', 'like', '%17%')
-                              ->orWhere('specs', 'like', '%27%');
-                        }),
-                        default => null,
-                    };
-                }
-            });
-        }
-
-        // 12. Lọc theo Pin (battery)
-        $batteries = array_filter((array) $request->query('battery', []));
-        if (! empty($batteries)) {
-            $query->where(function (Builder $q) use ($batteries) {
-                foreach ($batteries as $bat) {
-                    match ($bat) {
-                        'under-4000' => $q->orWhere(function ($w) {
-                            $w->where('specs', 'like', '%2%mAh%')
-                              ->orWhere('specs', 'like', '%3%mAh%');
-                        }),
-                        '4000-5000' => $q->orWhere(function ($w) {
-                            $w->where('specs', 'like', '%4%mAh%')
-                              ->orWhere('specs', 'like', '%5000mAh%')
-                              ->orWhere('specs', 'like', '%5000 mAh%');
-                        }),
-                        'over-5000' => $q->orWhere(function ($w) {
-                            $w->where('specs', 'like', '%5%mAh%')
-                              ->orWhere('specs', 'like', '%6%mAh%')
-                              ->orWhere('specs', 'like', '%7%mAh%')
-                              ->orWhere('specs', 'like', '%8%mAh%')
-                              ->orWhere('specs', 'like', '%9%mAh%');
-                        }),
-                        default => null,
-                    };
-                }
-            });
-        }
-
-        return $query;
     }
 
     /**
@@ -923,7 +704,7 @@ class ProductFilterService
                     'key' => $key,
                     'value' => $val,
                     'label' => $label,
-                    'url' => $request->url() . (! empty($newParams) ? '?' . http_build_query($newParams) : ''),
+                    'url' => $request->url().(! empty($newParams) ? '?'.http_build_query($newParams) : ''),
                 ];
             }
         }
@@ -936,14 +717,14 @@ class ProductFilterService
         if ($minPrice || $maxPrice || $range) {
             $priceLabel = '';
             if ($minPrice && $maxPrice) {
-                $priceLabel = number_format((float) $minPrice, 0, ',', '.') . 'đ – ' . number_format((float) $maxPrice, 0, ',', '.') . 'đ';
+                $priceLabel = number_format((float) $minPrice, 0, ',', '.').'đ – '.number_format((float) $maxPrice, 0, ',', '.').'đ';
             } elseif ($minPrice) {
-                $priceLabel = 'Từ ' . number_format((float) $minPrice, 0, ',', '.') . 'đ';
+                $priceLabel = 'Từ '.number_format((float) $minPrice, 0, ',', '.').'đ';
             } elseif ($maxPrice) {
-                $priceLabel = 'Đến ' . number_format((float) $maxPrice, 0, ',', '.') . 'đ';
+                $priceLabel = 'Đến '.number_format((float) $maxPrice, 0, ',', '.').'đ';
             } elseif ($range) {
                 [$min, $max] = array_pad(explode('-', $range, 2), 2, null);
-                $priceLabel = number_format((float) $min, 0, ',', '.') . 'đ – ' . number_format((float) $max, 0, ',', '.') . 'đ';
+                $priceLabel = number_format((float) $min, 0, ',', '.').'đ – '.number_format((float) $max, 0, ',', '.').'đ';
             }
 
             $newParams = $queryParams;
@@ -953,7 +734,7 @@ class ProductFilterService
                 'key' => 'price',
                 'value' => 'price',
                 'label' => $priceLabel,
-                'url' => $request->url() . (! empty($newParams) ? '?' . http_build_query($newParams) : ''),
+                'url' => $request->url().(! empty($newParams) ? '?'.http_build_query($newParams) : ''),
             ];
         }
 

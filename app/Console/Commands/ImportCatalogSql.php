@@ -12,7 +12,7 @@ class ImportCatalogSql extends Command
 {
     protected $signature = 'catalog:import-sql {--force : Import even if the catalog already has products}';
 
-    protected $description = 'Nhập catalog 609 sản phẩm từ database/dumps/catalog.sql';
+    protected $description = 'Nhập catalog bổ sung (Tablet, Phụ kiện) từ database/dumps/catalog.sql';
 
     public function handle(): int
     {

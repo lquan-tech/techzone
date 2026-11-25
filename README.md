@@ -84,8 +84,7 @@ Website thương mại điện tử bán **laptop, MacBook, điện thoại, tab
 
 - **PHP >= 8.2** với các extension: `openssl`, `pdo_mysql`, `mbstring`, `fileinfo`, `curl`, `gd` (hoặc `imagick`).
 - **Composer 2**.
-- **MySQL 8.0+** hoặc **MariaDB 10.6+**.
-- **Node.js >= 20.19** chỉ cần nếu bạn muốn dùng Vite; chạy website không cần Node.
+- **MySQL 8.0+** hoặc **MariaDB 10.6+** (hoặc dùng sẵn **SQLite** ở local).
 
 Kiểm tra nhanh:
 
