@@ -55,6 +55,7 @@ class ProductFilterService
                         'pc-gaming', 'gaming' => $q->orWhere(function ($w) {
                             $w->where('name', 'like', '%Gaming%')
                               ->orWhere('short_description', 'like', '%gaming%')
+                              ->orWhere('specs', 'like', '%Gaming%')
                               ->orWhere('specs', 'like', '%RTX%')
                               ->orWhereHas('category', fn ($cq) => $cq->where('slug', 'like', '%gaming%'));
                         }),
@@ -63,14 +64,18 @@ class ProductFilterService
                               ->orWhere('name', 'like', '%Đồ họa%')
                               ->orWhere('short_description', 'like', '%đồ hoạ%')
                               ->orWhere('short_description', 'like', '%đồ họa%')
+                              ->orWhere('specs', 'like', '%Đồ hoạ%')
+                              ->orWhere('specs', 'like', '%Đồ họa%')
                               ->orWhere('specs', 'like', '%OLED%')
                               ->orWhere('specs', 'like', '%RTX%')
                               ->orWhereHas('category', fn ($cq) => $cq->where('slug', 'like', '%do-hoa%'));
                         }),
                         'pc-van-phong', 'van-phong' => $q->orWhere(function ($w) {
                             $w->where('name', 'like', '%Văn phòng%')
+                              ->orWhere('name', 'like', '%Office%')
                               ->orWhere('short_description', 'like', '%văn phòng%')
                               ->orWhere('short_description', 'like', '%học tập%')
+                              ->orWhere('specs', 'like', '%Văn phòng%')
                               ->orWhereHas('category', fn ($cq) => $cq->where('slug', 'like', '%van-phong%'));
                         }),
                         'pc-ai', 'ai' => $q->orWhere(function ($w) {
@@ -201,16 +206,16 @@ class ProductFilterService
                             $w->where('specs->CPU', 'like', '%Ultra%')->orWhere('name', 'like', '%Ultra%');
                         }),
                         'ryzen-3' => $q->orWhere(function ($w) {
-                            $w->where('specs->CPU', 'like', '%Ryzen 3%')->orWhere('name', 'like', '%Ryzen 3%');
+                            $w->where('specs->CPU', 'like', '%Ryzen%3%')->orWhere('name', 'like', '%Ryzen%3%');
                         }),
                         'ryzen-5' => $q->orWhere(function ($w) {
-                            $w->where('specs->CPU', 'like', '%Ryzen 5%')->orWhere('name', 'like', '%Ryzen 5%');
+                            $w->where('specs->CPU', 'like', '%Ryzen%5%')->orWhere('name', 'like', '%Ryzen%5%');
                         }),
                         'ryzen-7' => $q->orWhere(function ($w) {
-                            $w->where('specs->CPU', 'like', '%Ryzen 7%')->orWhere('name', 'like', '%Ryzen 7%');
+                            $w->where('specs->CPU', 'like', '%Ryzen%7%')->orWhere('name', 'like', '%Ryzen%7%');
                         }),
                         'ryzen-9' => $q->orWhere(function ($w) {
-                            $w->where('specs->CPU', 'like', '%Ryzen 9%')->orWhere('name', 'like', '%Ryzen 9%');
+                            $w->where('specs->CPU', 'like', '%Ryzen%9%')->orWhere('name', 'like', '%Ryzen%9%');
                         }),
                         'threadripper' => $q->orWhere(function ($w) {
                             $w->where('specs->CPU', 'like', '%Threadripper%')->orWhere('name', 'like', '%Threadripper%');
@@ -219,7 +224,8 @@ class ProductFilterService
                             $w->where('specs->CPU', 'like', '%Apple M%')
                               ->orWhere('name', 'like', '%M2%')
                               ->orWhere('name', 'like', '%M3%')
-                              ->orWhere('name', 'like', '%M4%');
+                              ->orWhere('name', 'like', '%M4%')
+                              ->orWhere('name', 'like', '%M5%');
                         }),
                         'm1' => $q->orWhere(function ($w) {
                             $w->where('specs->CPU', 'like', '%M1%')->orWhere('name', 'like', '%M1%');
@@ -232,6 +238,9 @@ class ProductFilterService
                         }),
                         'm4' => $q->orWhere(function ($w) {
                             $w->where('specs->CPU', 'like', '%M4%')->orWhere('name', 'like', '%M4%');
+                        }),
+                        'm5' => $q->orWhere(function ($w) {
+                            $w->where('specs->CPU', 'like', '%M5%')->orWhere('name', 'like', '%M5%');
                         }),
                         'm-pro-max' => $q->orWhere(function ($w) {
                             $w->where('specs->CPU', 'like', '%Pro%')
@@ -341,25 +350,34 @@ class ProductFilterService
                 foreach ($vgas as $vga) {
                     match ($vga) {
                         'rtx-3050' => $q->orWhere(function ($w) {
-                            $w->where('specs', 'like', '%RTX 3050%')->orWhere('name', 'like', '%RTX 3050%');
+                            $w->where('specs', 'like', '%RTX%3050%')->orWhere('name', 'like', '%RTX%3050%');
                         }),
                         'rtx-3060' => $q->orWhere(function ($w) {
-                            $w->where('specs', 'like', '%RTX 3060%')->orWhere('name', 'like', '%RTX 3060%');
+                            $w->where('specs', 'like', '%RTX%3060%')->orWhere('name', 'like', '%RTX%3060%');
                         }),
                         'rtx-4050' => $q->orWhere(function ($w) {
-                            $w->where('specs', 'like', '%RTX 4050%')->orWhere('name', 'like', '%RTX 4050%');
+                            $w->where('specs', 'like', '%RTX%4050%')->orWhere('name', 'like', '%RTX%4050%');
                         }),
                         'rtx-4060' => $q->orWhere(function ($w) {
-                            $w->where('specs', 'like', '%RTX 4060%')->orWhere('name', 'like', '%RTX 4060%');
+                            $w->where('specs', 'like', '%RTX%4060%')->orWhere('name', 'like', '%RTX%4060%');
                         }),
                         'rtx-4070' => $q->orWhere(function ($w) {
-                            $w->where('specs', 'like', '%RTX 4070%')->orWhere('name', 'like', '%RTX 4070%');
+                            $w->where('specs', 'like', '%RTX%4070%')->orWhere('name', 'like', '%RTX%4070%');
                         }),
                         'rtx-4080' => $q->orWhere(function ($w) {
-                            $w->where('specs', 'like', '%RTX 4080%')->orWhere('name', 'like', '%RTX 4080%');
+                            $w->where('specs', 'like', '%RTX%4080%')->orWhere('name', 'like', '%RTX%4080%');
                         }),
                         'rtx-4090' => $q->orWhere(function ($w) {
-                            $w->where('specs', 'like', '%RTX 4090%')->orWhere('name', 'like', '%RTX 4090%');
+                            $w->where('specs', 'like', '%RTX%4090%')->orWhere('name', 'like', '%RTX%4090%');
+                        }),
+                        'rtx-5050' => $q->orWhere(function ($w) {
+                            $w->where('specs', 'like', '%RTX%5050%')->orWhere('name', 'like', '%RTX%5050%');
+                        }),
+                        'rtx-5060' => $q->orWhere(function ($w) {
+                            $w->where('specs', 'like', '%RTX%5060%')->orWhere('name', 'like', '%RTX%5060%');
+                        }),
+                        'rtx-5070' => $q->orWhere(function ($w) {
+                            $w->where('specs', 'like', '%RTX%5070%')->orWhere('name', 'like', '%RTX%5070%');
                         }),
                         'onboard' => $q->orWhere(function ($w) {
                             $w->where('specs', 'like', '%Iris%')
@@ -487,15 +505,20 @@ class ProductFilterService
                 foreach ($batteries as $bat) {
                     match ($bat) {
                         'under-4000' => $q->orWhere(function ($w) {
-                            $w->where('specs', 'like', '%3%mAh%');
+                            $w->where('specs', 'like', '%2%mAh%')
+                              ->orWhere('specs', 'like', '%3%mAh%');
                         }),
                         '4000-5000' => $q->orWhere(function ($w) {
                             $w->where('specs', 'like', '%4%mAh%')
-                              ->orWhere('specs', 'like', '%5000mAh%');
+                              ->orWhere('specs', 'like', '%5000mAh%')
+                              ->orWhere('specs', 'like', '%5000 mAh%');
                         }),
                         'over-5000' => $q->orWhere(function ($w) {
                             $w->where('specs', 'like', '%5%mAh%')
-                              ->orWhere('specs', 'like', '%6%mAh%');
+                              ->orWhere('specs', 'like', '%6%mAh%')
+                              ->orWhere('specs', 'like', '%7%mAh%')
+                              ->orWhere('specs', 'like', '%8%mAh%')
+                              ->orWhere('specs', 'like', '%9%mAh%');
                         }),
                         default => null,
                     };
@@ -529,6 +552,7 @@ class ProductFilterService
                     'key' => 'brand',
                     'label' => 'Hãng',
                     'options' => [
+                        ['value' => 'phong-vu', 'label' => 'PC Phong Vũ'],
                         ['value' => 'pc-star', 'label' => 'PC STAR'],
                         ['value' => 'asrock', 'label' => 'PC ASROCK'],
                         ['value' => 'asus', 'label' => 'PC ASUS'],
@@ -599,6 +623,7 @@ class ProductFilterService
                         ['value' => 'rtx-3060', 'label' => 'RTX 3060'],
                         ['value' => 'rtx-4060', 'label' => 'RTX 4060'],
                         ['value' => 'rtx-4070', 'label' => 'RTX 4070'],
+                        ['value' => 'rtx-5060', 'label' => 'RTX 5060 / 5060Ti'],
                         ['value' => 'rtx-4080', 'label' => 'RTX 4080'],
                         ['value' => 'rtx-4090', 'label' => 'RTX 4090'],
                         ['value' => 'onboard', 'label' => 'Card Onboard'],
@@ -688,6 +713,9 @@ class ProductFilterService
                         ['value' => 'rtx-4050', 'label' => 'RTX 4050'],
                         ['value' => 'rtx-4060', 'label' => 'RTX 4060'],
                         ['value' => 'rtx-4070', 'label' => 'RTX 4070'],
+                        ['value' => 'rtx-5050', 'label' => 'RTX 5050'],
+                        ['value' => 'rtx-5060', 'label' => 'RTX 5060'],
+                        ['value' => 'rtx-5070', 'label' => 'RTX 5070'],
                         ['value' => 'onboard', 'label' => 'Card Onboard (Iris / Radeon / Apple GPU)'],
                     ],
                 ],
@@ -717,6 +745,7 @@ class ProductFilterService
                         ['value' => 'm2', 'label' => 'Apple M2'],
                         ['value' => 'm3', 'label' => 'Apple M3'],
                         ['value' => 'm4', 'label' => 'Apple M4'],
+                        ['value' => 'm5', 'label' => 'Apple M5'],
                         ['value' => 'm-pro-max', 'label' => 'M4 Pro / Max'],
                     ],
                 ],
@@ -769,6 +798,9 @@ class ProductFilterService
                         ['value' => 'samsung', 'label' => 'Samsung'],
                         ['value' => 'xiaomi', 'label' => 'Xiaomi'],
                         ['value' => 'oppo', 'label' => 'OPPO'],
+                        ['value' => 'vivo', 'label' => 'vivo / iQOO'],
+                        ['value' => 'realme', 'label' => 'realme'],
+                        ['value' => 'google', 'label' => 'Google Pixel'],
                     ],
                 ],
                 [

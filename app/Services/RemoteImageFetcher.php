@@ -19,16 +19,17 @@ class RemoteImageFetcher
     private const MAX_REDIRECTS = 3;
 
     /**
+     * @param  array<int, string>  $headers
      * @return array{path: string, url: string}
      */
-    public function fetch(string $url): array
+    public function fetch(string $url, array $headers = []): array
     {
         $current = trim($url);
 
         for ($hop = 0; $hop <= self::MAX_REDIRECTS; $hop++) {
             $this->assertAllowed($current);
 
-            [$body, $contentType, $location, $status] = $this->request($current);
+            [$body, $contentType, $location, $status] = $this->request($current, $headers);
 
             if ($status >= 300 && $status < 400 && $location) {
                 $current = $this->absoluteUrl($current, $location);
@@ -40,7 +41,8 @@ class RemoteImageFetcher
                 throw new RuntimeException("Máy chủ trả về HTTP {$status}");
             }
 
-            if (! str_starts_with(strtolower($contentType), 'image/')) {
+            $mime = strtolower(trim(explode(';', $contentType)[0]));
+            if ($mime !== '' && ! str_starts_with($mime, 'image/') && $mime !== 'application/octet-stream') {
                 throw new RuntimeException("URL không phải ảnh (Content-Type: {$contentType})");
             }
 
@@ -88,9 +90,10 @@ class RemoteImageFetcher
     }
 
     /**
+     * @param  array<int, string>  $headers
      * @return array{0: string, 1: string, 2: ?string, 3: int}
      */
-    private function request(string $url): array
+    private function request(string $url, array $headers = []): array
     {
         $ch = curl_init();
         $body = '';
@@ -103,7 +106,8 @@ class RemoteImageFetcher
             CURLOPT_FOLLOWLOCATION => false,
             CURLOPT_CONNECTTIMEOUT => 10,
             CURLOPT_TIMEOUT => self::TIMEOUT,
-            CURLOPT_USERAGENT => 'TECHZONE-Image-Importer/1.0',
+            CURLOPT_USERAGENT => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+            CURLOPT_HTTPHEADER => $headers,
             CURLOPT_SSL_VERIFYPEER => true,
             CURLOPT_SSL_VERIFYHOST => 2,
             CURLOPT_HEADERFUNCTION => function ($ch, $header) use (&$contentType, &$location) {

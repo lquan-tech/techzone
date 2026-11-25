@@ -232,12 +232,27 @@ class RestoreCatalogImages extends Command
             if (file_exists(public_path($cImg))) {
                 $p = Product::where('slug', $cSlug)->first();
                 if ($p) {
-                    $p->thumbnail = $cImg;
+                    $cur = (string) $p->thumbnail;
+                    if (
+                        $cur !== ''
+                        && (str_starts_with($cur, 'images/products/real/')
+                            || str_starts_with($cur, 'images/catalog/mc/')
+                            || str_starts_with($cur, 'images/catalog/pv/'))
+                        && is_file(public_path($cur))
+                    ) {
+                        continue;
+                    }
+
+                    // Ưu tiên ảnh thật đã tải từ MobileCity/PhongVu nếu tồn tại theo slug
+                    $mcImg = "images/catalog/mc/{$cSlug}-1.webp";
+                    $resolved = is_file(public_path($mcImg)) ? $mcImg : $cImg;
+
+                    $p->thumbnail = $resolved;
                     $p->save();
 
                     ProductImage::where('product_id', $p->id)->where('path', 'like', '%.svg')->delete();
                     ProductImage::firstOrCreate(
-                        ['product_id' => $p->id, 'path' => $cImg],
+                        ['product_id' => $p->id, 'path' => $resolved],
                         ['sort_order' => 0]
                     );
                 }

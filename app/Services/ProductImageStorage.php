@@ -89,9 +89,27 @@ class ProductImageStorage
         }
     }
 
+    /**
+     * Lưu ảnh từ file nguồn thành WebP cố định vào thư mục catalog (tối đa 900px).
+     */
+    public function storeCatalogWebp(string $source, string $relativeDir, string $fileName, int $maxDim = 900, int $quality = 82): string
+    {
+        $cleanDir = trim(str_replace('\\', '/', $relativeDir), '/');
+        $cleanName = Str::finish(pathinfo($fileName, PATHINFO_FILENAME), '.webp');
+
+        return $this->convertToWebp($source, $cleanDir, $cleanName, $maxDim, $quality);
+    }
+
     private function encode(string $source, string $slug): string
     {
-        $directory = public_path(self::DIRECTORY);
+        $name = $slug.'-'.Str::lower(Str::random(8)).'.webp';
+
+        return $this->convertToWebp($source, self::DIRECTORY, $name, 1400, 86);
+    }
+
+    private function convertToWebp(string $source, string $relativeDir, string $fileName, int $maxDim, int $quality): string
+    {
+        $directory = public_path($relativeDir);
 
         if (! is_dir($directory) && ! mkdir($directory, 0775, true) && ! is_dir($directory)) {
             throw ValidationException::withMessages([
@@ -128,10 +146,8 @@ class ProductImageStorage
             ]);
         }
 
-        $max = 1400;
-
-        if (max($width, $height) > $max) {
-            $ratio = $max / max($width, $height);
+        if (max($width, $height) > $maxDim) {
+            $ratio = $maxDim / max($width, $height);
             $newWidth = max(1, (int) round($width * $ratio));
             $newHeight = max(1, (int) round($height * $ratio));
 
@@ -144,12 +160,11 @@ class ProductImageStorage
             $image = $resized;
         }
 
-        $name = $slug.'-'.Str::lower(Str::random(8)).'.webp';
-        $fullPath = $directory.DIRECTORY_SEPARATOR.$name;
+        $fullPath = $directory.DIRECTORY_SEPARATOR.$fileName;
 
-        imagewebp($image, $fullPath, 86);
+        imagewebp($image, $fullPath, $quality);
         imagedestroy($image);
 
-        return self::DIRECTORY.'/'.$name;
+        return $relativeDir.'/'.$fileName;
     }
 }

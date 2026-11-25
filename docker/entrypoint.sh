@@ -27,6 +27,9 @@ php artisan catalog:import-sql
 echo "==> Restoring all real product images and homepage balance..."
 php artisan catalog:restore-images
 
+echo "==> Syncing real MobileCity & PhongVu catalog snapshots..."
+php artisan catalog:sync-external
+
 echo "==> Generating missing product images..."
 php artisan products:missing-images
 
