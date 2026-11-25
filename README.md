@@ -1,8 +1,10 @@
 # TECHZONE
 
-Website thương mại điện tử bán **laptop, MacBook, điện thoại, tablet, PC – màn hình và phụ kiện**, xây dựng bằng **Laravel 12 + MySQL**. Giao diện dùng Blade + CSS thuần, không cần build front-end.
+Website thương mại điện tử bán **laptop, MacBook, điện thoại, tablet, PC – màn hình và phụ kiện**, xây dựng bằng **Laravel 12** (hỗ trợ **MySQL** cho production và **SQLite** cho local/testing). Giao diện dùng Blade + CSS thuần + JavaScript nhẹ, không yêu cầu bước build front-end bắt buộc.
 
-> Đây là dự án demo/portfolio. Dữ liệu và hình ảnh sản phẩm chỉ dùng cho mục đích tham khảo, không phải cửa hàng đang kinh doanh thật.
+> **Live Demo (Railway):** <https://techzone-production-d4b5.up.railway.app>
+>
+> *Lưu ý:* Đây là dự án demo/portfolio. Dữ liệu và hình ảnh sản phẩm chỉ phục vụ mục đích học tập và tham khảo.
 
 ---
 
@@ -17,10 +19,13 @@ Website thương mại điện tử bán **laptop, MacBook, điện thoại, tab
 - [Thanh toán VietQR](#thanh-toán-vietqr)
 - [Đăng nhập Google / Facebook](#đăng-nhập-google--facebook)
 - [Dữ liệu & hình ảnh sản phẩm](#dữ-liệu--hình-ảnh-sản-phẩm)
+- [Trợ lý AI](#trợ-lý-ai)
 - [Các lệnh hay dùng](#các-lệnh-hay-dùng)
 - [Cấu trúc thư mục](#cấu-trúc-thư-mục)
+- [Kiểm thử tự động](#kiểm-thử-tự-động)
 - [Bảo mật](#bảo-mật)
-- [Triển khai production](#triển-khai-production)
+- [Deploy lên Railway (khuyến nghị)](#deploy-lên-railway-khuyến-nghị)
+- [Triển khai production thủ công](#triển-khai-production-thủ-công)
 
 ---
 
@@ -28,21 +33,31 @@ Website thương mại điện tử bán **laptop, MacBook, điện thoại, tab
 
 ### Cửa hàng
 
-- **Trang chủ**: banner, danh mục, sản phẩm nổi bật, hàng mới, blog.
-- **Danh mục**: lọc theo thương hiệu + khoảng giá, sắp xếp, phân trang.
-- **Chi tiết sản phẩm**: giá/khuyến mãi, tồn kho, thông số, mô tả, đánh giá, sản phẩm liên quan.
-- **Tìm kiếm**: theo tên, SKU, mô tả; gợi ý sản phẩm ngay khi gõ (AJAX).
-- **Giỏ hàng**: thêm/sửa/xoá, giữ giỏ cho khách vãng lai và tự gộp giỏ khi đăng nhập.
-- **Thanh toán**: thông tin nhận hàng, COD, chuyển khoản ngân hàng qua VietQR, mã giảm giá, trừ kho an toàn, tạo mã đơn.
-- **Tài khoản**: đăng ký, đăng nhập, đăng xuất, xem lịch sử đơn hàng.
+- **Trang chủ**: banner + hero product nổi bật, 6 danh mục chính, 8 sản phẩm nổi bật cân bằng đa ngành hàng (Laptop, MacBook, Điện thoại, Tablet, PC – Màn hình), sản phẩm mới nhất, thương hiệu, bài viết blog.
+- **Danh mục & Bộ lọc cấu hình chuyên sâu (`ProductFilterService`)**:
+  - Bộ lọc theo thiết bị (`Laptop`, `MacBook`, `Máy PC`, `Điện thoại`) tích hợp gọn trong bảng bộ lọc tông xanh chủ đạo, hỗ trợ **thu gọn / mở rộng** linh hoạt trên cả desktop và mobile.
+  - **Laptop**: lọc theo Nhu cầu (`Gaming`, `Văn phòng`, `Đồ hoạ`, `Mỏng nhẹ`), Hãng, CPU (`Intel Core i3/i5/i7/i9/Ultra`, `Ryzen 5/7`, `Apple M2/M3/M4`), Chuẩn & dung lượng RAM, SSD, Card đồ hoạ (`RTX 4050/4060/4070/5050/5060/5070`, Onboard), Kích thước màn hình và Khoảng giá.
+  - **MacBook**: lọc theo Dòng (`MacBook Air` / `MacBook Pro`), Chip Apple Silicon (`M2` / `M3` / `M4` / `M5` / `M4 Pro / Max`), Unified Memory (`8GB`–`36GB`), SSD, Kích thước màn hình (`13.6"`, `14.2"`, `15.3"`, `16.2"`).
+  - **Máy PC**: lọc theo Nhu cầu (`PC Gaming`, `PC Đồ Hoạ`, `PC Giả Lập`, `PC AI`, `PC Mini`, `PC Văn Phòng`), Hãng (`PC Phong Vũ`, `PC STAR`, `ASRock`, `ASUS`, `MSI`, `GIGABYTE`, `Dell`, `HP`), CPU, RAM, SSD, VGA (`RTX 3050` → `RTX 5060 / 5060Ti`, `RTX 4080/4090`).
+  - **Điện thoại**: lọc theo Hãng (`iPhone`, `Samsung`, `Xiaomi`, `OPPO`, `vivo / iQOO`, `realme`, `Google Pixel`), Nhu cầu, Bộ nhớ trong (`64GB`–`2TB`), RAM (`3GB`–`16GB`), Chip (`Apple A11` → `A20 / A20 Pro`, `Snapdragon`, `Dimensity`, `Exynos`), Màn hình, Dung lượng Pin (`< 4000 mAh` → `> 5000 mAh`).
+  - Hiển thị chip bộ lọc đang áp dụng kèm nút xoá từng điều kiện hoặc xoá tất cả.
+- **Chi tiết sản phẩm & Chọn dung lượng**:
+  - Các dòng điện thoại được **gộp gọn theo model**, hiển thị đầy đủ từ **iPhone X → iPhone 18 & iPhone Duo** cùng các flagship Android. Cho phép **chọn dung lượng (`64GB`–`2TB`) ngay bên trong trang sản phẩm**, tự động cập nhật giá, giảm giá, tồn kho và lưu phiên bản (`variant`) vào giỏ hàng / đơn hàng.
+  - Gallery ảnh WebP nhiều góc chụp, bảng thông số kỹ thuật đầy đủ, sản phẩm liên quan.
+- **Đánh giá & nhận xét sản phẩm**: khách hàng chấm 1–5 sao, thống kê điểm trung bình & biểu đồ tỉ lệ % theo từng mức sao.
+- **Tìm kiếm**: theo tên, SKU, mô tả; gợi ý sản phẩm tức thì khi gõ (AJAX) và hỗ trợ bộ lọc cấu hình ngay trên trang kết quả.
+- **Giỏ hàng**: thêm/sửa/xoá, nút tăng/giảm số lượng, **hỗ trợ thao tác vuốt trái để xoá trên mobile**, tự giữ giỏ cho khách vãng lai và gộp giỏ khi đăng nhập.
+- **Thanh toán**: thông tin nhận hàng, COD, chuyển khoản ngân hàng qua VietQR, mã giảm giá, trừ kho an toàn trong transaction, sinh mã đơn hàng.
+- **Tài khoản**: đăng ký, đăng nhập, đăng xuất, cập nhật hồ sơ & đổi mật khẩu (`/tai-khoan`), xem lịch sử đơn hàng (`/tai-khoan/don-hang`).
 - **Blog**: danh sách và chi tiết bài viết.
-- **Trợ lý AI**: chat tư vấn sản phẩm theo nhu cầu/ngân sách, có chế độ trả lời theo quy tắc khi chưa cấu hình API key.
+- **Trợ lý AI**: chat tư vấn sản phẩm theo nhu cầu/ngân sách, tự động fallback chế độ quy tắc khi chưa cấu hình API key.
 
-### Quản trị
+### Quản trị (`/admin`)
 
-- Danh sách sản phẩm.
-- Quản lý ảnh sản phẩm: upload tối đa 10 ảnh/lần, tự chuẩn hoá WebP, xoá ảnh.
-- Chỉ tài khoản có `is_admin = 1` mới vào được `/admin`.
+- Quản lý danh sách sản phẩm (`/admin/san-pham`).
+- Quản lý ảnh sản phẩm (`/admin/san-pham/{product}/anh`): upload tối đa 10 ảnh/lần, tự chuẩn hoá WebP, xoá ảnh.
+- Quản lý đánh giá (`/admin/danh-gia`): duyệt, ẩn hoặc xoá nhận xét của khách hàng.
+- Bảo vệ phân quyền bằng middleware `EnsureAdmin` (`is_admin = 1`).
 
 ### Đăng nhập
 
@@ -57,11 +72,11 @@ Website thương mại điện tử bán **laptop, MacBook, điện thoại, tab
 | Thành phần | Công nghệ |
 |---|---|
 | Back-end | PHP 8.2+ · Laravel 12 |
-| Database | MySQL 8.0+ / MariaDB 10.6+ |
+| Database | MySQL 8.0+ / MariaDB 10.6+ (production) · SQLite (local/test) |
 | Front-end | Blade · CSS thuần · JavaScript tối giản |
 | Đăng nhập social | Laravel Socialite (Google, Facebook) |
 | Build front-end | Không bắt buộc (site dùng file tĩnh trong `public/`) |
-| Kiểm thử | PHPUnit |
+| Kiểm thử | PHPUnit 11 (37 test, 185 assertions) |
 
 ---
 
@@ -135,13 +150,15 @@ DB_USERNAME=techzone
 DB_PASSWORD=Techzone@12345
 ```
 
-### 5. Tạo bảng và dữ liệu mẫu
+### 5. Tạo bảng, dữ liệu mẫu & đồng bộ catalog thật
 
 ```bash
 php artisan migrate --seed
+php artisan catalog:sync-external
 ```
 
-Lệnh này tạo dữ liệu mẫu cơ bản. Để nạp đủ catalog 600+ sản phẩm, xem mục [Dữ liệu & hình ảnh sản phẩm](#dữ-liệu--hình-ảnh-sản-phẩm).
+- `php artisan migrate --seed`: tạo bảng, dữ liệu mẫu cốt lõi (73 sản phẩm gồm Laptop, MacBook, PC, Tablet và toàn bộ các dòng iPhone gộp dung lượng).
+- `php artisan catalog:sync-external`: đồng bộ nhanh toàn bộ sản phẩm & ảnh thật WebP từ snapshot **MobileCity** + **PhongVu** (tương thích cả **SQLite** lẫn **MySQL**, không cần cào mạng lại). Xem chi tiết tại mục [Dữ liệu & hình ảnh sản phẩm](#dữ-liệu--hình-ảnh-sản-phẩm).
 
 ### 6. Chạy website
 
@@ -411,27 +428,53 @@ FACEBOOK_REDIRECT_URI="${APP_URL}/auth/facebook/callback"
 
 ## Dữ liệu & hình ảnh sản phẩm
 
-### Catalog
+### Nguồn dữ liệu & cấu trúc catalog
 
-- **609 sản phẩm** thuộc 6 nhóm chính:
-  - Laptop: 111 (Văn phòng 45, Gaming 40, Đồ hoạ 26)
-  - MacBook: 100
-  - Điện thoại: 95
-  - Tablet: 101
-  - PC – Màn hình: 102
-  - Phụ kiện: 100
-- Ảnh được chuẩn hoá **WebP**, lưu tại `public/images/catalog/`.
-- Dữ liệu (tên, ảnh, giá) lấy từ một website bán lẻ tham khảo, chỉ dùng cho demo nội bộ.
+Catalog của **TECHZONE** được tổ chức gọn theo 4 nguồn kết hợp (tổng cộng **377 sản phẩm active** với ảnh thật WebP nhiều góc chụp):
 
-### Nạp lại catalog
+1. **Catalog cốt lõi (`CatalogSeeder`)**:
+   - Bộ sản phẩm mẫu nền tảng gồm các dòng Laptop, MacBook (M2/M3/M4), PC Gaming, Tablet (`iPad Air M2`), và đầy đủ các đời **iPhone X → iPhone 18 & iPhone Duo** được gộp gọn theo từng dòng máy (chọn dung lượng `64GB`–`2TB` bên trong trang sản phẩm).
+   - Lưu 72 ảnh studio thật tại `public/images/products/real/`.
+2. **Điện thoại thật từ MobileCity (`mobilecity.vn`)**:
+   - Lệnh `php artisan catalog:import-mobilecity` thu thập danh sách điện thoại chính hãng & flagship (Apple, Samsung, Xiaomi/Redmi/POCO, OPPO, OnePlus, vivo/iQOO, realme, Google Pixel, ASUS ROG Phone, Nothing), đọc trực tiếp bảng thông số & `phone_variants` để gộp tùy chọn dung lượng vào từng máy, đồng thời nâng cấp ảnh thật cho các dòng máy cốt lõi.
+   - Lưu snapshot offline tại `database/data/mobilecity_phones.json` (**153 mẫu**) và ảnh WebP tại `public/images/catalog/mc/` (tối đa 900px).
+3. **Laptop, MacBook, PC & Màn hình thật từ PhongVu (`phongvu.vn`)**:
+   - Lệnh `php artisan catalog:import-phongvu` lấy dữ liệu Laptop (Gaming, Đồ hoạ, Văn phòng), MacBook (Air/Pro M2–M6, MacBook Neo), Máy PC (Gaming, Đồ hoạ, Văn phòng) và Màn hình từ Teko Discovery API & chi tiết `attributeGroups`.
+   - Lưu snapshot offline tại `database/data/phongvu_catalog.json` (**182 sản phẩm**, đã khử trùng biến thể màu) và ảnh WebP tại `public/images/catalog/pv/`.
+4. **Tablet & Phụ kiện (`catalog.sql`)**:
+   - Dữ liệu bổ sung iPad & phụ kiện lưu tại `database/dumps/catalog.sql` và `public/images/catalog/`, được nạp tự động trên MySQL qua `catalog:import-sql`.
+
+### Đồng bộ catalog & làm mới dữ liệu
+
+**Đồng bộ offline từ snapshot (khuyên dùng sau khi `migrate --seed`):**
 
 ```bash
-php artisan catalog:import-ttc --per-category=100
+php artisan catalog:sync-external
 ```
 
-Lệnh bỏ qua sản phẩm trùng tên nên chạy lại không bị nhân đôi. Lưu ý: `migrate:fresh --seed` chỉ tạo 18 sản phẩm mẫu; sau khi seed lại, chạy lệnh trên để nạp đủ catalog.
+Lệnh này chạy siêu nhanh trên cả **SQLite** lẫn **MySQL** (không cần kết nối mạng hay extension GD):
 
-Trên Railway, catalog được nạp tự động từ `database/dumps/catalog.sql` bằng `php artisan catalog:import-sql`, không cần chạy lệnh import qua mạng.
+- Ẩn các bản ghi `TTC-*` cũ bị tách lẻ dung lượng ở Điện thoại / Laptop / MacBook / PC (thêm `--keep-legacy-ttc` nếu muốn giữ lại).
+- Nạp toàn bộ **153 điện thoại MobileCity** + **182 Laptop/MacBook/PC/Màn hình PhongVu** kèm bộ ảnh WebP thật.
+- Bảo toàn 8 sản phẩm nổi bật đa dạng ngành hàng trên trang chủ.
+
+**Cào làm mới trực tiếp từ MobileCity & PhongVu (yêu cầu PHP GD + internet):**
+
+```bash
+php artisan catalog:import-mobilecity --per-brand=14
+php artisan catalog:import-phongvu --scale=100
+```
+
+Cả hai lệnh tự động tải song song ảnh (`curl_multi`), nén WebP vào `public/images/catalog/mc/` & `pv/`, cập nhật DB và ghi đè snapshot JSON mới trong `database/data/`.
+
+**Bảo vệ & khôi phục ảnh thật:**
+
+```bash
+php artisan catalog:restore-images
+```
+
+- Khôi phục ảnh WebP thật từ `catalog.sql` / `products/real/` / `mc/` / `pv/` và cân bằng 8 sản phẩm nổi bật trang chủ.
+- `ProductImageGenerator` đã được khoá bảo vệ: **không bao giờ ghi đè placeholder SVG** lên sản phẩm đã có ảnh thật trên ổ đĩa.
 
 ### Ảnh thật cho sản phẩm
 
@@ -511,14 +554,19 @@ Endpoint: `POST /api/assistant/chat` (CSRF bắt buộc).
 |---|---|
 | `php artisan serve` | Chạy server dev tại `127.0.0.1:8000` |
 | `php artisan migrate` | Chạy migration |
-| `php artisan migrate:fresh --seed` | Xoá toàn bộ bảng, tạo lại và seed dữ liệu mẫu |
-| `php artisan db:seed` | Chạy seeder |
+| `php artisan migrate:fresh --seed` | Xoá toàn bộ bảng, tạo lại và seed dữ liệu cốt lõi |
+| `php artisan db:seed --class=CatalogSeeder` | Chạy lại CatalogSeeder (an toàn, giữ ảnh thật) |
+| `php artisan catalog:sync-external` | Đồng bộ 335 sản phẩm MobileCity & PhongVu từ snapshot JSON |
+| `php artisan catalog:import-mobilecity` | Tải mới dữ liệu & ảnh WebP điện thoại từ MobileCity |
+| `php artisan catalog:import-phongvu` | Tải mới dữ liệu & ảnh WebP Laptop/MacBook/PC từ PhongVu |
+| `php artisan catalog:restore-images` | Khôi phục ảnh WebP thật & cân bằng sản phẩm nổi bật trang chủ |
+| `php artisan catalog:import-sql` | Nạp bổ sung Tablet/Phụ kiện từ `database/dumps/catalog.sql` (MySQL) |
+| `php artisan products:missing-images` | Sinh ảnh SVG dự phòng cho sản phẩm bị thiếu thumbnail |
+| `php artisan products:import-images <thư-mục>` | Nhập ảnh sản phẩm hàng loạt từ thư mục local |
+| `php artisan products:import-urls <file.csv>` | Nhập ảnh từ file CSV URL |
 | `php artisan config:clear` | Xoá cache config sau khi sửa `.env` |
 | `php artisan route:list` | Liệt kê route |
-| `php artisan catalog:import-ttc --per-category=100` | Nạp catalog tham khảo |
-| `php artisan products:import-images <thư-mục>` | Nhập ảnh sản phẩm hàng loạt |
-| `php artisan products:import-urls <file.csv>` | Nhập ảnh từ URL |
-| `php artisan test` | Chạy test |
+| `php artisan test` | Chạy toàn bộ bộ kiểm thử (37 test) |
 | `php artisan optimize:clear` | Xoá toàn bộ cache (config, route, view) |
 
 ---
@@ -528,29 +576,59 @@ Endpoint: `POST /api/assistant/chat` (CSRF bắt buộc).
 ```text
 techzone/
 ├── app/
-│   ├── Console/Commands/       # Import catalog, ảnh sản phẩm
+│   ├── Console/Commands/       # ImportMobileCityCatalog, ImportPhongVuCatalog, SyncExternalCatalog, RestoreCatalogImages...
 │   ├── Http/
 │   │   ├── Controllers/
-│   │   │   ├── Account/        # Đơn hàng của khách
-│   │   │   ├── Admin/          # Quản trị sản phẩm, ảnh
-│   │   │   ├── Auth/           # Đăng nhập, đăng ký, social
-│   │   │   └── Storefront/     # Trang chủ, danh mục, sản phẩm, giỏ, thanh toán
+│   │   │   ├── Account/        # Hồ sơ, đổi mật khẩu & đơn hàng của khách
+│   │   │   ├── Admin/          # Quản trị sản phẩm, ảnh WebP & đánh giá
+│   │   │   ├── Auth/           # Đăng nhập, đăng ký, social OAuth
+│   │   │   └── Storefront/     # Trang chủ, danh mục, bộ lọc, sản phẩm, giỏ, thanh toán, AI chat
 │   │   └── Middleware/         # SecurityHeaders, EnsureAdmin, CanonicalHost
-│   ├── Models/
-│   └── Services/               # CartService, SocialLoginService, AssistantService...
+│   ├── Models/                 # Product, Category, Brand, Order, Cart, Review...
+│   └── Services/
+│       ├── Catalog/            # MobileCityImporter, PhongVuCatalogImporter, ExternalCatalogSyncService
+│       ├── ProductFilterService.php
+│       ├── ProductImageStorage.php
+│       ├── RemoteImageFetcher.php
+│       ├── AssistantService.php
+│       ├── CartService.php
+│       └── VietQrService.php
 ├── bootstrap/
 ├── config/
 ├── database/
+│   ├── data/                   # Snapshot JSON: mobilecity_phones.json, phongvu_catalog.json
+│   ├── dumps/                  # catalog.sql
 │   ├── migrations/
-│   └── seeders/
+│   └── seeders/                # CatalogSeeder, ContentSeeder, DatabaseSeeder
+├── docker/
+│   └── entrypoint.sh           # Pipeline migrate -> seed -> restore-images -> sync-external
 ├── public/
 │   ├── css/site.css
 │   ├── js/site.js
-│   └── images/                 # Ảnh catalog, sản phẩm, banner
+│   └── images/
+│       ├── catalog/            # mc/ (MobileCity), pv/ (PhongVu), & ảnh tablet/phụ kiện
+│       └── products/real/      # Ảnh studio upload/chính hãng
 ├── resources/views/            # Blade templates
 ├── routes/web.php
+├── tests/Feature/              # ConfigurationFilterTest, ExternalCatalogSyncTest, ProductReviewTest...
 └── .env.example
 ```
+
+---
+
+## Kiểm thử tự động
+
+Chạy toàn bộ bộ test (trên SQLite in-memory/test isolation):
+
+```bash
+php artisan test
+```
+
+Hiện tại gồm **37 test / 185 assertions** bao phủ:
+
+- `ConfigurationFilterTest`: bộ lọc PC, Laptop, MacBook, Điện thoại; gộp iPhone theo dòng; chọn dung lượng đến 2TB; thêm biến thể vào giỏ hàng; chip bộ lọc đang chọn.
+- `ExternalCatalogSyncTest`: kiểm tra `catalog:sync-external` nạp đủ sản phẩm MobileCity & PhongVu, 0 placeholder SVG, toàn bộ file ảnh tồn tại trên ổ đĩa và lọc được `PC Văn phòng`, `RTX 5060`, `MacBook M5`.
+- `ProductReviewTest`, `AccountProfileTest`, `CheckoutSuccessTest`, `SocialLoginTest`, `CanonicalHostTest`, `VietQrServiceTest`.
 
 ---
 
@@ -664,26 +742,21 @@ https://techzone-production.up.railway.app/auth/google/callback
 https://techzone-production.up.railway.app/auth/facebook/callback
 ```
 
-### 6. Seed dữ liệu
+### 6. Seed & đồng bộ dữ liệu
 
-Entrypoint tự chạy khi container khởi động:
+`docker/entrypoint.sh` tự động chạy theo đúng thứ tự mỗi khi container khởi động:
 
-- `php artisan migrate --seed` — tạo bảng + dữ liệu mẫu (18 sản phẩm)
-- `php artisan catalog:import-sql` — nếu catalog còn ít hơn 100 sản phẩm, tự import `database/dumps/catalog.sql` (609 sản phẩm kèm ảnh thật)
-- `php artisan products:missing-images` — sinh ảnh SVG cho sản phẩm nào bị thiếu file thumbnail
-
-Lần deploy đầu sẽ tự có đủ 609 sản phẩm. Các lần redeploy sau command kiểm tra thấy đã đủ nên bỏ qua, không ghi đè dữ liệu.
-
-Muốn import lại catalog từ đầu:
-
-```bash
-php artisan catalog:import-sql --force
-```
+1. `php artisan migrate --force --seed --no-interaction` — tạo bảng & dữ liệu nền ban đầu.
+2. `php artisan db:seed --class=CatalogSeeder --force --no-interaction` — đồng bộ danh mục, thương hiệu, iPhone X→18 & các dòng máy cốt lõi (giữ nguyên ảnh thật).
+3. `php artisan catalog:import-sql` — nếu catalog còn dưới 100 sản phẩm, nạp thêm Tablet & Phụ kiện từ `database/dumps/catalog.sql`.
+4. `php artisan catalog:restore-images` — gắn ảnh WebP thật và cân bằng 8 sản phẩm nổi bật trang chủ.
+5. `php artisan catalog:sync-external` — ẩn dữ liệu `TTC-*` tách lẻ cũ ở Điện thoại/Laptop/PC và đồng bộ toàn bộ **MobileCity + PhongVu** từ `database/data/*.json` + ảnh đã nén sẵn trong `public/images/catalog/mc/` & `pv/`.
+6. `php artisan products:missing-images` — chốt an toàn sinh SVG nếu có sản phẩm thiếu thumbnail.
 
 ### 7. Lưu ý khi vận hành
 
-- **Ảnh upload từ trang admin** nằm trong filesystem của container; sẽ mất khi redeploy. Với dữ liệu thật, dùng S3/Cloudinary hoặc gắn Railway Volume. Ảnh catalog có sẵn trong repo vẫn được giữ.
-- Image Railway hiện **chưa cài GD/WebP** để build ổn định, nên upload ảnh trong admin và lệnh `catalog:import-ttc` sẽ không chạy trên Railway. Ảnh catalog có sẵn vẫn hiển thị bình thường; muốn upload ảnh, dùng host khác hoặc thêm GD sau.
+- **Ảnh upload từ trang admin** nằm trong filesystem của container; sẽ mất khi redeploy. Với ảnh upload mới từ admin, nên dùng S3/Cloudinary hoặc gắn Railway Volume. Toàn bộ ảnh catalog (`products/real/`, `catalog/mc/`, `catalog/pv/`) đã được nén WebP sẵn và commit trong Git nên luôn hiển thị đầy đủ sau mỗi lần deploy.
+- Image Railway hiện **chưa cài GD/WebP** để giữ build Docker nhẹ và ổn định; đó là lý do lệnh cào ảnh mới (`catalog:import-mobilecity`, `catalog:import-phongvu`) nên chạy ở máy local trước khi `git push`, còn trên Railway chỉ cần chạy `catalog:sync-external` thuần database + file tĩnh.
 - **Đổi mật khẩu demo** `admin@techzone.test` sau khi deploy.
 - **Không commit `.env`**; chỉ dùng biến môi trường trên Railway.
 - Dockerfile này cũng dùng được cho **Render** (Web Service → Docker). Render không có MySQL native, cần MySQL ngoài (Aiven, TiDB, ...).
@@ -725,7 +798,6 @@ php artisan catalog:import-sql --force
 
 ## Ghi chú
 
-- Ảnh và dữ liệu sản phẩm chỉ dùng cho demo. Khi triển khai thật, thay bằng ảnh từ nhà phân phối hoặc ảnh tự chụp.
+- Ảnh và dữ liệu sản phẩm dùng cho mục đích học tập / demo. Khi triển khai kinh doanh thật, thay bằng ảnh tự chụp hoặc ảnh được nhà phân phối cấp phép.
 - Sản phẩm mới chưa có ảnh sẽ dùng ảnh minh hoạ SVG (fallback).
 - Font tải từ Google Fonts; nếu chạy offline, bỏ link font trong layout và dùng font hệ thống.
-- Dữ liệu seed là hư cấu, dùng cho demo.
