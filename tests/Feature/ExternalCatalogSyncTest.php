@@ -41,9 +41,15 @@ class ExternalCatalogSyncTest extends TestCase
         $this->assertGreaterThanOrEqual(60, $laptopsCount);
         $this->assertGreaterThanOrEqual(70, $pcMonitorsCount);
 
-        // Kiểm tra không còn ảnh placeholder SVG
+        // Kiểm tra không còn ảnh placeholder SVG và mọi ảnh thật đều tồn tại trên ổ đĩa
         $svgCount = Product::query()->where('thumbnail', 'like', '%.svg')->count();
         $this->assertSame(0, $svgCount);
+
+        $missingFiles = Product::query()->active()->get()
+            ->filter(fn (Product $p) => ! $p->thumbnail || ! is_file(public_path($p->thumbnail)))
+            ->pluck('slug')
+            ->all();
+        $this->assertSame([], $missingFiles);
 
         // Kiểm tra các máy core được nâng cấp ảnh thật từ MobileCity (không dùng nhầm ảnh iPhone cho Samsung/Xiaomi/OPPO)
         $s24Ultra = Product::query()->where('slug', 'samsung-galaxy-s24-ultra')->first();
