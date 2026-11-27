@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Order;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -71,5 +72,33 @@ class AccountProfileTest extends TestCase
 
         $user->refresh();
         $this->assertTrue(Hash::check('NewPassword123', $user->password));
+    }
+
+    public function test_profile_wraps_recent_orders_table_in_responsive_container(): void
+    {
+        $user = User::factory()->create();
+
+        Order::create([
+            'code' => 'TZ-TEST-001',
+            'user_id' => $user->id,
+            'customer_name' => $user->name,
+            'phone' => '0912345678',
+            'email' => $user->email,
+            'province' => 'Hà Nội',
+            'address' => '123 Cầu Giấy',
+            'subtotal' => 25000000,
+            'discount' => 0,
+            'shipping_fee' => 0,
+            'total' => 25000000,
+            'status' => 'pending',
+            'payment_method' => 'cod',
+            'payment_status' => 'unpaid',
+        ]);
+
+        $response = $this->actingAs($user)->get(route('account.profile'));
+
+        $response->assertOk()
+            ->assertSee('TZ-TEST-001')
+            ->assertSee('<div class="table-responsive">', false);
     }
 }

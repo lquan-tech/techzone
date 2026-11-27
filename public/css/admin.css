@@ -91,11 +91,12 @@
     border: 1px solid #e2e8f0;
     border-radius: 14px;
     padding: 20px;
+    min-width: 0;
 }
 
 .admin-grid-2 {
     display: grid;
-    grid-template-columns: 1.6fr 1fr;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
     gap: 18px;
     align-items: start;
 }
@@ -218,8 +219,8 @@
 .admin-note code { background: rgba(120, 53, 15, .1); padding: 1px 5px; border-radius: 4px; }
 
 @media (max-width: 960px) {
-    .admin-grid-2 { grid-template-columns: 1fr; }
-    .admin-image-grid { grid-template-columns: repeat(2, 1fr); }
+    .admin-grid-2 { grid-template-columns: minmax(0, 1fr); }
+    .admin-image-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 620px) {

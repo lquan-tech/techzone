@@ -144,7 +144,7 @@
 
                 @if($recentOrders->isNotEmpty())
                     <section class="account-card" style="margin-top:24px">
-                        <div class="account-card-header" style="display:flex;justify-content:space-between;align-items:center">
+                        <div class="account-card-header" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
                             <div>
                                 <h2>Đơn hàng gần đây</h2>
                                 <p class="cart-sub">5 đơn hàng mới nhất bạn đã đặt tại TECHZONE.</p>
@@ -152,30 +152,32 @@
                             <a href="{{ route('account.orders') }}" class="link-button" style="font-weight:600">Xem tất cả →</a>
                         </div>
 
-                        <table class="table">
-                            <thead>
-                            <tr>
-                                <th>Mã đơn</th>
-                                <th>Ngày đặt</th>
-                                <th>Số lượng</th>
-                                <th>Tổng tiền</th>
-                                <th>Trạng thái</th>
-                                <th></th>
-                            </tr>
-                            </thead>
-                            <tbody>
-                            @foreach($recentOrders as $order)
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
                                 <tr>
-                                    <td><strong>{{ $order->code }}</strong></td>
-                                    <td>{{ $order->created_at->format('d/m/Y') }}</td>
-                                    <td>{{ $order->items->sum('quantity') }} sản phẩm</td>
-                                    <td><strong>{{ number_format((float) $order->total, 0, ',', '.') }}₫</strong></td>
-                                    <td><span class="status-pill">{{ $order->statusLabel() }}</span></td>
-                                    <td><a href="{{ route('checkout.success', $order->code) }}" class="link-button">Chi tiết</a></td>
+                                    <th>Mã đơn</th>
+                                    <th>Ngày đặt</th>
+                                    <th>Số lượng</th>
+                                    <th>Tổng tiền</th>
+                                    <th>Trạng thái</th>
+                                    <th></th>
                                 </tr>
-                            @endforeach
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody>
+                                @foreach($recentOrders as $order)
+                                    <tr>
+                                        <td><strong>{{ $order->code }}</strong></td>
+                                        <td>{{ $order->created_at->format('d/m/Y') }}</td>
+                                        <td>{{ $order->items->sum('quantity') }} sản phẩm</td>
+                                        <td><strong>{{ number_format((float) $order->total, 0, ',', '.') }}₫</strong></td>
+                                        <td><span class="status-pill">{{ $order->statusLabel() }}</span></td>
+                                        <td><a href="{{ route('checkout.success', $order->code) }}" class="link-button">Chi tiết</a></td>
+                                    </tr>
+                                @endforeach
+                                </tbody>
+                            </table>
+                        </div>
                     </section>
                 @endif
             </div>

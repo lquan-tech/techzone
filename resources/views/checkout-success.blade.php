@@ -12,10 +12,10 @@
             </div>
 
             <div class="table-responsive">
-                <table class="table">
+                <table class="table table-kv">
                     <tbody>
                     <tr>
-                        <th style="width:200px">Mã đơn hàng</th>
+                        <th>Mã đơn hàng</th>
                         <td><strong>{{ $order->code }}</strong></td>
                     </tr>
                     <tr>
