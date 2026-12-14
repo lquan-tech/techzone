@@ -1,836 +1,273 @@
-# TECHZONE
+# TECHZONE – Website bán thiết bị công nghệ
 
-Website thương mại điện tử bán **laptop, MacBook, điện thoại, tablet, PC – màn hình và phụ kiện**, xây dựng bằng **Laravel 12** (hỗ trợ **MySQL** cho production và **SQLite** cho local/testing). Giao diện dùng Blade + CSS thuần + JavaScript nhẹ, không yêu cầu bước build front-end bắt buộc.
+**Đồ án cuối kỳ** · [Xem website](https://filfelon.cv/) · [Chọn laptop](https://filfelon.cv/chon-laptop) · [Tra cứu bảo hành](https://filfelon.cv/bao-hanh)
 
-> **Live Demo (Railway):** <https://techzone-production-d4b5.up.railway.app>
->
-> *Lưu ý:* Đây là dự án demo/portfolio. Dữ liệu và hình ảnh sản phẩm chỉ phục vụ mục đích học tập và tham khảo.
+<!--
+## Thông tin đồ án
 
----
+| Học phần | Lớp | Giảng viên hướng dẫn |
+| --- | --- | --- |
+| … | … | … |
 
-## Mục lục
+| Sinh viên thực hiện | MSSV | Phần việc phụ trách |
+| --- | --- | --- |
+| … | … | … |
+-->
 
-- [Tính năng](#tính-năng)
-- [Công nghệ](#công-nghệ)
-- [Yêu cầu hệ thống](#yêu-cầu-hệ-thống)
-- [Cài đặt nhanh](#cài-đặt-nhanh)
-- [Cấu hình `.env` quan trọng](#cấu-hình-env-quan-trọng)
-- [Tài khoản demo](#tài-khoản-demo)
-- [Thanh toán VietQR](#thanh-toán-vietqr)
-- [Đăng nhập Google / Facebook](#đăng-nhập-google--facebook)
-- [Dữ liệu & hình ảnh sản phẩm](#dữ-liệu--hình-ảnh-sản-phẩm)
-- [Trợ lý AI](#trợ-lý-ai)
-- [Các lệnh hay dùng](#các-lệnh-hay-dùng)
-- [Cấu trúc thư mục](#cấu-trúc-thư-mục)
-- [Kiểm thử tự động](#kiểm-thử-tự-động)
-- [Bảo mật](#bảo-mật)
-- [Deploy lên Railway (khuyến nghị)](#deploy-lên-railway-khuyến-nghị)
-- [Triển khai production thủ công](#triển-khai-production-thủ-công)
+TECHZONE là website bán thiết bị công nghệ. Đồ án tập trung vào hai bài toán: giúp người mua **chọn đúng cấu hình trong ngân sách** và giúp cửa hàng **bán đúng phiên bản, đúng giá** ngay cả khi nhiều khách cùng đặt hàng.
 
----
+## Bài toán và thuật toán
 
-## Tính năng
+<details>
+<summary><strong>01 · Tìm kiếm và lọc</strong> — Gõ “512 GB” thì giá nào xuất hiện?</summary>
 
-### Cửa hàng
+Khi tìm [iPhone 16 Pro Max 512 GB](https://filfelon.cv/tim-kiem?q=iphone+16+pro+max+512+gb), khách cần biết giá bản **512GB**, dù bản 256GB cùng tên có giá thấp hơn.
 
-- **Trang chủ**: banner + hero product nổi bật, 6 danh mục chính, 8 sản phẩm nổi bật cân bằng đa ngành hàng (Laptop, MacBook, Điện thoại, Tablet, PC – Màn hình), sản phẩm mới nhất, thương hiệu, bài viết blog.
-- **Danh mục & Bộ lọc cấu hình chuyên sâu (`ProductFilterService`)**:
-  - Bộ lọc theo thiết bị (`Laptop`, `MacBook`, `Máy PC`, `Điện thoại`) tích hợp gọn trong bảng bộ lọc tông xanh chủ đạo, hỗ trợ **thu gọn / mở rộng** linh hoạt trên cả desktop và mobile.
-  - **Laptop**: lọc theo Nhu cầu (`Gaming`, `Văn phòng`, `Đồ hoạ`, `Mỏng nhẹ`), Hãng, CPU (`Intel Core i3/i5/i7/i9/Ultra`, `Ryzen 5/7`, `Apple M2/M3/M4`), Chuẩn & dung lượng RAM, SSD, Card đồ hoạ (`RTX 4050/4060/4070/5050/5060/5070`, Onboard), Kích thước màn hình và Khoảng giá.
-  - **MacBook**: lọc theo Dòng (`MacBook Air` / `MacBook Pro`), Chip Apple Silicon (`M2` / `M3` / `M4` / `M5` / `M4 Pro / Max`), Unified Memory (`8GB`–`36GB`), SSD, Kích thước màn hình (`13.6"`, `14.2"`, `15.3"`, `16.2"`).
-  - **Máy PC**: lọc theo Nhu cầu (`PC Gaming`, `PC Đồ Hoạ`, `PC Giả Lập`, `PC AI`, `PC Mini`, `PC Văn Phòng`), Hãng (`PC Phong Vũ`, `PC STAR`, `ASRock`, `ASUS`, `MSI`, `GIGABYTE`, `Dell`, `HP`), CPU, RAM, SSD, VGA (`RTX 3050` → `RTX 5060 / 5060Ti`, `RTX 4080/4090`).
-  - **Điện thoại**: lọc theo Hãng (`iPhone`, `Samsung`, `Xiaomi`, `OPPO`, `vivo / iQOO`, `realme`, `Google Pixel`), Nhu cầu, Bộ nhớ trong (`64GB`–`2TB`), RAM (`3GB`–`16GB`), Chip (`Apple A11` → `A20 / A20 Pro`, `Snapdragon`, `Dimensity`, `Exynos`), Màn hình, Dung lượng Pin (`< 4000 mAh` → `> 5000 mAh`).
-  - Nhập giá chính xác bằng đồng hoặc dùng thanh trượt (bước 500.000₫) rồi bấm **Áp dụng giá**. Thang giá bao phủ cả phiên bản đắt nhất trong danh sách. Để trống giá tối đa nếu không giới hạn. Khi đổi cấu hình hoặc thứ tự sắp xếp, các điều kiện khác được giữ lại.
-  - Hiển thị chip bộ lọc đang áp dụng kèm nút xoá từng điều kiện hoặc xoá tất cả.
-- **Chi tiết sản phẩm & Chọn dung lượng**:
-  - Các dòng điện thoại được **gộp gọn theo model**, hiển thị đầy đủ từ **iPhone X → iPhone 18 & iPhone Duo** cùng các flagship Android. Cho phép **chọn dung lượng (`64GB`–`2TB`) ngay bên trong trang sản phẩm**, tự động cập nhật giá, giảm giá, tồn kho và lưu phiên bản (`variant`) vào giỏ hàng / đơn hàng.
-  - Gallery ảnh WebP nhiều góc chụp, bảng thông số kỹ thuật đầy đủ, sản phẩm liên quan.
-- **Đánh giá & nhận xét**: khách vãng lai chờ quản trị viên duyệt. Chỉ tính điểm các nhận xét đang hiển thị. Nhãn “Đã mua hàng” yêu cầu đúng tài khoản và sản phẩm trong đơn đã hoàn thành. Sửa nhận xét đã bị ẩn không tự mở lại.
-- **Tìm kiếm**: theo tên, SKU, mô tả; gợi ý sản phẩm tức thì khi gõ (AJAX) và hỗ trợ bộ lọc cấu hình ngay trên trang kết quả.
-- **Tư vấn và so sánh**: `/chon-laptop` lấy tối đa 3 mẫu còn hàng theo nhu cầu và ngân sách. Ưu tiên giá thấp, dung lượng pin (Wh) hoặc hiệu năng (GPU rời rồi RAM lắp sẵn). Có thể hỏi trợ lý về đúng các mẫu này hoặc so sánh ngay. `/so-sanh` giữ tối đa 3 mẫu trong phiên, hiển thị giá theo dung lượng, chênh lệch với giá thấp nhất và cho ẩn các thông số giống nhau.
-- **Bảo hành**: `/bao-hanh` tra bằng serial hoặc IMEI, không trả về thông tin người mua. `/chinh-sach` thông tin giao hàng, đổi trả.
-- **Giỏ hàng**: thêm/sửa/xoá, nút tăng/giảm số lượng, **hỗ trợ thao tác vuốt trái để xoá trên mobile**, tự giữ giỏ cho khách vãng lai và gộp giỏ khi đăng nhập.
-- **Thanh toán**: thông tin nhận hàng, COD, chuyển khoản ngân hàng qua VietQR, mã giảm giá, trừ kho an toàn trong transaction, sinh mã đơn hàng.
-- **Tài khoản**: đăng ký, đăng nhập, đăng xuất, cập nhật hồ sơ & đổi mật khẩu (`/tai-khoan`), xem lịch sử đơn hàng (`/tai-khoan/don-hang`).
-- **Blog**: danh sách và chi tiết bài viết.
-- **Trợ lý AI**: chat tư vấn sản phẩm theo nhu cầu/ngân sách, tự động fallback chế độ quy tắc khi chưa cấu hình API key.
+![Gợi ý hiển thị đúng bản iPhone 16 Pro Max 512GB với giá 38.690.000 đồng](docs/images/goi-y-tim-kiem.png)
 
-### Quản trị (`/admin`)
+1. **Chờ người dùng ngừng gõ ([debounce][debounce]).** Khi khách ngừng gõ 250 mili giây và ô tìm kiếm có ít nhất hai ký tự, trình duyệt gửi yêu cầu lấy gợi ý. Máy chủ trả về tối đa tám kết quả. Nếu khách gõ tiếp, trình duyệt hủy yêu cầu cũ và bỏ qua phản hồi không còn khớp.
+2. **Chuẩn hóa truy vấn.** Biểu thức chính quy tách dung lượng khỏi tên máy. `512 GB`, `512gb` và `512GB` cùng trở thành điều kiện `512gb`. Hệ thống dùng các từ còn lại để tìm sản phẩm.
+3. **Lọc trên cùng một phiên bản.** Khi [giới hạn giá ở 35 triệu](https://filfelon.cv/tim-kiem?q=iphone+16+pro+max+512+gb&price_max=35000000), máy mới bản 512GB giá 38.690.000₫ bị loại, dù bản 256GB chỉ có giá 32.990.000₫. Trong lần kiểm tra ngày 14/12/2026, kết quả vẫn có **iPhone 16 Pro Max cũ 512GB** vì giá của chính phiên bản đó là **23.800.000₫**.
 
-- `/admin`: doanh thu đơn hoàn thành và đã thu đủ trong 30 ngày (gồm phí giao hàng), mẫu bán chạy và cảnh báo khi kho chung **hoặc** một phiên bản của sản phẩm đang bán còn ≤ 5.
-- **Chuyển đổi trong 30 ngày**: mỗi phiên chỉ tính một lần ở từng bước, kể cả đơn đã huỷ. Báo cáo theo thiết bị hiển thị tỷ lệ tìm kiếm trống (không tính chuyển trang), xem máy → thêm giỏ, vào thanh toán → đặt đơn và chuyển khoản → đã thu. Chỉ số cuối tính theo đơn chuyển khoản có số tiền dương và có thông tin thiết bị. Hệ thống bỏ qua các thao tác của quản trị viên, dùng mã phiên ngẫu nhiên và dọn mốc phiên sau 90 ngày.
-- `/admin/san-pham`: tạo, sửa, ẩn sản phẩm; quản lý biến thể, giá, kho và bảo hành. Có thể xoá khi chưa có đơn, giỏ hàng, đánh giá tham chiếu. Nếu tồn kho đổi trong lúc sửa, tải lại biểu mẫu trước khi lưu.
-- `/admin/danh-muc`: quản lý danh mục hai cấp, thương hiệu và mã giảm giá (theo giờ Việt Nam).
-- `/admin/don-hang`: xác nhận → đóng gói (tuỳ chọn) → bàn giao vận chuyển → hoàn thành. Đơn chuyển khoản cần thu đủ trước khi đóng gói hoặc giao. Khi huỷ đơn hoặc nhận hàng trả, hệ thống hoàn kho và lượt mã đúng một lần. Lịch sử ghi tồn trước/sau theo sản phẩm và phiên bản. Với đơn đã thu tiền, hoàn tiền thực tế tại ngân hàng trước khi ghi nhận mã giao dịch hoàn. Sau khi giao, mở đơn để nhập serial / IMEI từng máy.
-- `/admin/doi-soat`: tra cứu lịch sử SePay, nhập mã đơn và ghi chú để gán khoản chưa khớp cho một đơn chuyển khoản còn hạn, chưa thu và bằng đúng số tiền. Bỏ trống mã đơn nếu chỉ ghi nhận kết quả xử lý bên ngoài. Không thể dùng lại khoản đã xử lý.
-- Quản lý ảnh sản phẩm (`/admin/san-pham/{product}/anh`): upload tối đa 10 ảnh/lần, tự chuẩn hoá WebP, xoá ảnh.
-- Quản lý đánh giá (`/admin/danh-gia`): duyệt, ẩn hoặc xoá nhận xét của khách hàng.
-- Bảo vệ phân quyền bằng middleware `EnsureAdmin` (`is_admin = 1`).
+Các lựa chọn cùng nhóm kết hợp bằng **OR**, các nhóm khác nhau kết hợp bằng **AND**. Ví dụ: `(Dell OR ASUS) AND RAM 16GB AND giá từ 10 đến 20 triệu`. Máy ghi `2 x 8GB (tối đa 64GB)` khớp với 16GB RAM đang lắp.
 
-### Đăng nhập
+[Xử lý khi gõ](public/js/site.js#L118-L195) · [Bộ lọc](app/Services/ProductFilterService.php) · [Truy vấn Boolean][boolean] · [Chuẩn hóa từ khóa][terms]
 
-- Đăng nhập bằng email/mật khẩu (session + CSRF + rate limit).
-- Đăng nhập bằng **Google** và **Facebook** qua Laravel Socialite.
-- Tự tạo tài khoản mới hoặc liên kết với tài khoản đã có theo email.
+</details>
 
----
+<details>
+<summary><strong>02 · Xếp hạng laptop</strong> — Vì sao máy 12 triệu có thể đứng trước máy 10 triệu?</summary>
 
-## Công nghệ
+**Sắp xếp theo nhiều khóa.** Hệ thống loại máy hết hàng, vượt ngân sách hoặc không phù hợp nhu cầu. Sau đó, hệ thống sắp xếp các máy còn lại và lấy tối đa ba kết quả. Chỉ khi tiêu chí trước bằng nhau mới xét tiêu chí tiếp theo.
 
-| Thành phần | Công nghệ |
-|---|---|
-| Back-end | PHP 8.2+ · Laravel 12 |
-| Database | MySQL 8.0.21+ / MariaDB 10.6+ (production) · SQLite có JSON1 (local/test) |
-| Front-end | Blade · CSS thuần · JavaScript tối giản |
-| Đăng nhập social | Laravel Socialite (Google, Facebook) |
-| Build front-end | Không bắt buộc (site dùng file tĩnh trong `public/`) |
-| Kiểm thử | PHPUnit 11 · SQLite và MySQL |
+| Lựa chọn của khách | Thứ tự so sánh |
+| --- | --- |
+| Giá thấp | Giá tăng dần |
+| Dung lượng pin | Wh giảm dần → giá tăng dần |
+| Hiệu năng | Có GPU rời trước → RAM lắp sẵn giảm dần → giá tăng dần |
 
----
+Nếu mọi tiêu chí trên đều bằng nhau, mã định danh sản phẩm nhỏ hơn được xếp trước.
 
-## Yêu cầu hệ thống
+**Ví dụ từ bộ kiểm thử:** bốn máy đều còn hàng, có 16GB RAM và nằm trong ngân sách 20 triệu.
 
-- **PHP >= 8.2** với các extension: `openssl`, `pdo_mysql`, `mbstring`, `fileinfo`, `curl`, `gd` hỗ trợ JPEG/WebP và AVIF nếu tải ảnh AVIF. Cài `pdo_sqlite` để chạy bộ kiểm thử mặc định.
-- **Composer 2**.
-- **MySQL 8.0.21+** hoặc **MariaDB 10.6+** (hoặc dùng **SQLite** có JSON1 ở local).
+| Máy | Giá | Dung lượng pin | Đồ họa |
+| :---: | ---: | ---: | --- |
+| A | 10 triệu | 50 Wh | Tích hợp |
+| B | 11 triệu | 90 Wh | Tích hợp |
+| C | 12 triệu | 53,8 Wh | RTX 4060 |
+| D | 13 triệu | 75 Wh | Tích hợp |
 
-Kiểm tra nhanh:
+Ưu tiên **giá** cho kết quả **A → B → C**. Đổi sang **pin**, thứ tự là **B → D → C**. Chọn **hiệu năng**, kết quả là **C → A → B**. Máy C đứng đầu nhờ GPU rời. A và B có cùng loại đồ họa và dung lượng RAM nên máy rẻ hơn đứng trước.
 
-```bash
-php -v
-composer -V
-mysql --version
+**Nếu khách hỏi trực tiếp trong khung chat?** Với câu “Laptop gaming dưới 20 triệu”, [trợ lý](app/Services/AssistantService.php#L52-L126) tách ngân sách và xác định nhóm laptop chơi game. Trợ lý tìm máy khớp **tất cả** từ khóa trước. Nếu không có kết quả, trợ lý thử khớp **ít nhất một** từ, rồi mới bỏ điều kiện từ khóa. Cả ba lượt đều giữ giới hạn giá, nhóm sản phẩm và yêu cầu còn hàng.
+
+Thử cùng ngân sách 20 triệu trên danh mục hiện tại: [Ưu tiên pin](https://filfelon.cv/chon-laptop?need=all&budget=20&priority=battery) · [Ưu tiên hiệu năng](https://filfelon.cv/chon-laptop?need=all&budget=20&priority=performance)
+
+[Cách xếp hạng](app/Services/LaptopAdvisor.php) · [Dữ liệu ví dụ](tests/Feature/CommerceTest.php#L434-L472) · [Sắp xếp nhiều khóa][sorting]
+
+</details>
+
+<details>
+<summary><strong>03 · So sánh sản phẩm</strong> — Vì sao bảng ẩn hàng bảo hành nhưng giữ hàng RAM?</summary>
+
+Khi khách so sánh tối đa ba máy, hệ thống [lấy hợp các nhãn thông số](app/Http/Controllers/Storefront/ShoppingToolsController.php#L39-L49) để tạo các hàng của bảng. Với mỗi hàng, hệ thống đếm số giá trị khác nhau.
+
+![Ba laptop cùng bảo hành 24 tháng. Hai máy có giá cao hơn mẫu Dell 3.000.000 đồng](docs/images/so-sanh.png)
+
+Khi bật **Chỉ hiện điểm khác biệt**, hàng *Bảo hành* sẽ ẩn vì chỉ có một giá trị là 24 tháng. Hàng *RAM* vẫn hiện vì có cả máy 16GB và 32GB. Hệ thống lấy giá thấp nhất làm mốc nên cả ASUS và Gigabyte đều hiện mức chênh **32.990.000₫ − 29.990.000₫ = 3.000.000₫**.
+
+**Khi xem ảnh trên điện thoại**, làm sao phân biệt vuốt ảnh với cuộn trang?
+
+- **Nhận diện hướng vuốt.** Ảnh chỉ đổi khi độ dịch chuyển ngang lớn hơn **40 px** và lớn hơn độ dịch chuyển dọc. Vuốt ngang 50 px nhưng dọc 80 px vẫn giữ nguyên ảnh.
+- **Duyệt ảnh theo vòng tròn.** Đánh số `n` ảnh từ `0` đến `n − 1`. Với `bước = +1` hoặc `−1`, chỉ số mới là `(chỉ số hiện tại + bước + n) % n`. Nếu có bốn ảnh, lùi từ ảnh số 0 sẽ tới ảnh số 3 và tiến từ ảnh số 3 sẽ về ảnh số 0.
+
+[Thao tác vuốt](public/js/store.js#L4-L28) · [Bảng so sánh](resources/views/compare.blade.php#L37-L62) · [Sự kiện chạm][touch] · [Phép lấy phần dư][remainder]
+
+</details>
+
+<details>
+<summary><strong>04 · Giỏ hàng</strong> — Gộp sai hai phiên bản có thể làm lệch 5.700.000₫</summary>
+
+Khách lưu một máy 256GB trong tài khoản rồi đăng xuất. Lần sau, khách thêm bản 512GB trước khi đăng nhập lại. Hai máy có cùng mã sản phẩm nhưng khác đơn giá.
+
+**Gộp theo khóa ghép.** Với mỗi dòng trong giỏ khách, hệ thống tìm dòng có cùng cặp `(mã sản phẩm, dung lượng)` trong giỏ tài khoản. Nếu trùng cả hai, cộng số lượng. Nếu khác dung lượng, giữ thành hai dòng.
+
+| Cách gộp | Phép tính | Tổng tiền |
+| --- | --- | ---: |
+| Chỉ xét mã sản phẩm, tính nhầm hai máy 256GB | 2 × 32.990.000₫ | 65.980.000₫ |
+| Xét cả dung lượng | 32.990.000₫ + 38.690.000₫ | **71.680.000₫** |
+
+Khách quyết định bỏ bản 256GB. Mã `WELCOME10` giảm 10% cho đơn từ 5 triệu, tối đa 500.000₫. Đơn được miễn phí giao hàng nên số tiền cuối cùng là **38.690.000₫ − 500.000₫ = 38.190.000₫**.
+
+| Chọn bản 512GB | Hai phiên bản sau đăng nhập | Chỉ mua bản 512GB |
+| :---: | :---: | :---: |
+| <img src="docs/images/chon-phien-ban.png" width="230" alt="Chọn máy 512GB giá 38.690.000 đồng"> | <img src="docs/images/gio-hang.png" width="230" alt="Giỏ có hai dòng riêng, tổng 71.680.000 đồng"> | <img src="docs/images/thanh-toan.png" width="230" alt="Áp mã giảm giá, còn 38.190.000 đồng"> |
+
+**Nếu khách sửa giỏ ở tab khác?** Khi báo giá, hệ thống sắp các dòng theo mã dòng rồi tính dấu vân tay SHA-256 từ mã dòng, dung lượng, số lượng và đơn giá. Khi đặt hàng, máy chủ tính lại và đối chiếu cả dấu vân tay lẫn tổng tiền. Nếu giỏ đã đổi, khách được yêu cầu kiểm tra lại.
+
+[Gộp giỏ](app/Services/CartService.php#L91-L123) · [Tính giảm giá](app/Models/Coupon.php#L28-L60) · [Đối chiếu báo giá](app/Services/CheckoutService.php#L17-L57) · [Hàm băm SHA][sha]
+
+</details>
+
+<details>
+<summary><strong>05 · Tồn kho</strong> — Hai khách cùng đặt chiếc máy cuối cùng thì sao?</summary>
+
+**Hai giới hạn tồn kho.** Số máy có thể bán cho một phiên bản bằng `min(tồn kho chung, tồn kho phiên bản)`. Trong [ca kiểm thử cảnh báo tồn kho](tests/Feature/CommerceTest.php#L245-L261), kho chung còn 25 máy nhưng bản 512GB chỉ còn 2. Khách mua được tối đa 2 máy 512GB và quản trị viên thấy cảnh báo **512GB: 2**. Tổng số máy bán ra của mẫu này, tính chung mọi dung lượng, không được vượt 25.
+
+**Xử lý đồng thời trên MySQL.** Giả sử hai khách A và B cùng thấy bản 512GB còn một máy. A giành được khóa trước:
+
+| Thời điểm | Khách A | Khách B |
+| --- | --- | --- |
+| 1 | Khóa bản ghi sản phẩm, đọc tồn kho là 1. | Yêu cầu đặt hàng chờ khóa. |
+| 2 | Trừ kho, tạo đơn và hoàn tất giao dịch. | Đọc lại tồn kho sau khi khóa được giải phóng. |
+| 3 | Nhận mã đơn. | Thấy tồn kho bằng 0, nhận thông báo thiếu hàng. |
+
+Hệ thống tạo đơn, trừ kho và ghi nhận lượt dùng mã giảm giá trong cùng một giao dịch. Nếu một mặt hàng không đủ số lượng, các thay đổi trước đó trong giao dịch đều được hoàn tác.
+
+[Kiểm tra tồn kho](app/Models/Product.php#L167-L187) · [Tạo đơn](app/Services/CheckoutService.php#L38-L97) · [Khóa bản ghi InnoDB][locking] · [Giao dịch và hoàn tác][commit]
+
+</details>
+
+<details>
+<summary><strong>06 · Chuyển khoản</strong> — Một lần chuyển tiền, hai thông báo thanh toán</summary>
+
+VietQR giúp người mua điền thông tin chuyển khoản. Sau khi tiền vào tài khoản, SePay có thể gửi lại cùng một thông báo cho cửa hàng. Hệ thống cần nhận ra thông báo đã xử lý.
+
+1. **Xác thực.** Kiểm tra mã xác thực HMAC-SHA256 trên thời điểm gửi và nội dung gốc của thông báo, sau đó kiểm tra ngân hàng, tài khoản và chiều tiền vào.
+2. **Loại trùng.** Mỗi giao dịch có một mã tham chiếu duy nhất. Nếu mã đã tồn tại, thông báo lặp không làm thay đổi đơn lần nữa. Đây là nguyên tắc *xử lý lặp cho cùng kết quả* (idempotency).
+3. **Đối soát.** Chỉ tự ghi nhận đã thu khi mã đơn, số tiền và hạn thanh toán đều hợp lệ. Khoản sai số tiền, thiếu mã đơn hoặc đến muộn được chuyển cho quản trị viên kiểm tra.
+
+Trong [ca kiểm thử giao dịch 701](tests/Feature/CommerceTest.php#L266-L313), cùng một thông báo hợp lệ được gửi hai lần. Nhật ký chỉ ghi **một** lần thu tiền.
+
+[Bộ xử lý SePay](app/Http/Controllers/SePayWebhookController.php) · [HMAC][hmac] · [Idempotent Receiver][idempotent] · [Xác thực webhook SePay][sepay]
+
+</details>
+
+<details>
+<summary><strong>07 · Giao hàng và bảo hành</strong> — Đơn đã xác nhận có được giao ngay?</summary>
+
+**Máy trạng thái hữu hạn.** Mỗi trạng thái đơn chỉ cho phép một số thao tác tiếp theo. Hệ thống theo dõi riêng trạng thái giao hàng và trạng thái thanh toán.
+
+| Tình huống | Thao tác được phép |
+| --- | --- |
+| Đơn vừa tạo | Xác nhận hoặc hủy. |
+| Đã xác nhận, chọn trả khi nhận hàng (COD) | Đóng gói hoặc bàn giao ngay cho đơn vị vận chuyển. |
+| Đã xác nhận, chọn chuyển khoản nhưng chưa trả đủ | Chưa được đóng gói hoặc giao. Nếu sau 30 phút kể từ lúc đặt vẫn chưa thanh toán, [tác vụ định kỳ](routes/console.php) hủy đơn, hoàn kho và trả lại lượt dùng mã giảm giá đúng một lần. |
+| Đã thu tiền nhưng sau đó hủy đơn | Hoàn kho và chuyển thanh toán sang **Chờ hoàn tiền** cho đến khi quản trị viên xác nhận đã hoàn tiền. |
+| Đang giao | Ghi nhận đã giao và thu đủ tiền, hoặc ghi nhận hàng trả về để hoàn kho. |
+| Hoàn thành | Đăng ký serial hoặc IMEI cho từng máy có bảo hành. |
+
+**Tra cứu theo thiết bị.** Nếu một dòng đơn hàng có hai máy, quản trị viên được đăng ký tối đa hai serial khác nhau. Hạn bảo hành tính từ ngày hoàn thành đơn. Người tra cứu chỉ thấy sản phẩm, tình trạng và thời hạn bảo hành.
+
+[Quy tắc chuyển trạng thái](app/Services/OrderWorkflow.php) · [Đăng ký bảo hành](app/Http/Controllers/Admin/WarrantyController.php) · [Định nghĩa máy trạng thái][fsm]
+
+</details>
+
+## Thiết kế và kiểm chứng
+
+<details>
+<summary><strong>Kiến trúc và cơ sở dữ liệu</strong> — Từ giao diện đến sơ đồ quan hệ</summary>
+
+| Thành phần | Công nghệ và nhiệm vụ |
+| --- | --- |
+| Giao diện | [Blade](resources/views), HTML, [CSS](public/css) và [JavaScript](public/js) hiển thị sản phẩm, cập nhật giá, xử lý thao tác chạm và gợi ý tìm kiếm. |
+| Ứng dụng | PHP 8.2+ và Laravel 12 theo mô hình MVC. [Controller](app/Http/Controllers) nhận yêu cầu, [Service](app/Services) xử lý nghiệp vụ, [Model](app/Models) truy cập dữ liệu qua Eloquent. |
+| Lưu trữ | MySQL cho hệ thống triển khai. SQLite và MySQL đều được dùng để kiểm thử. |
+
+### Quan hệ dữ liệu chính
+
+```mermaid
+erDiagram
+    users |o--o| carts : "sở hữu"
+    carts ||--o{ cart_items : "chứa"
+    products ||--o{ cart_items : "được chọn"
+    users |o--o{ orders : "đặt"
+    orders ||--|{ order_items : "gồm"
+    products |o--o{ order_items : "được bán"
+    order_items ||--o{ warranties : "bảo hành từng máy"
+    orders |o--o{ bank_transfers : "đối soát"
 ```
 
----
-
-## Cài đặt nhanh
-
-### 1. Lấy mã nguồn
-
-```bash
-git clone https://github.com/lquan-tech/techzone.git
-cd techzone
-```
-
-### 2. Cài dependency PHP
-
-```bash
-composer install
-```
-
-### 3. Tạo file môi trường
-
-```bash
-# Windows (PowerShell)
-Copy-Item .env.example .env
-
-# macOS / Linux
-cp .env.example .env
-```
-
-Sinh khoá ứng dụng:
-
-```bash
-php artisan key:generate
-```
-
-### 4. Tạo database và cấu hình kết nối
-
-Tạo database (ví dụ bằng MySQL CLI):
-
-```sql
-CREATE DATABASE techzone CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE USER 'techzone'@'localhost' IDENTIFIED BY 'Techzone@12345';
-GRANT ALL PRIVILEGES ON techzone.* TO 'techzone'@'localhost';
-FLUSH PRIVILEGES;
-```
-
-Mở `.env` và kiểm tra:
-
-```dotenv
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=techzone
-DB_USERNAME=techzone
-DB_PASSWORD=Techzone@12345
-```
-
-### 5. Tạo bảng, dữ liệu mẫu & đồng bộ catalog thật
-
-```bash
-php artisan migrate --seed
-php artisan catalog:sync-external
-```
-
-- `php artisan migrate --seed`: tạo bảng, dữ liệu mẫu cốt lõi (73 sản phẩm gồm Laptop, MacBook, PC, Tablet và toàn bộ các dòng iPhone gộp dung lượng).
-- `php artisan catalog:sync-external`: đồng bộ nhanh toàn bộ sản phẩm & ảnh thật WebP từ snapshot **MobileCity** + **PhongVu** (tương thích cả **SQLite** lẫn **MySQL**, không cần cào mạng lại). Xem chi tiết tại mục [Dữ liệu & hình ảnh sản phẩm](#dữ-liệu--hình-ảnh-sản-phẩm).
-
-### 6. Chạy website
-
-```bash
-php artisan serve
-```
-
-Mở **<http://127.0.0.1:8000>**.
-
-> **Quan trọng:** hãy dùng đúng host trong `APP_URL` (mặc định là `127.0.0.1`), đừng mở `localhost` nếu OAuth chỉ được cấu hình cho `127.0.0.1`. Ứng dụng đã tự chuyển host sai về host chuẩn, nhưng cấu hình OAuth trên Google/Meta vẫn phải khớp.
-
----
-
-## Cấu hình `.env` quan trọng
-
-| Biến | Ý nghĩa | Ví dụ |
-|---|---|---|
-| `APP_NAME` | Tên website | `TECHZONE` |
-| `APP_URL` | URL gốc, dùng để tạo link và callback OAuth | `http://127.0.0.1:8000` |
-| `APP_ENV` | Môi trường | `local` khi dev, `production` khi deploy |
-| `APP_DEBUG` | Hiện lỗi chi tiết | `true` khi dev, `false` khi deploy |
-| `SHOP_SUPPORT_PHONE` / `SHOP_SUPPORT_EMAIL` | Đầu mối liên hệ ở chân trang, chỉ hiển thị khi cấu hình | Điền số điện thoại và email hỗ trợ thực tế |
-| `DB_*` | Kết nối MySQL | Xem phía trên |
-| `SESSION_DRIVER` | Nơi lưu session | `database` |
-| `SESSION_COOKIE` | Tên cookie session | `techzone_session` |
-| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | OAuth Google | Lấy từ Google Cloud Console |
-| `FACEBOOK_CLIENT_ID` / `FACEBOOK_CLIENT_SECRET` | OAuth Facebook | Lấy từ Meta for Developers |
-| `AI_BASE_URL` / `AI_API_KEY` / `AI_MODEL` | API trợ lý AI (tuỳ chọn) | `https://api.deepseek.com/v1` |
-
-Sau mỗi lần sửa `.env`, chạy:
-
-```bash
-php artisan config:clear
-```
-
----
-
-## Tài khoản demo
-
-| Vai trò | Email | Mật khẩu |
-|---|---|---|
-| Khách hàng | `khach@techzone.test` | `Khach@12345` |
-| Quản trị | `admin@techzone.test` | `Admin@12345` |
-
-Trang quản trị: **<http://127.0.0.1:8000/admin>**
-
-Mã giảm giá mẫu:
-
-- `WELCOME10` — giảm 10%, tối đa 500.000₫
-- `FREESHIP` — giảm 200.000₫
-
----
-
-## Thanh toán VietQR
-
-Website hỗ trợ 2 hình thức:
-
-- **COD**: thanh toán khi nhận hàng.
-- **Chuyển khoản ngân hàng / VietQR**: sau khi đặt hàng, trang thành công hiển thị mã QR, số tài khoản, số tiền và nội dung chuyển khoản.
-
-### Cấu hình
-
-Thêm vào `.env` (local) hoặc biến môi trường trên Railway:
-
-```dotenv
-VIETQR_BANK_ID=970436
-VIETQR_ACCOUNT_NO=0123456789
-VIETQR_ACCOUNT_NAME=TECHZONE
-VIETQR_TEMPLATE=compact2
-```
-
-- `VIETQR_BANK_ID`: mã BIN ngân hàng (6 chữ số), ví dụ:
-  - Vietcombank: `970436`
-  - Techcombank: `970407`
-  - MB Bank: `970422`
-  - ACB: `970416`
-  - BIDV: `970418`
-  - VietinBank: `970415`
-  - TPBank: `970423`
-  - VPBank: `970432`
-- `VIETQR_ACCOUNT_NO`: số tài khoản nhận tiền.
-- `VIETQR_ACCOUNT_NAME`: tên chủ tài khoản (viết hoa, không dấu).
-- `VIETQR_TEMPLATE`: `compact2` (mặc định) hoặc `qr_only`.
-
-Nếu chưa điền `VIETQR_BANK_ID` / `VIETQR_ACCOUNT_NO`, trang thành công vẫn hiển thị thông báo nhân viên sẽ gửi thông tin tài khoản.
-
-### Đối soát tự động qua SePay
-
-Ảnh VietQR chỉ chứa chỉ dẫn thanh toán. Để ghi nhận tiền tự động, tạo [webhook ngân hàng SePay](https://developer.sepay.vn/vi/sepay-webhooks/tich-hop-webhook):
-
-1. Chọn tài khoản đúng với `VIETQR_ACCOUNT_NO`, sự kiện **Có tiền vào**, định dạng JSON, URL `https://<tên-miền>/api/payments/sepay`.
-2. Chọn [HMAC-SHA256](https://developer.sepay.vn/vi/sepay-webhooks/xac-thuc). Cấu hình `SEPAY_WEBHOOK_SECRET` bằng secret của webhook và `SEPAY_GATEWAY` bằng trường `gateway` ngân hàng gửi (ví dụ `Vietcombank`). Để trống nếu chỉ đối soát bằng tay.
-3. Nội dung chuyển khoản phải chứa một mã đơn `TT` + 6 chữ số + 8 ký tự chữ/số; nếu dùng bộ tách mã của SePay, trường `code` phải khớp trọn mã. Hệ thống kiểm chữ ký, thời gian ký (±5 phút), ngân hàng, tài khoản, chiều tiền, hạn đơn và số tiền. Chỉ nhận một lần cho mỗi `id` giao dịch. Trạng thái **đã thu** tách biệt với bước **xác nhận đơn** của nhân viên.
-4. Thử bằng giao dịch mô phỏng trong [Test mode](https://developer.sepay.vn/vi/tien-ich-khac/test-mode). Các khoản sai mã, lệch tiền hoặc chuyển muộn được đưa vào `/admin/doi-soat`, không tự ghi nhận đã thu. Nếu thiếu cấu hình, endpoint trả 503.
-
-Đơn chuyển khoản chưa thanh toán giữ hàng 30 phút; `orders:expire` chạy mỗi phút để huỷ đơn quá hạn và hoàn kho, lượt mã. Trang thanh toán kiểm tra trạng thái mỗi 15 giây khi đang mở. Khách vãng lai có thể tải lại hướng dẫn trong cùng phiên tối đa 2 giờ, hoặc dùng liên kết ký số 7 ngày trong email. Đơn có tài khoản yêu cầu đăng nhập đúng chủ đơn. Thời hạn truy cập không kéo dài thời gian giữ hàng.
-
-### Email và tác vụ nền
-
-Đặt `APP_URL` đúng tên miền công khai, `QUEUE_CONNECTION=database`, `MAIL_MAILER=smtp`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS` và `MAIL_FROM_NAME`. Sau khi đổi biến môi trường, làm mới config và khởi động lại worker. `MAIL_MAILER=log` chỉ ghi email vào log. Email cập nhật được xếp hàng sau khi giao dịch tạo/cập nhật đơn đã commit.
-
-Khi chạy ngoài Docker, ngoài web server cần hai tiến trình riêng:
-
-```bash
-php artisan schedule:work
-php artisan queue:work --tries=3 --timeout=60
-```
-
-Có thể thay `schedule:work` bằng cron gọi `php artisan schedule:run` mỗi phút. Kiểm tra `php artisan schedule:list`, `php artisan queue:failed`.
-
-### Nâng cấp lên API VietQR chính thức
-
-Trang web đang dùng ảnh QR miễn phí từ `img.vietqr.io`. Nếu bạn có tài khoản merchant tại [vietqr.vn](https://vietqr.vn/merchant/request), có thể dùng API chính thức (`dev.vietqr.org` cho sandbox, `api.vietqr.org` cho production) để:
-
-- Tạo QR động theo từng đơn hàng
-- Nhận callback biến động số dư và tự động xác nhận thanh toán
-- Đối soát giao dịch qua API Transaction Sync
-
-API chính thức cần bộ credentials do VietQR cấp (username/password Basic Auth, access token, secret/checksum) và một URL callback HTTPS công khai. Repo chưa tích hợp sẵn vì cần tài khoản merchant thực tế.
-
-### MoMo
-
-MoMo cần tài khoản merchant/partner chính thức (`partnerCode`, `accessKey`, `secretKey`) và API tạo payment + webhook xác nhận. Repo hiện chưa tích hợp MoMo; nếu có bộ credentials, có thể bổ sung sau.
-
----
-
-## Đăng nhập Google / Facebook
-
-### Nguyên tắc chung
-
-Đăng nhập social thất bại gần như luôn đến từ **một trong ba nguyên nhân**:
-
-1. **Redirect URI không khớp 100%** với cấu hình trên Google/Meta (kể cả `http`/`https`, có/không `www`, cổng `:8000`).
-2. **App đang ở chế độ Development/Testing** nhưng tài khoản đăng nhập không nằm trong danh sách tester.
-3. **Host thay đổi giữa lúc bắt đầu và lúc callback** (ví dụ bắt đầu ở `localhost` rồi quay về `127.0.0.1`) làm mất `state` trong session.
-
-Vì vậy, trước khi cấu hình, hãy chốt một URL duy nhất, ví dụ:
-
-- Local: `http://127.0.0.1:8000`
-- Production: `https://techzone.example.com`
-
-### Cấu hình Google
-
-1. Mở <https://console.cloud.google.com/apis/credentials>.
-2. Chọn project → **Create Credentials** → **OAuth client ID** → **Web application**.
-3. Đặt **Application name** là `TECHZONE` (tên này sẽ hiện trên màn hình đăng nhập Google).
-4. Điền:
-
-   **Authorized JavaScript origins**
-
-   ```text
-   http://127.0.0.1:8000
-   ```
-
-   **Authorized redirect URIs**
-
-   ```text
-   http://127.0.0.1:8000/auth/google/callback
-   ```
-
-   Khi deploy thêm:
-
-   ```text
-   https://techzone.example.com/auth/google/callback
-   ```
-
-5. Vào **OAuth consent screen**:
-   - Chọn **External**.
-   - Nếu app còn ở chế độ **Testing**, thêm email bạn dùng để đăng nhập vào **Test users**.
-   - Muốn mở công khai, bấm **Publish app**.
-6. Lấy **Client ID** và **Client secret**, điền vào `.env`:
-
-   ```dotenv
-   GOOGLE_CLIENT_ID=xxxx.apps.googleusercontent.com
-   GOOGLE_CLIENT_SECRET=xxxx
-   GOOGLE_REDIRECT_URI="${APP_URL}/auth/google/callback"
-   ```
-
-7. Chạy `php artisan config:clear` rồi thử lại.
-
-### Cấu hình Facebook
-
-1. Mở <https://developers.facebook.com/apps> → **Create app** → chọn **Consumer**.
-2. Đặt **Display name** là `TECHZONE`.
-3. Thêm product **Facebook Login** → **Settings**.
-4. Ở **Valid OAuth Redirect URIs**, điền chính xác:
-
-   ```text
-   http://127.0.0.1:8000/auth/facebook/callback
-   ```
-
-   Khi deploy thêm:
-
-   ```text
-   https://techzone.example.com/auth/facebook/callback
-   ```
-
-5. Vào **App settings → Basic**, lấy **App ID** và **App Secret**.
-6. Điền vào `.env`:
-
-   ```dotenv
-   FACEBOOK_CLIENT_ID=xxxx
-   FACEBOOK_CLIENT_SECRET=xxxx
-   FACEBOOK_REDIRECT_URI="${APP_URL}/auth/facebook/callback"
-   ```
-
-7. Chạy `php artisan config:clear` rồi thử lại.
-
-**Lưu ý về chế độ hoạt động của Facebook:**
-
-- **Development**: chỉ admin/tester của app mới đăng nhập được. Vào **App roles → Roles** để thêm tester.
-- **Live**: cần có Privacy Policy, Terms, thông tin liên hệ và xin quyền `email` nếu muốn dùng email người dùng. Người dùng cũng phải đồng ý chia sẻ email.
-- Nếu Facebook không trả về email, website sẽ báo lỗi thay vì tạo tài khoản rác. Người dùng có thể đăng nhập bằng mật khẩu hoặc cấp lại quyền email.
-
-### Kiểm tra nhanh
-
-Chạy:
-
-```bash
-php artisan config:clear
-php artisan route:list
-```
-
-Mở trực tiếp các URL sau để xem provider có chấp nhận cấu hình không:
-
-- Google: <http://127.0.0.1:8000/auth/google/redirect>
-- Facebook: <http://127.0.0.1:8000/auth/facebook/redirect>
-
-Nếu trình duyệt chuyển sang trang đăng nhập của Google/Facebook mà không báo lỗi ngay, phần redirect URI đã đúng. Lỗi (nếu có) sẽ xuất hiện sau khi bạn đăng nhập.
-
-### Lỗi thường gặp
-
-| Lỗi | Nguyên nhân | Cách sửa |
-|---|---|---|
-| `redirect_uri_mismatch` | Redirect URI trên Google không khớp | Copy đúng URI trong Console, không thêm/bớt dấu `/` |
-| `URL Blocked: This redirect failed...` | Redirect URI chưa được whitelist trên Meta | Thêm đúng URI vào **Valid OAuth Redirect URIs** |
-| `InvalidStateException` / “Phiên đăng nhập đã hết hạn” | Mất session do đổi host, mở nhiều tab, hoặc cookie bị chặn | Dùng một host duy nhất, bấm lại nút đăng nhập, không mở song song nhiều tab OAuth |
-| `Access blocked` (Google) | App đang Testing và email không nằm trong Test users | Thêm email vào **Test users** hoặc Publish app |
-| `App Not Active` / `API access blocked` (Facebook) | App bị hạn chế, chưa kích hoạt hoặc chưa chuyển Live | Tạo app mới, bật Facebook Login, cập nhật App ID/Secret |
-| Facebook báo “không sử dụng kết nối bảo mật” / “isn't using a secure connection” | App đang bật **Enforce HTTPS** nhưng redirect URI là `http://` | Tắt **Enforce HTTPS** khi dev, hoặc chạy website bằng HTTPS (xem bên dưới) |
-| `access_denied` | Người dùng bấm Huỷ hoặc từ chối quyền | Thử lại và đồng ý chia sẻ email |
-| “Tài khoản Facebook không chia sẻ email” | Người dùng từ chối quyền `email` | Cấp lại quyền email hoặc đăng nhập bằng mật khẩu |
-
-> Gặp lỗi khác? Mở `storage/logs/laravel.log` để xem chi tiết. Khi `APP_DEBUG=true`, website cũng hiển thị thêm thông báo lỗi gốc.
-
-### Riêng lỗi Facebook “không sử dụng kết nối bảo mật”
-
-Đây là lỗi **Enforce HTTPS** của Facebook, không phải lỗi Laravel. Cách sửa cho môi trường local:
-
-1. Mở <https://developers.facebook.com/apps> và chọn app đang dùng.
-2. Vào **Facebook Login → Settings**.
-3. Tắt **Enforce HTTPS** (chọn **No**).
-4. Ở **Valid OAuth Redirect URIs**, thêm chính xác:
-
-   ```text
-   http://127.0.0.1:8000/auth/facebook/callback
-   ```
-
-5. Bật **Client OAuth Login** và **Web OAuth Login**.
-6. Chuyển app sang **Development** mode, sau đó vào **App roles → Roles** thêm tài khoản Facebook bạn dùng để test.
-7. Bấm **Save**, đợi 1–2 phút rồi thử đăng nhập lại.
-
-Nếu app bắt buộc HTTPS (ví dụ đã chuyển Live), hãy dùng một tunnel HTTPS để test local:
-
-```bash
-cloudflared tunnel --url http://localhost:8000
-```
-
-Cloudflared sẽ in ra một URL dạng `https://abcxyz.trycloudflare.com`. Khi đó cập nhật:
-
-```dotenv
-APP_URL=https://abcxyz.trycloudflare.com
-FACEBOOK_REDIRECT_URI="${APP_URL}/auth/facebook/callback"
-```
-
-Đồng thời thêm URL callback HTTPS đó vào **Valid OAuth Redirect URIs** trên Facebook, rồi chạy `php artisan config:clear`.
-
-### Cách hoạt động
-
-- Tài khoản social được khớp theo cặp `provider + provider_user_id`.
-- Nếu chưa có, hệ thống tìm user theo email:
-  - Đã có user cùng email → liên kết tài khoản social vào user đó.
-  - Chưa có user cùng email → tạo user mới với mật khẩu ngẫu nhiên, đánh dấu email đã xác thực.
-- Nếu nhà cung cấp không trả về email (người dùng từ chối quyền), hệ thống báo lỗi thay vì tạo tài khoản rác.
-- OAuth `state` do Socialite kiểm tra để chống CSRF.
-- Route OAuth giới hạn 20 request/phút.
-- Bảng dữ liệu: `social_accounts`.
-
----
-
-## Dữ liệu & hình ảnh sản phẩm
-
-### Nguồn dữ liệu & cấu trúc catalog
-
-Catalog của **TECHZONE** được tổ chức gọn theo 4 nguồn kết hợp (tổng cộng **377 sản phẩm active** với ảnh thật WebP nhiều góc chụp):
-
-1. **Catalog cốt lõi (`CatalogSeeder`)**:
-   - Bộ sản phẩm mẫu nền tảng gồm các dòng Laptop, MacBook (M2/M3/M4), PC Gaming, Tablet (`iPad Air M2`), và đầy đủ các đời **iPhone X → iPhone 18 & iPhone Duo** được gộp gọn theo từng dòng máy (chọn dung lượng `64GB`–`2TB` bên trong trang sản phẩm).
-   - Lưu 72 ảnh studio thật tại `public/images/products/real/`.
-2. **Điện thoại thật từ MobileCity (`mobilecity.vn`)**:
-   - Lệnh `php artisan catalog:import-mobilecity` thu thập danh sách điện thoại chính hãng & flagship (Apple, Samsung, Xiaomi/Redmi/POCO, OPPO, OnePlus, vivo/iQOO, realme, Google Pixel, ASUS ROG Phone, Nothing), đọc trực tiếp bảng thông số & `phone_variants` để gộp tùy chọn dung lượng vào từng máy, đồng thời nâng cấp ảnh thật cho các dòng máy cốt lõi.
-   - Lưu snapshot offline tại `database/data/mobilecity_phones.json` (**153 mẫu**) và ảnh WebP tại `public/images/catalog/mc/` (tối đa 900px).
-3. **Laptop, MacBook, PC & Màn hình thật từ PhongVu (`phongvu.vn`)**:
-   - Lệnh `php artisan catalog:import-phongvu` lấy dữ liệu Laptop (Gaming, Đồ hoạ, Văn phòng), MacBook (Air/Pro M2–M6, MacBook Neo), Máy PC (Gaming, Đồ hoạ, Văn phòng) và Màn hình từ Teko Discovery API & chi tiết `attributeGroups`.
-   - Lưu snapshot offline tại `database/data/phongvu_catalog.json` (**182 sản phẩm**, đã khử trùng biến thể màu) và ảnh WebP tại `public/images/catalog/pv/`.
-4. **Tablet & Phụ kiện (`catalog.sql`)**:
-   - Dữ liệu bổ sung iPad & phụ kiện lưu tại `database/dumps/catalog.sql` và `public/images/catalog/`, có thể nạp trên MySQL demo mới qua `catalog:import-sql`.
-
-### Đồng bộ catalog & làm mới dữ liệu
-
-**Đồng bộ offline từ snapshot (khuyên dùng sau khi `migrate --seed`):**
-
-```bash
-php artisan catalog:sync-external
-```
-
-Lệnh này chạy siêu nhanh trên cả **SQLite** lẫn **MySQL** (không cần kết nối mạng hay extension GD):
-
-- Mặc định giữ các bản ghi `TTC-*`. Chỉ thêm `--hide-legacy-ttc` khi chủ động ẩn dữ liệu demo cũ ở Điện thoại / Laptop / MacBook / PC.
-- Nạp toàn bộ **153 điện thoại MobileCity** + **182 Laptop/MacBook/PC/Màn hình PhongVu** kèm bộ ảnh WebP thật.
-- Với sản phẩm đã có, giữ giá, kho chung, phiên bản, số đã bán, thời hạn bảo hành, trạng thái hiển thị/nổi bật và ảnh do admin tải vào `uploads/`. Tên, mô tả, phân loại và ảnh từ catalog có thể được cập nhật. Không tự sinh đánh giá mẫu.
-
-**Cào làm mới trực tiếp từ MobileCity & PhongVu (yêu cầu PHP GD + internet):**
-
-```bash
-php artisan catalog:import-mobilecity --per-brand=14
-php artisan catalog:import-phongvu --scale=100
-```
-
-Cả hai lệnh tự động tải song song ảnh (`curl_multi`), nén WebP vào `public/images/catalog/mc/` & `pv/`, cập nhật DB và ghi đè snapshot JSON mới trong `database/data/`.
-
-**Bảo vệ & khôi phục ảnh thật:**
-
-```bash
-php artisan catalog:restore-images
-```
-
-- Khôi phục ảnh WebP thật từ `catalog.sql` / `products/real/` / `mc/` / `pv/` và cân bằng 8 sản phẩm nổi bật trang chủ.
-- `ProductImageGenerator` đã được khoá bảo vệ: **không bao giờ ghi đè placeholder SVG** lên sản phẩm đã có ảnh thật trên ổ đĩa.
-
-### Ảnh thật cho sản phẩm
-
-**Cách 1 — qua trang quản trị**
-
-1. Đăng nhập `/admin` bằng tài khoản admin.
-2. Vào **Sản phẩm** → **Quản lý ảnh**.
-3. Chọn tối đa 10 ảnh (JPG/PNG/WebP/AVIF ≤ 4MB).
-
-Ảnh đầu vào tối đa 25 megapixel, mỗi chiều tối đa 12.000px. Hệ thống chuẩn hoá về WebP, cạnh dài tối đa 1400px, lưu tại `public/images/products/uploads/`. Ảnh thật đầu tiên thay thế ảnh minh hoạ và trở thành ảnh đại diện. Gắn volume vào thư mục này khi dùng Docker.
-
-**Cách 2 — nhập hàng loạt**
-
-Đặt tên file theo slug sản phẩm: `<slug>.jpg`, `<slug>-1.jpg`, `<slug>-2.jpg`...
-
-```bash
-php artisan products:import-images "D:\anh-san-pham"
-php artisan products:import-images "D:\anh-san-pham" --replace
-```
-
-**Cách 3 — nhập từ URL**
-
-Tạo file CSV:
-
-```csv
-slug,url
-msi-katana-15-b13v,https://cdn.nhaphanphoi.vn/anh/msi-katana-1.jpg
-msi-katana-15-b13v,https://cdn.nhaphanphoi.vn/anh/msi-katana-2.jpg
-```
-
-Chạy:
-
-```bash
-php artisan products:import-urls "D:\urls.csv"
-```
-
-Chỉ nhận `http/https`, chặn địa chỉ nội bộ (chống SSRF), tối đa 10MB/ảnh, tối đa 3 redirect. Ảnh được tải về và lưu nội bộ, không hotlink.
-
-> **Bản quyền ảnh:** chỉ dùng ảnh bạn tự chụp hoặc ảnh được nhà phân phối/hãng cấp phép. Không sao chép ảnh từ website khác khi chưa có quyền.
-
----
-
-## Trợ lý AI
-
-Widget chat nổi ở góc phải, có mặt trên toàn bộ trang shop.
-
-- **Mặc định không cần API key**: trả lời theo quy tắc, nhận diện danh mục, ngân sách, từ khoá; gợi ý tối đa 3 sản phẩm kèm ảnh, giá, link.
-- **Bật LLM** (tuỳ chọn): điền `.env`
-
-  ```dotenv
-  AI_BASE_URL=https://api.deepseek.com/v1
-  AI_API_KEY=sk-...
-  AI_MODEL=deepseek-chat
-  ```
-
-  Có thể dùng nhà cung cấp tương thích OpenAI:
-
-  - OpenAI: `https://api.openai.com/v1`, model `gpt-4o-mini`
-  - Gemini: `https://generativelanguage.googleapis.com/v1beta/openai`, model `gemini-3.5-flash-lite`
-
-  Nếu API lỗi hoặc hết hạn mức, hệ thống tự quay về chế độ quy tắc.
-
-**An toàn & chi phí**
-
-- Key chỉ nằm server-side, không lộ ra client.
-- Giới hạn 30 request/phút/IP, mỗi câu tối đa 500 ký tự, history tối đa 6 lượt.
-- Prompt chỉ chứa tối đa 4 sản phẩm liên quan; yêu cầu model không bịa giá/thông số.
-- Không lưu nội dung hội thoại vào database.
-
-Endpoint: `POST /api/assistant/chat` (CSRF bắt buộc).
-
----
-
-## Các lệnh hay dùng
-
-| Lệnh | Tác dụng |
-|---|---|
-| `php artisan serve` | Chạy server dev tại `127.0.0.1:8000` |
-| `php artisan migrate` | Chạy migration |
-| `php artisan migrate:fresh --seed` | Xoá toàn bộ bảng, tạo lại và seed dữ liệu cốt lõi |
-| `php artisan db:seed --class=CatalogSeeder` | Chạy lại CatalogSeeder (an toàn, giữ ảnh thật) |
-| `php artisan catalog:sync-external` | Đồng bộ 335 sản phẩm MobileCity & PhongVu từ snapshot JSON |
-| `php artisan catalog:hide-demo-reviews` | Đếm đánh giá mẫu cũ. Thêm `--apply` để ẩn, giữ bản ghi và ghi nhật ký |
-| `php artisan catalog:import-mobilecity` | Tải mới dữ liệu & ảnh WebP điện thoại từ MobileCity |
-| `php artisan catalog:import-phongvu` | Tải mới dữ liệu & ảnh WebP Laptop/MacBook/PC từ PhongVu |
-| `php artisan catalog:restore-images` | Khôi phục ảnh WebP thật & cân bằng sản phẩm nổi bật trang chủ |
-| `php artisan catalog:import-sql` | Nạp bổ sung Tablet/Phụ kiện từ `database/dumps/catalog.sql` (MySQL) |
-| `php artisan products:missing-images` | Sinh ảnh SVG dự phòng cho sản phẩm bị thiếu thumbnail |
-| `php artisan products:import-images <thư-mục>` | Nhập ảnh sản phẩm hàng loạt từ thư mục local |
-| `php artisan products:import-urls <file.csv>` | Nhập ảnh từ file CSV URL |
-| `php artisan config:clear` | Xoá cache config sau khi sửa `.env` |
-| `php artisan route:list` | Liệt kê route |
-| `php artisan test` | Chạy toàn bộ bộ kiểm thử |
-| `php artisan shop:create-admin` | Tạo quản trị viên bằng lời nhắc tương tác |
-| `php artisan orders:expire` | Xử lý ngay đơn chuyển khoản chưa thu đã quá hạn |
-| `php artisan optimize:clear` | Xoá toàn bộ cache (config, route, view) |
-
----
-
-## Cấu trúc thư mục
-
-```text
-techzone/
-├── app/
-│   ├── Console/Commands/       # ImportMobileCityCatalog, ImportPhongVuCatalog, SyncExternalCatalog, RestoreCatalogImages...
-│   ├── Http/
-│   │   ├── Controllers/
-│   │   │   ├── Account/        # Hồ sơ, đổi mật khẩu & đơn hàng của khách
-│   │   │   ├── Admin/          # Đơn, đối soát, bảo hành, sản phẩm, danh mục, mã giảm và đánh giá
-│   │   │   ├── Auth/           # Đăng nhập, đăng ký, social OAuth
-│   │   │   └── Storefront/     # Trang chủ, danh mục, bộ lọc, sản phẩm, giỏ, thanh toán, AI chat
-│   │   └── Middleware/         # SecurityHeaders, EnsureAdmin, CanonicalHost
-│   ├── Models/                 # Product, Category, Brand, Order, Cart, Review...
-│   └── Services/
-│       ├── Catalog/            # MobileCityImporter, PhongVuCatalogImporter, ExternalCatalogSyncService
-│       ├── ProductFilterService.php
-│       ├── ProductImageStorage.php
-│       ├── RemoteImageFetcher.php
-│       ├── AssistantService.php
-│       ├── CartService.php
-│       └── VietQrService.php
-├── bootstrap/
-├── config/
-├── database/
-│   ├── data/                   # Snapshot JSON: mobilecity_phones.json, phongvu_catalog.json
-│   ├── dumps/                  # catalog.sql
-│   ├── migrations/
-│   └── seeders/                # CatalogSeeder, ContentSeeder, DatabaseSeeder
-├── docker/
-│   └── entrypoint.sh           # Migrate, cache, web, scheduler và queue worker
-├── public/
-│   ├── css/site.css
-│   ├── js/site.js
-│   └── images/
-│       ├── catalog/            # mc/ (MobileCity), pv/ (PhongVu), & ảnh tablet/phụ kiện
-│       └── products/real/      # Ảnh studio upload/chính hãng
-├── resources/views/            # Blade templates
-├── routes/web.php
-├── tests/Feature/              # ConfigurationFilterTest, ExternalCatalogSyncTest, ProductReviewTest...
-└── .env.example
-```
-
----
-
-## Kiểm thử tự động
-
-Chạy toàn bộ bộ test (trên SQLite in-memory/test isolation):
-
-```bash
-php artisan test
-```
-
-Mặc định `phpunit.xml` dùng SQLite `:memory:`. Khi chạy trên MySQL, đặt biến môi trường trỏ đến **DB kiểm thử riêng có thể xoá** (`APP_ENV=testing`, `DB_CONNECTION=mysql`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, `DB_URL` trống). Bộ kiểm thử dùng `RefreshDatabase`, sẽ tạo lại các bảng. Phạm vi:
-
-- `ConfigurationFilterTest`: bộ lọc PC, Laptop, MacBook, Điện thoại; gộp iPhone theo dòng; chọn dung lượng đến 2TB; thêm biến thể vào giỏ hàng; chip bộ lọc đang chọn.
-- `ExternalCatalogSyncTest`: kiểm tra `catalog:sync-external` nạp đủ sản phẩm MobileCity & PhongVu, 0 placeholder SVG, toàn bộ file ảnh tồn tại trên ổ đĩa và lọc được `PC Văn phòng`, `RTX 5060`, `MacBook M5`.
-- `CommerceTest`: kiểm tra biến thể, gộp giỏ, trừ/hoàn kho, giá, mã giảm, đối soát HMAC và chống lặp, phân quyền, email, so sánh, tư vấn, bảo hành và thống kê phiên. Dùng DB test riêng, mail giả lập; không cần kết nối ngân hàng.
-- `ProductReviewTest`, `AccountProfileTest`, `CheckoutSuccessTest`, `SocialLoginTest`, `CanonicalHostTest`, `VietQrServiceTest`.
-
----
-
-## Bảo mật
-
-- **CSRF** cho các biểu mẫu và AJAX nhóm `web`. Webhook `POST /api/payments/sepay` không sử dụng phiên web; xác thực bằng HMAC trên timestamp và nguyên văn JSON.
-- **Session cookie**: `HttpOnly`, `SameSite=Lax`; bật `Secure` khi chạy HTTPS (`SESSION_SECURE_COOKIE=true`).
-- **Password hashing**: bcrypt cost 12.
-- **Rate limit**:
-  - Đăng nhập: 5 lần/phút/email + IP, 20 lần/phút/IP.
-  - Đặt hàng: 10 lần/phút.
-  - OAuth: 20 request/phút.
-- **Security headers** (`app/Http/Middleware/SecurityHeaders.php`): `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, CSP, HSTS khi HTTPS.
-- **CSP**: JavaScript thực thi đặt trong `public/js/`. Dữ liệu sản phẩm dạng JSON-LD ở trang chi tiết.
-- **Validation** server-side bằng `$request->validate()` + rule mật khẩu mạnh.
-- **Chống mass assignment** bằng `$fillable`.
-- **SQL injection**: dùng Eloquent/Query Builder, không nối chuỗi SQL từ input.
-- **Chống SSRF** khi nhập ảnh từ URL; chặn địa chỉ nội bộ.
-- **OAuth state** do Socialite kiểm tra (chống CSRF).
-- **404 thật** cho URL không tồn tại.
-
-> Không commit `.env` lên Git. Nếu lộ App Secret/OAuth secret, hãy thu hồi và tạo mới ngay.
-
----
-
-## Deploy lên Railway (khuyến nghị)
-
-Dự án đã có sẵn `Dockerfile`, `docker/entrypoint.sh` và `railway.json`. Railway hỗ trợ Docker + MySQL + HTTPS + domain miễn phí, phù hợp với Laravel hơn Vercel.
-
-> **Vì sao không dùng Vercel?** Vercel không hỗ trợ PHP/Laravel chính thức. Runtime PHP cộng đồng cần MySQL bên ngoài, không có filesystem persistent cho ảnh upload, và dễ lỗi với session/cache. Railway/Render phù hợp hơn.
-
-### 1. Đưa code lên GitHub
-
-```bash
-git add .
-git commit -m "prepare Railway deployment"
-git push
-```
-
-### 2. Tạo project trên Railway
-
-1. Vào <https://railway.app> → **New Project** → **Deploy from GitHub repo**.
-2. Chọn repo `techzone`.
-3. Bấm **New** → **Database** → **MySQL** để tạo database.
-
-### 3. Cấu hình biến môi trường
-
-Mở service web → tab **Variables** → **Raw Editor**, dán:
-
-```dotenv
-APP_NAME=TECHZONE
-APP_ENV=production
-APP_DEBUG=false
-APP_KEY=base64:...
-APP_URL=https://your-service.up.railway.app
-
-DB_CONNECTION=mysql
-DB_URL=${{MySQL.MYSQL_URL}}
-
-SESSION_DRIVER=database
-SESSION_SECURE_COOKIE=true
-CACHE_STORE=database
-QUEUE_CONNECTION=database
-LOG_CHANNEL=stderr
-FILESYSTEM_DISK=local
-MAIL_MAILER=log
-```
-
-Chỉ tạo `APP_KEY` khi cài mới. Khi nâng cấp, giữ nguyên khoá để phiên và liên kết đã ký còn hiệu lực:
-
-```bash
-php artisan key:generate --show
-```
-
-Copy kết quả vào biến `APP_KEY`.
-
-> Nếu service MySQL của bạn có tên khác `MySQL`, đổi `${{MySQL.MYSQL_URL}}` cho khớp. Có thể dùng riêng `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` nếu không muốn dùng `DB_URL`.
-
-Thêm OAuth khi deploy thật:
-
-```dotenv
-GOOGLE_CLIENT_ID=...
-GOOGLE_CLIENT_SECRET=...
-
-FACEBOOK_CLIENT_ID=...
-FACEBOOK_CLIENT_SECRET=...
-```
-
-> **Lưu ý:** trên Railway, không đặt `GOOGLE_REDIRECT_URI="${APP_URL}/..."` vì Railway không tự expand `${APP_URL}` như file `.env`. Nếu muốn đặt riêng, dùng URL đầy đủ, ví dụ:
->
-> ```dotenv
-> GOOGLE_REDIRECT_URI=https://techzone-production-d4b5.up.railway.app/auth/google/callback
-> FACEBOOK_REDIRECT_URI=https://techzone-production-d4b5.up.railway.app/auth/facebook/callback
-> ```
->
-> Nếu bỏ trống hai biến này, Laravel sẽ tự dùng `APP_URL` + `/auth/google|facebook/callback`.
-
-### 4. Tạo domain và cập nhật APP_URL
-
-1. Vào service web → **Settings** → **Networking** → **Generate Domain**.
-2. Copy domain Railway cấp, ví dụ `https://techzone-production.up.railway.app`.
-3. Cập nhật `APP_URL` đúng domain đó.
-4. Bấm **Deploy** (hoặc **Redeploy**) để container chạy lại với biến mới.
-
-### 5. Cập nhật callback OAuth
-
-Thêm vào Google/Facebook:
-
-```text
-https://techzone-production.up.railway.app/auth/google/callback
-https://techzone-production.up.railway.app/auth/facebook/callback
-```
-
-### 6. Nâng cấp dữ liệu
-
-- Dùng MySQL 8.0.21+ (`JSON_TABLE`) hoặc SQLite có JSON1 cho local/test. Sao lưu DB hiện tại. `docker/entrypoint.sh` chạy `php artisan migrate --force --no-interaction`, tạo cache và khởi động web, scheduler, queue. Không tự seed, nhập SQL hay ghi đè danh mục khi restart.
-- Có **5 migration**: ba tệp `2026_12_13_*` bổ sung vòng đời đơn, bảo hành, đối soát và phiên mua sắm; `2026_12_14_000001_add_conversion_dimensions` bổ sung thiết bị và số liệu tìm kiếm. Đơn cũ không tự gán hạn thanh toán, ngày hoàn thành, thiết bị hoặc serial. Khi huỷ đơn cũ, chỉ hoàn kho chung như cách phiên bản cũ đã trừ.
-- `2026_12_14_000002_unique_cart_owners` bảo đảm mỗi tài khoản hoặc phiên khách chỉ có một giỏ khi nhiều yêu cầu đến đồng thời. Tạm ngừng ghi giỏ trong lúc nâng cấp. Giỏ trùng chủ được gộp theo sản phẩm **và** dung lượng, cộng số lượng, kiểm tra lại giá và kho khi thanh toán. Rollback chỉ gỡ hai ràng buộc duy nhất; cần bản sao lưu nếu muốn tách lại các giỏ cũ.
-- Rà soát các đơn mở, kho chung và kho từng dung lượng. Hai giới hạn độc lập: một dung lượng chỉ bán được tối đa số nhỏ hơn giữa kho chung và kho của nó. Tổng có thể bán tối đa bằng số nhỏ hơn giữa kho chung và tổng kho phiên bản. Biểu mẫu quản trị hiện số máy chưa phân bổ nếu kho chung lớn hơn tổng kho phiên bản.
-- Nếu là **demo mới với DB trống**, chạy một lần `php artisan db:seed --force`, rồi `php artisan catalog:sync-external`. Chỉ dùng `catalog:import-sql` và `catalog:restore-images` khi chủ động khởi tạo dữ liệu demo. Các lệnh này có thể đổi nội dung và trạng thái trưng bày.
-- Với DB cũ, trang sản phẩm bỏ qua đúng đoạn mẫu cuối mô tả quảng cáo trả góp 0% và hiển thị thời hạn bảo hành từ trường hiện tại. Không cần nhập lại danh mục. Chạy `php artisan catalog:hide-demo-reviews` để kiểm đếm trước, rồi `php artisan catalog:hide-demo-reviews --apply` để ẩn các cặp nhận xét khách còn nguyên tên, số sao, nội dung mẫu, tạo cách nhau tối đa 60 giây và chưa sửa. Có thể xem lại ở `/admin/danh-gia?hidden=1`.
-- Nếu là **cửa hàng mới**, tạo tài khoản quản trị qua `php artisan shop:create-admin` và nhập sản phẩm qua `/admin`. Không cần tài khoản mẫu.
-
-### 7. Lưu ý khi vận hành
-
-- **Ảnh tải lên**: trước khi nhận ảnh, gắn Railway Volume vào đúng `/var/www/html/public/images/products/uploads`. Không gắn lên thư mục cha vì sẽ che ảnh đi kèm bản build. Cấp quyền ghi, sao lưu volume cùng DB. Ảnh cũ trong `products/real/` giữ nguyên đường dẫn; sao lưu riêng các ảnh có trên máy chủ cũ nhưng chưa có trong Git. Trên staging, tải ảnh thử, redeploy và mở lại URL ảnh để xác nhận volume.
-- Dockerfile cài GD với JPEG, WebP và AVIF để chuẩn hoá ảnh tải lên.
-- Với DB demo cũ, thay mật khẩu quản trị trước khi mở truy cập công khai. Kiểm tra `/up`, `php artisan migrate:status`, `php artisan schedule:list`, `php artisan queue:failed` và luồng mua thử trên staging trước khi phát hành.
-- **Không commit `.env`**; chỉ dùng biến môi trường trên Railway.
-- Dockerfile này cũng dùng được cho **Render** (Web Service → Docker). Render không có MySQL native, cần MySQL ngoài (Aiven, TiDB, ...).
-
----
-
-## Triển khai production thủ công
-
-1. Trỏ document root của web server vào thư mục `public/`.
-2. Cấu hình `.env`:
-
-   ```dotenv
-   APP_ENV=production
-   APP_DEBUG=false
-   APP_URL=https://techzone.example.com
-   SESSION_SECURE_COOKIE=true
-   ```
-
-3. Cập nhật redirect URI trên Google/Meta thành:
-
-   ```text
-   https://techzone.example.com/auth/google/callback
-   https://techzone.example.com/auth/facebook/callback
-   ```
-
-4. Tối ưu:
-
-   ```bash
-   composer install --no-dev --optimize-autoloader
-   php artisan migrate --force
-   php artisan config:cache
-   php artisan route:cache
-   php artisan view:cache
-   ```
-
-5. Bật HTTPS + HSTS, cấu hình scheduler và queue worker như mục **Email và tác vụ nền**, và sao lưu database định kỳ.
-
----
-
-## Ghi chú
-
-- Ảnh và dữ liệu sản phẩm dùng cho mục đích học tập / demo. Khi triển khai kinh doanh thật, thay bằng ảnh tự chụp hoặc ảnh được nhà phân phối cấp phép.
-- Sản phẩm mới chưa có ảnh sẽ dùng ảnh minh hoạ SVG (fallback).
-- Font tải từ Google Fonts; nếu chạy offline, bỏ link font trong layout và dùng font hệ thống.
+- **Giỏ khách** gắn với phiên truy cập. Sau đăng nhập, mỗi tài khoản có tối đa một giỏ. Một đơn hàng vẫn có thể thuộc về khách vãng lai.
+- **Phiên bản sản phẩm** nằm trong mảng `storage_options` của cột JSON `products.specs`. [Truy vấn biến thể](app/Models/Product.php#L131-L149) dùng `JSON_TABLE()` trên MySQL và `json_each()` trên SQLite để xét riêng giá, dung lượng và số lượng của từng phiên bản.
+- **Lịch sử đơn hàng** giữ tên máy, mã hàng, phiên bản, đơn giá và thời hạn bảo hành tại lúc mua trong `order_items`. Thay đổi giá trong danh mục sau đó không làm thay đổi đơn cũ.
+
+[Cấu trúc bảng và ràng buộc](database/migrations) · [Quan hệ Eloquent][eloquent] · [Ký hiệu sơ đồ ER][erd]
+
+</details>
+
+<details>
+<summary><strong>Kết quả kiểm thử và giới hạn</strong> — Những tình huống nào đã được kiểm chứng?</summary>
+
+Tại phiên bản [9e061bd](https://github.com/lquan-tech/techzone/commit/9e061bdede1a50640d2f5e792d7b93d596d3bdfa), cùng một [bộ kiểm thử](tests) đạt **64/64 ca, 559 phép kiểm tra** trên từng hệ quản trị SQLite và MySQL 8.4.
+
+| Tình huống | Kết quả quan sát |
+| --- | --- |
+| [Gộp giỏ và thay đổi số lượng sau khi báo giá](tests/Feature/CommerceTest.php#L156-L169) | Hai dung lượng vẫn riêng biệt. Báo giá cũ bị từ chối, không tạo đơn. |
+| [Tác vụ hủy đơn hết hạn chạy hai lần](tests/Feature/CommerceTest.php#L180-L201) | Kho và lượt sử dụng mã giảm giá chỉ được hoàn một lần. |
+| [Tư vấn với ngân sách 20 triệu](tests/Feature/CommerceTest.php#L434-L448) | Chọn máy 19,9 triệu còn hàng; loại máy 18 triệu hết hàng và máy 21 triệu vượt ngân sách. |
+| [Tra cứu bảo hành](tests/Feature/CommerceTest.php#L399-L417) | Kết quả hiển thị đúng phiên bản, không tiết lộ số điện thoại hay mã đơn của khách. |
+
+**Trình diễn trên máy cá nhân.** Đơn COD ở mục 04 đã hoàn thành với số tiền **38.190.000₫**. Khi tra cứu số máy mẫu `TZ-DEMO-001`, hệ thống hiển thị bảo hành từ **14/12/2026** đến **14/12/2027**. Các ảnh minh họa được chụp trên dữ liệu mẫu.
+
+**Phạm vi kiểm chứng.** Kiểm thử SePay dùng thông báo mô phỏng có chữ ký. Kiểm thử email dùng bộ gửi thử nghiệm.
+
+**Hướng phát triển.** Dung lượng pin tính bằng Wh chưa thể cho biết chính xác số giờ sử dụng. Có thể bổ sung số liệu đo thời lượng pin và hiệu năng thực tế để cải thiện thứ hạng laptop. Với đơn hàng, bước tiếp theo là đồng bộ trạng thái theo mã vận đơn.
+
+</details>
+
+## Tài liệu tham khảo
+
+<details>
+<summary><strong>A · Thuật toán, truy hồi thông tin và xử lý giao dịch</strong></summary>
+
+1. **C. D. Manning, P. Raghavan và H. Schütze (2008).** *Introduction to Information Retrieval*. Cambridge University Press. [Chương 1: Boolean retrieval][boolean] và [Chương 2: The term vocabulary and postings lists][terms]. Cơ sở cho việc tách từ, chuẩn hóa truy vấn và kết hợp điều kiện AND/OR ở mục 01.
+2. **R. Sedgewick và K. Wayne (2011).** *Algorithms*, ấn bản 4, Addison-Wesley. [Mục 2.5: Sorting Applications][sorting], phần *Items with multiple keys*. Cơ sở để xây dựng thứ tự ưu tiên khi xếp hạng laptop ở mục 02.
+3. **NIST.** *Dictionary of Algorithms and Data Structures*, mục [Finite State Machine][fsm]. Mô hình trạng thái, sự kiện và phép chuyển dùng để mô tả vòng đời đơn hàng ở mục 07.
+4. **G. Hohpe và B. Woolf.** *Enterprise Integration Patterns*, mẫu [Idempotent Receiver][idempotent]. Cách nhận diện và loại bỏ thông báo trùng ở mục 06.
+5. **D. Eastlake và T. Hansen (2011).** [RFC 6234: US Secure Hash Algorithms][sha]. Tham khảo SHA-256 dùng để phát hiện thay đổi nội dung giỏ ở mục 04.
+6. **H. Krawczyk, M. Bellare và R. Canetti (1997).** [RFC 2104: HMAC – Keyed-Hashing for Message Authentication][hmac]. Cơ sở xác thực thông báo bằng khóa bí mật. [SePay Developer: Xác thực webhook][sepay] quy định cách áp dụng HMAC-SHA256 cho dữ liệu chuyển khoản ở mục 06.
+
+</details>
+
+<details>
+<summary><strong>B · Ngôn ngữ, giao diện web, Laravel và kiểm thử</strong></summary>
+
+| Tác giả / tổ chức | Tài liệu | Nội dung đối chiếu |
+| --- | --- | --- |
+| PHP Documentation Group | *PHP Manual*: [Mảng](https://www.php.net/manual/en/language.types.array.php), [so sánh](https://www.php.net/manual/en/language.operators.comparison.php), [preg_match](https://www.php.net/manual/en/function.preg-match.php) | Lưu thông số, so sánh khóa xếp hạng và nhận diện dung lượng. |
+| PHP Documentation Group | [hash](https://www.php.net/manual/en/function.hash.php) và [hash_hmac](https://www.php.net/manual/en/function.hash-hmac.php) | Phân biệt dấu vân tay của giỏ với mã xác thực thông báo thanh toán. |
+| MDN Web Docs | HTML: [Biểu mẫu](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/form) · CSS: [Media queries](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Media_queries/Using) | Nhập dữ liệu thanh toán và bố cục thích ứng với kích thước màn hình. |
+| MDN Web Docs | JavaScript: [Debounce][debounce], [Fetch](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch), [AbortController](https://developer.mozilla.org/en-US/docs/Web/API/AbortController), [Touch events][touch], [Remainder][remainder] | Gợi ý tìm kiếm, hủy yêu cầu cũ và điều khiển thư viện ảnh. |
+| Laravel 12 | [Blade](https://laravel.com/docs/12.x/blade), [Eloquent Relationships][eloquent], [sortBy](https://laravel.com/docs/12.x/collections#method-sortby), [unique](https://laravel.com/docs/12.x/collections#method-unique) | Hiển thị dữ liệu, mô hình hóa quan hệ, sắp xếp và so sánh sản phẩm. |
+| Laravel 12 | [Database Transactions](https://laravel.com/docs/12.x/database#database-transactions), [Pessimistic Locking](https://laravel.com/docs/12.x/queries#pessimistic-locking), [Task Scheduling](https://laravel.com/docs/12.x/scheduling) | Chốt đơn, khóa dữ liệu và xử lý đơn hết hạn. |
+| PHPUnit 11.5 và Laravel 12 | [Writing Tests for PHPUnit](https://docs.phpunit.de/en/11.5/writing-tests-for-phpunit.html), [HTTP Tests](https://laravel.com/docs/12.x/http-tests), [Database Testing](https://laravel.com/docs/12.x/database-testing) | Kiểm tra phản hồi HTTP, trạng thái đơn và thay đổi trong cơ sở dữ liệu. |
+
+</details>
+
+<details>
+<summary><strong>C · Cơ sở dữ liệu, sơ đồ ER và nguồn dữ liệu sản phẩm</strong></summary>
+
+- **Oracle, *MySQL 8.4 Reference Manual*.** [§14.4.3 Logical Operators](https://docs.oracle.com/cd/E17952_01/mysql-8.4-en/logical-operators.html) và [§14.17.6 JSON Table Functions](https://docs.oracle.com/cd/E17952_01/mysql-8.4-en/json-table-functions.html): kết hợp điều kiện lọc và tách các phiên bản trong JSON thành từng dòng.
+- **Oracle, *MySQL 8.4 Reference Manual*.** [§1.7.3.1 PRIMARY KEY and UNIQUE Index Constraints](https://docs.oracle.com/cd/E17952_01/mysql-8.4-en/constraint-primary-key.html), [§15.3.1 COMMIT và ROLLBACK][commit], [§17.7.2.4 Locking Reads][locking]: bảo đảm mã giao dịch duy nhất và kiểm soát các yêu cầu đồng thời.
+- **SQLite Documentation.** [JSON Functions and Operators](https://www.sqlite.org/json1.html#jeach) và [Transaction](https://www.sqlite.org/lang_transaction.html): truy vấn biến thể bằng `json_each()` và xử lý giao dịch trong môi trường kiểm thử.
+- **Mermaid.** [Entity Relationship Diagrams][erd]: cách biểu diễn số lượng liên kết giữa các bảng trong sơ đồ ER.
+- **Dữ liệu minh họa.** [MobileCity](https://mobilecity.vn/) là nguồn tham khảo cho [danh mục điện thoại](database/data/mobilecity_phones.json), [Phong Vũ](https://phongvu.vn/) cho [laptop, PC và màn hình](database/data/phongvu_catalog.json). [Dữ liệu mẫu của đồ án](database/seeders) bổ sung sản phẩm, giá và mã giảm giá cho các tình huống minh họa.
+
+</details>
+
+[boolean]: https://doi.org/10.1017/CBO9780511809071.002
+[terms]: https://doi.org/10.1017/CBO9780511809071.003
+[debounce]: https://developer.mozilla.org/en-US/docs/Glossary/Debounce
+[sorting]: https://algs4.cs.princeton.edu/25applications/
+[touch]: https://developer.mozilla.org/en-US/docs/Web/API/Touch_events
+[remainder]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Remainder
+[sha]: https://www.rfc-editor.org/info/rfc6234/
+[locking]: https://docs.oracle.com/cd/E17952_01/mysql-8.4-en/innodb-locking-reads.html
+[commit]: https://docs.oracle.com/cd/E17952_01/mysql-8.4-en/commit.html
+[hmac]: https://www.rfc-editor.org/info/rfc2104/
+[idempotent]: https://www.enterpriseintegrationpatterns.com/patterns/messaging/IdempotentReceiver.html
+[sepay]: https://developer.sepay.vn/vi/sepay-webhooks/xac-thuc
+[fsm]: https://xlinux.nist.gov/dads/HTML/finiteStateMachine.html
+[eloquent]: https://laravel.com/docs/12.x/eloquent-relationships
+[erd]: https://mermaid.js.org/syntax/entityRelationshipDiagram.html
