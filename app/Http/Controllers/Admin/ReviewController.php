@@ -12,6 +12,7 @@ class ReviewController extends Controller
     {
         $query = Review::query()
             ->with(['product', 'user'])
+            ->when($request->boolean('hidden'), fn ($q) => $q->where('is_approved', false))
             ->latest();
 
         if ($rating = $request->query('rating')) {

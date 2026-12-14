@@ -7,6 +7,7 @@ use App\Models\Product;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class AssistantService
 {
@@ -26,21 +27,24 @@ class AssistantService
     /**
      * @return array{reply: string, products: array<int, array<string, mixed>>}
      */
-    public function respond(string $message, array $history = []): array
+    public function respond(string $message, array $history = [], array $picks = []): array
     {
-        $products = $this->retrieve($message);
+        $budget = $this->detectBudget(mb_strtolower($message));
+        $products = $picks ? Product::active()->with('category')->whereKey($picks)->get()
+            ->filter(fn ($p) => $p->canRecommend($budget))->sortBy(fn ($p) => array_search($p->id, $picks))->values()
+            : $this->retrieve($message);
 
         $reply = $this->askModel($message, $history, $products)
-            ?? $this->fallback($message, $products);
+            ?? $this->fallback($products, (bool) $picks);
 
         return [
             'reply' => $reply,
             'products' => $products->take(3)->map(fn (Product $product) => [
                 'name' => $product->name,
-                'price' => number_format($product->final_price, 0, ',', '.').'₫',
+                'price' => number_format($product->startingPrice(), 0, ',', '.').'₫',
                 'url' => route('product.show', $product),
                 'thumbnail' => $product->thumbnail ? asset($product->thumbnail) : null,
-                'stock' => $product->stock,
+                'stock' => $product->defaultStorageOption()['stock'] ?? $product->stock,
             ])->values()->all(),
         ];
     }
@@ -58,21 +62,21 @@ class AssistantService
 
         $collected = collect();
 
-        foreach ($phrases as $phrase) {
+        foreach (array_slice($phrases, 0, 3) as $phrase) {
             $tokens = $this->keywords($phrase);
 
             if ($tokens === [] && $categorySlug === null && $budget === null) {
                 continue;
             }
 
-            $products = $this->query($categorySlug, $budget, $tokens, true)->get();
+            $products = $this->query($categorySlug, $budget, $tokens, true);
 
             if ($products->isEmpty()) {
-                $products = $this->query($categorySlug, $budget, $tokens)->get();
+                $products = $this->query($categorySlug, $budget, $tokens);
             }
 
             if ($products->isEmpty() && $tokens !== [] && ($categorySlug !== null || $budget !== null)) {
-                $products = $this->query($categorySlug, $budget, [])->get();
+                $products = $this->query($categorySlug, $budget, []);
             }
 
             foreach ($products->take(2) as $product) {
@@ -92,15 +96,13 @@ class AssistantService
         if ($categorySlug) {
             $category = Category::query()->where('slug', $categorySlug)->first();
 
-            if ($category) {
-                $category->load('children');
-                $query->whereIn('category_id', $category->descendantIds());
+            if (! $category) {
+                return collect();
             }
+            $query->whereIn('category_id', $category->descendantIds());
         }
 
-        if ($budget !== null) {
-            $query->whereRaw('COALESCE(NULLIF(sale_price, 0), price) <= ?', [$budget]);
-        }
+        $query->where('stock', '>', 0);
 
         if ($tokens !== []) {
             if ($matchAll) {
@@ -120,17 +122,25 @@ class AssistantService
             }
         }
 
-        return $query->orderByDesc('sold_count')->orderBy('price');
+        return $query->orderByDesc('sold_count')->orderBy('price')->lazy(40)
+            ->filter(fn ($product) => $product->canRecommend($budget))->take(2)->collect();
     }
 
-    private function fallback(string $message, Collection $products): string
+    private function fallback(Collection $products, bool $picks): string
     {
         if ($products->isEmpty()) {
             return 'Mình chưa tìm thấy mẫu phù hợp trong danh mục hiện tại. Bạn cho mình biết nhu cầu (gaming, văn phòng, MacBook…) và ngân sách khoảng bao nhiêu để mình gợi ý chính xác hơn nhé.';
         }
 
+        if ($picks) {
+            $lowest = $products->min(fn ($p) => $p->startingPrice());
+            $advisor = new LaptopAdvisor;
+
+            return $products->map(fn ($p) => '• '.$p->name.': '.$advisor->summary($p, $lowest))->implode("\n");
+        }
+
         $lines = $products->take(3)->map(
-            fn (Product $product) => '• '.$product->name.' — '.number_format($product->final_price, 0, ',', '.').'₫'
+            fn (Product $product) => '• '.$product->name.' — '.number_format($product->startingPrice(), 0, ',', '.').'₫'
         )->implode("\n");
 
         return "Dựa trên nhu cầu của bạn, mình gợi ý:\n".$lines
@@ -146,15 +156,15 @@ class AssistantService
         }
 
         $context = $products->map(function (Product $product) {
-            $specs = collect($product->specs ?? [])->take(4)
+            $specs = collect($product->specs ?? [])->filter(fn ($v) => is_scalar($v))->take(10)
                 ->map(fn ($value, $label) => $label.': '.$value)
                 ->implode('; ');
 
             return sprintf(
                 '- %s | %s | còn %d | %s | %s',
                 $product->name,
-                number_format($product->final_price, 0, ',', '.').'₫',
-                $product->stock,
+                number_format($product->startingPrice(), 0, ',', '.').'₫',
+                $product->defaultStorageOption()['stock'] ?? $product->stock,
                 $product->category?->name ?? '',
                 $specs
             );
@@ -234,7 +244,7 @@ PROMPT;
             str_contains($text, 'phụ kiện'), str_contains($text, 'chuột'), str_contains($text, 'bàn phím'),
             str_contains($text, 'tai nghe') => 'phu-kien',
             str_contains($text, 'gaming'), str_contains($text, 'game') => 'laptop-gaming',
-            str_contains($text, 'đồ hoạ'), str_contains($text, 'do hoa'), str_contains($text, 'thiết kế') => 'laptop-do-hoa',
+            str_contains($text, 'đồ hoạ'), str_contains($text, 'đồ họa'), str_contains($text, 'do hoa'), str_contains($text, 'thiết kế') => 'laptop-do-hoa',
             str_contains($text, 'văn phòng'), str_contains($text, 'sinh viên'), str_contains($text, 'học tập') => 'laptop-van-phong',
             str_contains($text, 'laptop') => 'laptop',
             default => null,
@@ -243,8 +253,9 @@ PROMPT;
 
     private function normalize(string $value): string
     {
-        return str_replace('-', '', \Illuminate\Support\Str::slug($value));
+        return str_replace('-', '', Str::slug($value));
     }
+
     private function detectBudget(string $text): ?float
     {
         if (! preg_match('/(\d{1,3}(?:[.,]\d{1,3})?)\s*(?:triệu|trieu|tr)\b/u', $text, $match)) {

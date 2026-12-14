@@ -12,7 +12,7 @@ class ContentSeeder extends Seeder
 {
     public function run(): void
     {
-        User::updateOrCreate(
+        User::firstOrCreate(
             ['email' => 'admin@techzone.test'],
             [
                 'name' => 'Quản trị viên',
@@ -22,7 +22,7 @@ class ContentSeeder extends Seeder
             ]
         );
 
-        User::updateOrCreate(
+        User::firstOrCreate(
             ['email' => 'khach@techzone.test'],
             [
                 'name' => 'Khách hàng demo',
@@ -32,7 +32,7 @@ class ContentSeeder extends Seeder
             ]
         );
 
-        Coupon::updateOrCreate(
+        Coupon::firstOrCreate(
             ['code' => 'WELCOME10'],
             [
                 'type' => 'percent', 'value' => 10, 'min_order' => 5000000,
@@ -40,7 +40,7 @@ class ContentSeeder extends Seeder
             ]
         );
 
-        Coupon::updateOrCreate(
+        Coupon::firstOrCreate(
             ['code' => 'FREESHIP'],
             [
                 'type' => 'fixed', 'value' => 200000, 'min_order' => 3000000,
@@ -67,7 +67,7 @@ class ContentSeeder extends Seeder
         ];
 
         foreach ($posts as $row) {
-            Post::updateOrCreate(
+            Post::firstOrCreate(
                 ['slug' => Str::slug($row['title'])],
                 [
                     'title' => $row['title'],

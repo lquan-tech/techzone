@@ -33,7 +33,7 @@ class ProductReviewTest extends TestCase
         ]);
     }
 
-    public function test_guest_can_submit_five_star_review_for_product(): void
+    public function test_guest_review_is_published_only_after_admin_approval(): void
     {
         $product = $this->createProduct();
 
@@ -44,6 +44,13 @@ class ProductReviewTest extends TestCase
         ]);
 
         $response->assertRedirect(route('product.show', $product).'#danh-gia');
+
+        $review = Review::sole();
+        $this->assertFalse($review->is_approved);
+        $this->get(route('product.show', $product))->assertOk()->assertDontSee('Sản phẩm rất mượt, pin trâu, đáng tiền!');
+        $this->actingAs(User::factory()->create(['is_admin' => true]))
+            ->get(route('admin.reviews.index', ['hidden' => 1]))->assertOk()->assertSee('Lê Văn Hoàng');
+        $this->patch(route('admin.reviews.toggle', $review))->assertRedirect();
 
         $this->assertDatabaseHas('reviews', [
             'product_id' => $product->id,
@@ -82,6 +89,14 @@ class ProductReviewTest extends TestCase
             'rating' => 5,
             'comment' => 'Sau 1 tuần dùng thấy quá tuyệt vời, nâng lên 5 sao!',
         ]);
+
+        $review = Review::sole();
+        $this->actingAs(User::factory()->create(['is_admin' => true]))
+            ->patch(route('admin.reviews.toggle', $review))->assertRedirect();
+        $this->actingAs($user)->postJson(route('product.reviews.store', $product), [
+            'rating' => 3, 'comment' => 'Chỉnh sửa sau khi bị ẩn',
+        ])->assertOk()->assertJsonPath('reviews_count', 0);
+        $this->assertFalse($review->refresh()->is_approved);
     }
 
     public function test_review_validation_rejects_invalid_star_rating(): void
@@ -120,6 +135,27 @@ class ProductReviewTest extends TestCase
             ->assertOk()
             ->assertSee('4.5')
             ->assertSee('(2)');
+    }
+
+    public function test_only_intact_demo_pairs_are_hidden_on_explicit_request(): void
+    {
+        $product = $this->createProduct();
+        $first = ['name' => 'Minh Quân', 'rating' => 5, 'comment' => 'Hàng chính hãng nguyên seal, cấu hình đúng mô tả, giao hàng nhanh.', 'is_approved' => true];
+        $second = ['name' => 'Thảo Vy', 'rating' => 4, 'comment' => 'Giá tốt, nhân viên tư vấn kỹ, đóng gói chắc chắn.', 'is_approved' => true];
+        $product->reviews()->createMany([$first, $second, ['user_id' => User::factory()->create()->id] + $first]);
+        $other = Product::create(['slug' => 'other', 'name' => 'Máy khác', 'price' => 15000000]);
+        $other->reviews()->createMany([$first, ['comment' => 'Rất hài lòng.'] + $second]);
+
+        $this->artisan('catalog:hide-demo-reviews')->assertSuccessful();
+        $this->assertSame(5, Review::where('is_approved', true)->count());
+        $this->artisan('catalog:hide-demo-reviews --apply')->assertSuccessful();
+        $this->artisan('catalog:hide-demo-reviews --apply')->assertSuccessful();
+
+        $this->assertDatabaseCount('reviews', 5);
+        $this->assertNotNull($product->approvedReviews()->sole()->user_id);
+        $this->assertSame(2, $other->approvedReviews()->count());
+        $this->get(route('product.show', $product))->assertOk()->assertSee('5.0/5')->assertDontSee($second['comment']);
+        $this->assertDatabaseCount('audit_logs', 1);
     }
 
     public function test_admin_can_toggle_and_delete_reviews(): void

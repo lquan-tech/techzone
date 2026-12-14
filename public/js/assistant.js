@@ -13,6 +13,7 @@
 
     let history = [];
     let sending = false;
+    let advisorProducts;
 
     function scrollToBottom() {
         if (messages) messages.scrollTop = messages.scrollHeight;
@@ -69,7 +70,7 @@
         if (button) button.disabled = value;
     }
 
-    async function send(text) {
+    async function send(text, products) {
         const message = String(text || '').trim();
         if (!message || sending) return;
 
@@ -90,7 +91,10 @@
                 },
                 body: JSON.stringify({
                     message: message,
-                    history: history.slice(-6)
+                    products,
+                    history: history.slice(-6).map(({role, content}) => ({
+                        role, content: Array.from(content).slice(0, 600).join('')
+                    }))
                 })
             });
 
@@ -138,7 +142,7 @@
     if (form) {
         form.addEventListener('submit', function (event) {
             event.preventDefault();
-            send(input ? input.value : '');
+            send(input ? input.value : '', advisorProducts);
         });
     }
 
@@ -146,9 +150,19 @@
         chips.addEventListener('click', function (event) {
             const button = event.target.closest('[data-suggestion]');
             if (!button) return;
+            advisorProducts = undefined;
             send(button.getAttribute('data-suggestion'));
         });
     }
+
+    document.querySelectorAll('[data-ask-advisor]').forEach(button => {
+        button.addEventListener('click', () => {
+            panel.hidden = false;
+            toggle.classList.add('is-open');
+            advisorProducts = button.dataset.advisorProducts?.split(',');
+            send(button.dataset.askAdvisor, advisorProducts);
+        });
+    });
 
     if (new URLSearchParams(window.location.search).get('assistant') === 'open') {
         panel.hidden = false;

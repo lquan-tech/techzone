@@ -28,6 +28,11 @@ class Cart extends Model
         return (float) $this->items->sum(fn (CartItem $item) => $item->price * $item->quantity);
     }
 
+    public function shippingFee(): int
+    {
+        return $this->subtotal() >= 5000000 ? 0 : 50000;
+    }
+
     public function count(): int
     {
         return (int) $this->items->sum('quantity');

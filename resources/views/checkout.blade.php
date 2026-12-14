@@ -12,12 +12,14 @@
             <span>Thanh toán</span>
         </nav>
 
-        <form method="POST" action="{{ route('checkout.store') }}">
+        <form method="POST" action="{{ route('checkout.store') }}" data-checkout data-initial-total="{{ $subtotal + $shipping }}">
             @csrf
+            <input type="hidden" name="fingerprint" value="{{ $fingerprint }}">
+            <input type="hidden" name="quoted_total" value="{{ $total }}">
 
             <div class="cart-layout">
                 <div class="cart-box">
-                    <h2 style="font-size:17px;margin-bottom:14px">Thông tin nhận hàng</h2>
+                    <h1 style="font-size:17px;margin-bottom:14px">Thông tin nhận hàng</h1>
 
                     <div class="form-grid">
                         <div class="form-field">
@@ -74,18 +76,20 @@
                             <input type="radio" name="payment_method" value="bank" @checked(old('payment_method') === 'bank')>
                             <div>
                                 <strong>Chuyển khoản ngân hàng / VietQR</strong>
-                                <span>Quét mã QR và chuyển khoản sau khi đặt hàng.</span>
+                                <span>Chuyển khoản trong 30 phút sau khi đặt hàng.</span>
                             </div>
                         </label>
                     </div>
                 </div>
 
                 <aside class="summary-box">
-                    <h3>Đơn hàng của bạn</h3>
+                    <h2>Đơn hàng của bạn</h2>
 
                     @foreach($cart->items as $item)
                         <div class="summary-line">
-                            <span>{{ $item->product?->name }} × {{ $item->quantity }}</span>
+                            <span>{{ $item->product?->name }} {{ $item->variant }} × {{ $item->quantity }}
+                                <small class="cart-sub">{{ number_format($item->price, 0, ',', '.') }}₫ / sản phẩm</small>
+                            </span>
                             <strong>{{ number_format($item->subtotal, 0, ',', '.') }}₫</strong>
                         </div>
                     @endforeach
@@ -101,17 +105,19 @@
 
                     <div class="form-field" style="margin-top:12px">
                         <label for="coupon_code">Mã giảm giá</label>
-                        <input id="coupon_code" type="text" name="coupon_code" value="{{ old('coupon_code') }}" placeholder="WELCOME10">
-                        <span class="hint">Thử WELCOME10 (giảm 10%, tối đa 500.000₫).</span>
+                        <input id="coupon_code" type="text" name="coupon_code" value="{{ $coupon?->code ?? old('coupon_code') }}" placeholder="Nhập mã nếu có">
+                        <button type="submit" class="btn btn-outline" data-quote formaction="{{ route('checkout.quote') }}" formnovalidate>Áp dụng mã</button>
+                        <span role="status" data-quote-status>@if(!$coupon && old('coupon_code'))Vui lòng áp dụng lại mã để cập nhật tổng tiền.@endif</span>
                     </div>
+                    <div class="summary-line"><span>Giảm giá</span><strong data-discount>-{{ number_format($discount, 0, ',', '.') }}₫</strong></div>
 
                     <div class="summary-line total">
                         <span>Tổng cộng</span>
-                        <strong>{{ number_format($subtotal + $shipping, 0, ',', '.') }}₫</strong>
+                        <strong data-total>{{ number_format($total, 0, ',', '.') }}₫</strong>
                     </div>
 
                     <button type="submit" class="btn btn-primary btn-block btn-lg">Đặt hàng</button>
-                    <p class="summary-note">Bằng cách đặt hàng, bạn đồng ý với chính sách bán hàng của TECHZONE.</p>
+                    <p class="summary-note">Bằng cách đặt hàng, bạn đồng ý với <a class="link-button" href="{{ route('policies') }}" target="_blank" rel="noopener">chính sách bán hàng</a> của TECHZONE.</p>
                 </aside>
             </div>
         </form>

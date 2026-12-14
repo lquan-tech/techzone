@@ -12,20 +12,20 @@
 
         @if($cart->items->isEmpty())
             <div class="empty">
-                <h2>Giỏ hàng đang trống</h2>
+                <h1>Giỏ hàng đang trống</h1>
                 <p>Chọn sản phẩm bạn thích rồi quay lại đây nhé.</p>
                 <a href="{{ route('home') }}" class="btn btn-primary">Tiếp tục mua sắm</a>
             </div>
         @else
             @php
                 $subtotal = $cart->subtotal();
-                $shipping = $subtotal >= 5000000 ? 0 : 50000;
+                $shipping = $cart->shippingFee();
             @endphp
 
             <div class="cart-layout">
                 <div class="cart-box">
                     <div class="cart-box-header">
-                        <h2 style="font-size:17px;margin:0">Sản phẩm trong giỏ ({{ $cart->count() }})</h2>
+                        <h1 style="font-size:17px;margin:0">Sản phẩm trong giỏ ({{ $cart->count() }})</h1>
                         <span class="cart-swipe-tip mobile-only">💡 Vuốt sang trái để xoá</span>
                     </div>
 
@@ -58,7 +58,7 @@
                                     </div>
 
                                     <div class="cart-info">
-                                        <a class="cart-name" href="{{ route('product.show', $item->product) }}">
+                                        <a class="cart-name" href="{{ route('product.show', ['product' => $item->product, 'variant' => $item->variant]) }}">
                                             {{ $item->product?->name ?? 'Sản phẩm đã ngừng bán' }}
                                         </a>
                                         @if($item->variant)
@@ -67,6 +67,14 @@
                                             </div>
                                         @endif
                                         <div class="cart-sub">Đơn giá: {{ number_format((float) $item->price, 0, ',', '.') }}₫</div>
+                                        @php
+                                            $available = $item->variant ? ($item->product?->getStorageOption($item->variant)['stock'] ?? 0) : $item->product?->stock;
+                                        @endphp
+                                        @if(!$item->product?->is_active || !$available)
+                                            <div class="cart-sub" role="alert">Phiên bản này đã hết hoặc ngừng bán. Vui lòng xoá khỏi giỏ.</div>
+                                        @elseif($item->quantity > $available)
+                                            <div class="cart-sub" role="alert">Chỉ còn {{ $available }} sản phẩm. Vui lòng giảm số lượng.</div>
+                                        @endif
                                     </div>
 
                                     <div class="cart-actions desktop-only">
@@ -84,7 +92,7 @@
                                         @method('PATCH')
                                         <div class="qty" data-qty>
                                             <button type="button" data-qty-minus aria-label="Giảm">−</button>
-                                            <input type="number" name="quantity" value="{{ $item->quantity }}" min="1" max="{{ max(1, (int) $item->product?->stock) }}">
+                                            <input type="number" name="quantity" aria-label="Số lượng" value="{{ $item->quantity }}" min="1" max="{{ min(999, $available) }}">
                                             <button type="button" data-qty-plus aria-label="Tăng">+</button>
                                         </div>
                                         <button type="submit" class="link-button cart-qty-submit">Cập nhật</button>
@@ -98,7 +106,7 @@
                 </div>
 
                 <aside class="summary-box">
-                    <h3>Tóm tắt đơn hàng</h3>
+                    <h2>Tóm tắt đơn hàng</h2>
                     <div class="summary-line">
                         <span>Tạm tính</span>
                         <strong>{{ number_format($subtotal, 0, ',', '.') }}₫</strong>

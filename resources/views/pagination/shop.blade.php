@@ -8,7 +8,7 @@
 
         @foreach ($paginator->getUrlRange(max(1, $paginator->currentPage() - 2), min($paginator->lastPage(), $paginator->currentPage() + 2)) as $page => $url)
             @if ($page == $paginator->currentPage())
-                <span class="page page-current">{{ $page }}</span>
+                <span class="page page-current" aria-current="page">{{ $page }}</span>
             @else
                 <a class="page" href="{{ $url }}">{{ $page }}</a>
             @endif

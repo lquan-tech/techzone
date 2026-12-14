@@ -6,16 +6,18 @@
     <div class="admin-head">
         <div>
             <h1>Đánh giá sản phẩm</h1>
-            <p class="admin-sub">{{ $reviews->total() }} đánh giá 5 sao từ khách hàng</p>
+            <p class="admin-sub">{{ $reviews->total() }} đánh giá · Nhận xét của khách vãng lai cần duyệt trước khi hiển thị.</p>
         </div>
 
-        <form method="GET" action="{{ route('admin.reviews.index') }}" style="display:flex;gap:8px;align-items:center;">
-            <select name="rating" onchange="this.form.submit()" style="font:inherit;font-size:13px;padding:8px 12px;border:1px solid #e2e8f0;border-radius:8px;background:#fff;">
+        <form method="GET" action="{{ route('admin.reviews.index') }}" class="admin-tools">
+            <select name="rating" aria-label="Số sao">
                 <option value="">Tất cả số sao</option>
                 @for($star = 5; $star >= 1; $star--)
                     <option value="{{ $star }}" @selected((string) request('rating') === (string) $star)>{{ $star }} sao ({{ str_repeat('★', $star) }})</option>
                 @endfor
             </select>
+            <label><input type="checkbox" name="hidden" value="1" @checked(request()->boolean('hidden'))> Chờ duyệt / đã ẩn</label>
+            <button class="btn btn-primary">Lọc</button>
         </form>
     </div>
 
@@ -60,12 +62,12 @@
                         <td style="max-width:340px;">
                             {{ $review->comment ?: '—' }}
                         </td>
-                        <td class="admin-muted">{{ $review->created_at?->format('d/m/Y H:i') }}</td>
+                        <td class="admin-muted">{{ $review->created_at?->timezone('Asia/Ho_Chi_Minh')->format('d/m/Y H:i') }}</td>
                         <td>
                             @if($review->is_approved)
                                 <span class="status-pill" style="background:#ecfdf5;color:#065f46;">Hiển thị</span>
                             @else
-                                <span class="status-pill" style="background:#fef2f2;color:#991b1b;">Đã ẩn</span>
+                                <span class="status-pill" style="background:#fef2f2;color:#991b1b;">Chưa hiển thị</span>
                             @endif
                         </td>
                         <td style="white-space:nowrap;text-align:right;">
@@ -76,7 +78,7 @@
                                     {{ $review->is_approved ? 'Ẩn' : 'Duyệt' }}
                                 </button>
                             </form>
-                            <form method="POST" action="{{ route('admin.reviews.destroy', $review) }}" style="display:inline;" onsubmit="return confirm('Bạn có chắc muốn xoá đánh giá này?');">
+                            <form method="POST" action="{{ route('admin.reviews.destroy', $review) }}" style="display:inline;" data-confirm="Bạn có chắc muốn xoá đánh giá này?">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="admin-remove" title="Xoá đánh giá">×</button>

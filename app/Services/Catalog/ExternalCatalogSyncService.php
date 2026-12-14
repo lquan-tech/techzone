@@ -6,7 +6,6 @@ use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductImage;
-use App\Models\Review;
 use App\Services\ProductImageStorage;
 use App\Services\RemoteImageFetcher;
 use Illuminate\Support\Facades\DB;
@@ -58,7 +57,7 @@ class ExternalCatalogSyncService
         }
 
         if (! isset($this->brandIds[$slug])) {
-            $brand = Brand::updateOrCreate(
+            $brand = Brand::firstOrCreate(
                 ['slug' => $slug],
                 ['name' => $cleanName, 'is_active' => true]
             );
@@ -151,7 +150,7 @@ class ExternalCatalogSyncService
      *
      * @param  array<string, array<int, string>>  $urlGroups  [key => [url1, url2, ...]]
      * @param  array<int, string>  $headers
-     * @return array<string, array<int, string>>  [key => [localPath1, ...]]
+     * @return array<string, array<int, string>> [key => [localPath1, ...]]
      */
     public function downloadGalleriesBatch(array $urlGroups, string $subdir, array $headers = [], int $maxImages = 3, int $concurrency = 16): array
     {
@@ -247,14 +246,17 @@ class ExternalCatalogSyncService
 
                 // Bổ sung thông số còn thiếu (Camera, Màn hình) nhưng không phá cấu hình test/storage hiện tại
                 if (! empty($item['enrich_specs']) && is_array($item['enrich_specs'])) {
-                    $specs = is_array($product->specs) ? $product->specs : [];
-                    foreach ($item['enrich_specs'] as $k => $v) {
-                        if (! isset($specs[$k]) || trim((string) $specs[$k]) === '') {
-                            $specs[$k] = $v;
+                    DB::transaction(function () use ($product, $item) {
+                        $locked = Product::lockForUpdate()->findOrFail($product->id);
+                        $specs = $locked->specs ?? [];
+                        foreach ($item['enrich_specs'] as $k => $v) {
+                            if ($k !== 'storage_options' && blank($specs[$k] ?? null)) {
+                                $specs[$k] = $v;
+                            }
                         }
-                    }
-                    $product->specs = $specs;
-                    $product->save();
+                        $locked->update(['specs' => $specs]);
+                    });
+                    $product->refresh();
                 }
 
                 return $product;
@@ -282,7 +284,7 @@ class ExternalCatalogSyncService
             'slug' => $product?->slug ?? $slug,
             'sku' => $product?->sku ?? $sku,
             'short_description' => mb_substr((string) ($item['short_description'] ?? $item['name']), 0, 250),
-            'description' => $item['description'] ?? '<p>'.e($item['name']).'</p><p>Sản phẩm chính hãng, bảo hành '.(int) ($item['warranty_months'] ?? 12).' tháng, hỗ trợ trả góp 0% và giao hàng toàn quốc.</p>',
+            'description' => $item['description'] ?? '<p>'.e($item['short_description'] ?? $item['name']).'</p>',
             'price' => $item['price'],
             'sale_price' => $item['sale_price'] ?? null,
             'stock' => (int) ($item['stock'] ?? 15),
@@ -303,6 +305,13 @@ class ExternalCatalogSyncService
         }
 
         if ($product) {
+            // Snapshot data is not an inventory or price feed.
+            foreach (['stock', 'sold_count', 'price', 'sale_price', 'is_active', 'is_featured', 'specs', 'warranty_months'] as $key) {
+                unset($attributes[$key]);
+            }
+            if (str_starts_with((string) $product->thumbnail, ProductImageStorage::UPLOADS.'/')) {
+                unset($attributes['thumbnail']);
+            }
             $product->fill($attributes);
             $product->save();
         } else {
@@ -320,23 +329,6 @@ class ExternalCatalogSyncService
             $this->replaceGallery($product, $images);
         }
 
-        if ($product->reviews()->count() === 0) {
-            Review::create([
-                'product_id' => $product->id,
-                'name' => 'Minh Quân',
-                'rating' => 5,
-                'comment' => 'Hàng chính hãng nguyên seal, cấu hình đúng mô tả, giao hàng nhanh.',
-                'is_approved' => true,
-            ]);
-            Review::create([
-                'product_id' => $product->id,
-                'name' => 'Thảo Vy',
-                'rating' => 4,
-                'comment' => 'Giá tốt, nhân viên tư vấn kỹ, đóng gói chắc chắn.',
-                'is_approved' => true,
-            ]);
-        }
-
         return $product;
     }
 
@@ -352,7 +344,8 @@ class ExternalCatalogSyncService
             return;
         }
 
-        if ($keepRealDir && $product->thumbnail && str_starts_with($product->thumbnail, 'images/products/real/') && is_file(public_path($product->thumbnail))) {
+        if (str_starts_with((string) $product->thumbnail, ProductImageStorage::UPLOADS.'/')
+            || ($keepRealDir && $product->thumbnail && str_starts_with($product->thumbnail, 'images/products/real/') && is_file(public_path($product->thumbnail)))) {
             return;
         }
 
@@ -366,7 +359,7 @@ class ExternalCatalogSyncService
      */
     private function replaceGallery(Product $product, array $images): void
     {
-        $product->images()->delete();
+        $product->images()->where('path', 'not like', ProductImageStorage::UPLOADS.'/%')->delete();
         foreach (array_values($images) as $idx => $path) {
             ProductImage::create([
                 'product_id' => $product->id,

@@ -50,11 +50,14 @@ class Category extends Model
         $ids = [$this->id];
 
         foreach ($this->children as $child) {
+            if (! $child->is_active) {
+                continue;
+            }
             $ids = array_merge($ids, $child->descendantIds());
         }
 
         if ($this->slug === 'laptop') {
-            $macbook = self::where('slug', 'macbook')->first();
+            $macbook = self::active()->where('slug', 'macbook')->first();
             if ($macbook) {
                 $ids[] = $macbook->id;
             }
@@ -78,6 +81,13 @@ class Category extends Model
 
         if ($slug === 'macbook' || $parentSlug === 'macbook' || str_contains($slug, 'macbook')) {
             return 'macbook';
+        }
+
+        if (in_array($slug, ['tablet', 'phu-kien'], true)) {
+            return $slug;
+        }
+        if (in_array($parentSlug, ['tablet', 'phu-kien'], true)) {
+            return $parentSlug;
         }
 
         if (

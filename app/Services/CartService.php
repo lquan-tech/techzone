@@ -5,6 +5,8 @@ namespace App\Services;
 use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Product;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class CartService
 {
@@ -12,7 +14,7 @@ class CartService
     {
         $cart = auth()->check()
             ? Cart::firstOrCreate(['user_id' => auth()->id()])
-            : Cart::firstOrCreate(['session_id' => session()->getId()]);
+            : Cart::firstOrCreate(['session_id' => session()->getId(), 'user_id' => null]);
 
         return $cart->loadMissing('items.product');
     }
@@ -21,7 +23,7 @@ class CartService
     {
         $cart = auth()->check()
             ? Cart::query()->where('user_id', auth()->id())->first()
-            : Cart::query()->where('session_id', session()->getId())->first();
+            : Cart::query()->whereNull('user_id')->where('session_id', session()->getId())->first();
 
         return $cart ? (int) $cart->items()->sum('quantity') : 0;
     }
@@ -29,54 +31,45 @@ class CartService
     public function add(Product $product, int $quantity = 1, ?string $variant = null): Cart
     {
         $cart = $this->current();
-        $option = $product->getStorageOption($variant) ?? ($variant ? null : $product->defaultStorageOption());
-        $variantLabel = $option ? $option['storage'] : ($variant ?: null);
-        $unitPrice = $option ? (float) $option['final_price'] : (float) $product->final_price;
-        $maxStock = $option ? max(1, (int) $option['stock']) : max(1, (int) $product->stock);
-
-        $quantity = max(1, min($quantity, $maxStock));
-
-        $itemQuery = $cart->items()->where('product_id', $product->id);
-        if ($variantLabel !== null) {
-            $itemQuery->where('variant', $variantLabel);
-        } else {
-            $itemQuery->whereNull('variant');
-        }
-        $item = $itemQuery->first();
-
-        if ($item) {
-            $item->update([
-                'quantity' => min($item->quantity + $quantity, $maxStock),
-                'price' => $unitPrice,
-            ]);
-        } else {
-            $cart->items()->create([
-                'product_id' => $product->id,
-                'variant' => $variantLabel,
-                'quantity' => $quantity,
-                'price' => $unitPrice,
-            ]);
-        }
+        DB::transaction(function () use ($cart, $product, $quantity, $variant) {
+            Cart::lockForUpdate()->findOrFail($cart->id);
+            $product = Product::lockForUpdate()->findOrFail($product->id);
+            $variant ??= $product->defaultStorageOption()['storage'] ?? null;
+            $offer = $product->checkQuantity($variant, $quantity);
+            $line = $cart->items()->firstOrNew(['product_id' => $product->id, 'variant' => $offer['storage']]);
+            $product->checkQuantity($offer['storage'], $quantity + (int) $line->quantity);
+            $productTotal = $cart->items()->where('product_id', $product->id)->sum('quantity') + $quantity;
+            if ($productTotal > $product->stock) {
+                throw ValidationException::withMessages(['cart' => "Tổng tồn kho {$product->name} chỉ còn {$product->stock}."]);
+            }
+            $line->quantity = (int) $line->quantity + $quantity;
+            $line->price = $offer['final_price'];
+            $line->save();
+        }, 3);
 
         return $cart->load('items.product');
     }
 
     public function update(CartItem $item, int $quantity): void
     {
-        $max = max(1, (int) ($item->product?->stock ?? 1));
-        if ($item->variant && $item->product) {
-            $opt = $item->product->getStorageOption($item->variant);
-            if ($opt) {
-                $max = max(1, (int) $opt['stock']);
+        DB::transaction(function () use ($item, $quantity) {
+            $cart = Cart::lockForUpdate()->findOrFail($item->cart_id);
+            $line = $cart->items()->findOrFail($item->id);
+            $offer = $line->product->checkQuantity($line->variant, $quantity);
+            $other = $cart->items()->where('product_id', $line->product_id)->whereKeyNot($line->id)->sum('quantity');
+            if ($other + $quantity > $line->product->stock) {
+                throw ValidationException::withMessages(['cart' => 'Tổng số lượng các phiên bản vượt quá tồn kho.']);
             }
-        }
-
-        $item->update(['quantity' => max(1, min($quantity, $max))]);
+            $line->update(['quantity' => $quantity, 'price' => $offer['final_price']]);
+        });
     }
 
     public function remove(CartItem $item): void
     {
-        $item->delete();
+        DB::transaction(function () use ($item) {
+            Cart::lockForUpdate()->findOrFail($item->cart_id);
+            $item->delete();
+        });
     }
 
     public function clear(Cart $cart): void
@@ -90,28 +83,35 @@ class CartService
             return;
         }
 
-        $guest = Cart::query()
+        DB::transaction(function () use ($sessionId) {
+            $this->mergeLocked($sessionId);
+        }, 3);
+    }
+
+    private function mergeLocked(string $sessionId): void
+    {
+        $guest = Cart::query()->lockForUpdate()
             ->where('session_id', $sessionId)
             ->whereNull('user_id')
-            ->with('items.product')
             ->first();
 
         if (! $guest) {
             return;
         }
 
-        $userCart = Cart::firstOrCreate(['user_id' => auth()->id()]);
+        $userCart = Cart::lockForUpdate()->firstOrCreate(['user_id' => auth()->id()]);
 
-        foreach ($guest->items as $item) {
-            $existing = $userCart->items()->where('product_id', $item->product_id)->first();
+        foreach ($guest->items()->lockForUpdate()->get() as $item) {
+            $existing = $userCart->items()->where('product_id', $item->product_id)->where('variant', $item->variant)->lockForUpdate()->first();
 
             if ($existing) {
                 $existing->update([
-                    'quantity' => min($existing->quantity + $item->quantity, max(1, (int) $item->product?->stock)),
+                    'quantity' => $existing->quantity + $item->quantity,
                 ]);
             } else {
                 $userCart->items()->create([
                     'product_id' => $item->product_id,
+                    'variant' => $item->variant,
                     'quantity' => $item->quantity,
                     'price' => $item->price,
                 ]);

@@ -5,15 +5,16 @@ namespace Database\Seeders;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
-use App\Models\Review;
 use App\Services\ProductImageGenerator;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Str;
 
 class CatalogSeeder extends Seeder
 {
     public function run(): void
     {
+        $emptyCatalog = ! Product::exists();
         $tree = [
             ['name' => 'Laptop', 'slug' => 'laptop', 'image' => 'images/site/categories/laptop.webp', 'children' => [
                 ['name' => 'Laptop Gaming', 'slug' => 'laptop-gaming', 'image' => 'images/site/categories/laptop.webp'],
@@ -29,13 +30,13 @@ class CatalogSeeder extends Seeder
 
         $order = 0;
         foreach ($tree as $node) {
-            $parent = Category::updateOrCreate(
+            $parent = Category::firstOrCreate(
                 ['slug' => $node['slug']],
                 ['name' => $node['name'], 'image' => $node['image'] ?? null, 'sort_order' => $order++, 'is_active' => true]
             );
 
             foreach ($node['children'] ?? [] as $i => $child) {
-                Category::updateOrCreate(
+                Category::firstOrCreate(
                     ['slug' => $child['slug']],
                     ['name' => $child['name'], 'image' => $child['image'] ?? null, 'parent_id' => $parent->id, 'sort_order' => $i, 'is_active' => true]
                 );
@@ -59,7 +60,7 @@ class CatalogSeeder extends Seeder
         ];
 
         foreach ($brands as $slug => $name) {
-            Brand::updateOrCreate(['slug' => $slug], [
+            Brand::firstOrCreate(['slug' => $slug], [
                 'name' => $name,
                 'logo' => $brandLogos[$slug] ?? null,
                 'is_active' => true,
@@ -1141,16 +1142,6 @@ class CatalogSeeder extends Seeder
             ],
         ];
 
-        Product::whereIn('slug', [
-            'iphone-15-128gb',
-            'iphone-16-128gb',
-            'iphone-16-pro-max-256gb',
-            'samsung-galaxy-s24-ultra-12gb-512gb',
-            'samsung-galaxy-a55-5g-8gb-128gb',
-            'xiaomi-14-12gb-256gb',
-            'oppo-reno-12-5g-12gb-256gb',
-        ])->delete();
-
         $skuCounter = (int) (Product::max('id') ?? 0);
         foreach ($products as $row) {
             $category = Category::where('slug', $row['category'])->first();
@@ -1160,7 +1151,7 @@ class CatalogSeeder extends Seeder
             $skuCounter++;
             $sku = $existing?->sku ?? (strtoupper($row['brand']).'-'.str_pad((string) $skuCounter, 4, '0', STR_PAD_LEFT));
 
-            $product = Product::updateOrCreate(
+            $product = Product::firstOrCreate(
                 ['slug' => $slug],
                 [
                     'category_id' => $category?->id,
@@ -1168,7 +1159,7 @@ class CatalogSeeder extends Seeder
                     'name' => $row['name'],
                     'sku' => $sku,
                     'short_description' => $row['short'],
-                    'description' => '<p>'.$row['short'].'</p><p>Sản phẩm chính hãng, bảo hành '.$row['warranty'].' tháng, hỗ trợ trả góp 0% và giao hàng toàn quốc.</p>',
+                    'description' => '<p>'.e($row['short']).'</p>',
                     'price' => $row['price'],
                     'sale_price' => $row['sale'],
                     'stock' => $row['stock'],
@@ -1183,23 +1174,10 @@ class CatalogSeeder extends Seeder
             if (! $product->thumbnail || str_ends_with($product->thumbnail, '.svg') || ! file_exists(public_path($product->thumbnail))) {
                 app(ProductImageGenerator::class)->generate($product);
             }
-
-            if ($product->reviews()->count() === 0) {
-                foreach ([
-                    ['name' => 'Nguyễn Minh Anh', 'rating' => 5, 'comment' => 'Máy chạy êm, đóng gói cẩn thận, giao hàng nhanh.'],
-                    ['name' => 'Trần Quốc Huy', 'rating' => 4, 'comment' => 'Cấu hình ổn trong tầm giá, nhân viên tư vấn nhiệt tình.'],
-                ] as $review) {
-                    Review::create([
-                        'product_id' => $product->id,
-                        'name' => $review['name'],
-                        'rating' => $review['rating'],
-                        'comment' => $review['comment'],
-                        'is_approved' => true,
-                    ]);
-                }
-            }
         }
 
-        \Illuminate\Support\Facades\Artisan::call('catalog:restore-images');
+        if ($emptyCatalog) {
+            Artisan::call('catalog:restore-images');
+        }
     }
 }

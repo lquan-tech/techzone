@@ -53,11 +53,21 @@ return [
         ),
     ],
 
+    'shop' => [
+        'phone' => env('SHOP_SUPPORT_PHONE'),
+        'email' => env('SHOP_SUPPORT_EMAIL'),
+    ],
+
     'vietqr' => [
         'bank_id' => env('VIETQR_BANK_ID'),
         'account_no' => env('VIETQR_ACCOUNT_NO'),
         'account_name' => env('VIETQR_ACCOUNT_NAME', 'TECHZONE'),
         'template' => env('VIETQR_TEMPLATE', 'compact2'),
+    ],
+
+    'sepay' => [
+        'secret' => env('SEPAY_WEBHOOK_SECRET'),
+        'gateway' => env('SEPAY_GATEWAY'),
     ],
 
     'ai' => [

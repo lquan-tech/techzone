@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Storefront;
 
 use App\Http\Controllers\Controller;
 use App\Models\Product;
-use App\Models\Review;
 use Illuminate\Http\Request;
 
 class ReviewController extends Controller
@@ -31,36 +30,25 @@ class ReviewController extends Controller
         $authorName = trim((string) ($validated['name'] ?? '')) ?: ($user?->name ?? 'Khách hàng');
         $comment = isset($validated['comment']) ? trim($validated['comment']) : null;
 
-        if ($user) {
-            Review::updateOrCreate(
-                [
-                    'product_id' => $product->id,
-                    'user_id' => $user->id,
-                ],
-                [
-                    'name' => $authorName,
-                    'rating' => (int) $validated['rating'],
-                    'comment' => $comment !== '' ? $comment : null,
-                    'is_approved' => true,
-                ]
-            );
-        } else {
-            Review::create([
-                'product_id' => $product->id,
-                'user_id' => null,
-                'name' => $authorName,
-                'rating' => (int) $validated['rating'],
-                'comment' => $comment !== '' ? $comment : null,
-                'is_approved' => true,
-            ]);
+        $review = $user
+            ? $product->reviews()->firstOrNew(['user_id' => $user->id])
+            : $product->reviews()->make();
+        if (! $review->exists) {
+            $review->is_approved = $user !== null;
         }
+        $review->fill([
+            'name' => $authorName,
+            'rating' => (int) $validated['rating'],
+            'comment' => $comment !== '' ? $comment : null,
+        ])->save();
 
+        $message = $review->is_approved ? 'Cảm ơn bạn đã đánh giá sản phẩm!' : 'Đã nhận đánh giá. Nhận xét sẽ hiển thị sau khi được duyệt.';
         if ($request->expectsJson()) {
             $avg = round((float) $product->approvedReviews()->avg('rating'), 1);
             $count = $product->approvedReviews()->count();
 
             return response()->json([
-                'message' => 'Cảm ơn bạn đã đánh giá sản phẩm!',
+                'message' => $message,
                 'rating' => $avg,
                 'reviews_count' => $count,
             ]);
@@ -68,6 +56,6 @@ class ReviewController extends Controller
 
         return redirect()
             ->to(route('product.show', $product).'#danh-gia')
-            ->with('status', 'Cảm ơn bạn đã đánh giá sản phẩm!');
+            ->with('status', $message);
     }
 }

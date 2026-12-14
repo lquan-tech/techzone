@@ -20,6 +20,7 @@
 /public/build
 /public/hot
 /public/storage
+/public/images/products/uploads/
 /storage/*.key
 /storage/pail
 /tests/manual-*.php

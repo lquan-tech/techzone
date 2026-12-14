@@ -12,7 +12,7 @@
             <span>Đơn hàng của tôi</span>
         </nav>
 
-        <div class="account-layout">
+        <div class="account-layout order-history">
             <aside class="account-sidebar">
                 <div class="account-profile-card">
                     <div class="account-avatar" aria-hidden="true">
@@ -38,7 +38,7 @@
                         @endif
                     </a>
                     @if(auth()->user()->isAdmin())
-                        <a href="{{ route('admin.products.index') }}" class="account-nav-link" style="color:var(--brand)">
+                        <a href="{{ route('admin.dashboard') }}" class="account-nav-link" style="color:var(--brand)">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
                             <span>Trang quản trị (Admin)</span>
                         </a>
@@ -58,7 +58,7 @@
                 <section class="account-card">
                     <div class="account-card-header">
                         <div>
-                            <h2>Đơn hàng của tôi</h2>
+                            <h1>Đơn hàng của tôi</h1>
                             <p class="cart-sub">Theo dõi tình trạng các đơn hàng đã đặt tại TECHZONE.</p>
                         </div>
                     </div>
@@ -71,7 +71,7 @@
                         </div>
                     @else
                         <div class="table-responsive">
-                            <table class="table">
+                            <table class="table account-orders">
                                 <thead>
                                 <tr>
                                     <th>Mã đơn</th>
@@ -86,11 +86,15 @@
                                 @foreach($orders as $order)
                                     <tr>
                                         <td><strong>{{ $order->code }}</strong></td>
-                                        <td>{{ $order->created_at->format('d/m/Y H:i') }}</td>
-                                        <td>{{ $order->items->sum('quantity') }} sản phẩm</td>
+                                        <td>{{ $order->created_at->timezone('Asia/Ho_Chi_Minh')->format('d/m/Y H:i') }}</td>
+                                        <td>
+                                            @foreach($order->items as $item)
+                                                <div>{{ $item->product_name }} × {{ $item->quantity }}</div>
+                                            @endforeach
+                                        </td>
                                         <td><strong>{{ number_format((float) $order->total, 0, ',', '.') }}₫</strong></td>
-                                        <td><span class="status-pill">{{ $order->statusLabel() }}</span></td>
-                                        <td><a href="{{ route('checkout.success', $order->code) }}" class="link-button" style="font-weight:600">Chi tiết</a></td>
+                                        <td><span class="status-pill">{{ $order->statusLabel() }}</span><br><small>{{ $order->paymentLabel() }}</small></td>
+                                        <td><a href="{{ route('checkout.success', $order->code) }}" class="link-button" aria-label="Chi tiết đơn {{ $order->code }}">Chi tiết →</a></td>
                                     </tr>
                                 @endforeach
                                 </tbody>

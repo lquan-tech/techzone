@@ -8,14 +8,17 @@
     <meta name="description" content="@yield('meta_description', 'Hệ thống bán lẻ laptop, MacBook, điện thoại và tablet chính hãng, bảo hành dài, giao hàng toàn quốc.')">
     <link rel="canonical" href="{{ url()->current() }}">
     <meta property="og:title" content="@yield('title', 'TECHZONE')">
-    <meta property="og:type" content="website">
+    <meta property="og:type" content="{{ request()->routeIs('product.show') ? 'product' : 'website' }}">
+    <meta property="og:description" content="@yield('meta_description', 'TECHZONE • Chọn thiết bị phù hợp với bạn.')">
+    @stack('meta')
     <meta property="og:url" content="{{ url()->current() }}">
     <link rel="icon" href="{{ asset('favicon.ico') }}?v=1" type="image/x-icon">
     <link rel="shortcut icon" href="{{ asset('favicon.ico') }}?v=1" type="image/x-icon">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/site.css') }}?v=3">
+    <link rel="stylesheet" href="{{ asset('css/site.css') }}?v=4">
+    <link rel="stylesheet" href="{{ asset('css/store.css') }}?v=1">
 </head>
 <body>
 <header class="site-header">
@@ -28,7 +31,7 @@
         </div>
 
         <form class="search-form" method="GET" action="{{ route('search') }}" role="search">
-            <input type="search" name="q" value="{{ request('q') }}" placeholder="Bạn cần tìm laptop, macbook, điện thoại...?" aria-label="Tìm kiếm sản phẩm">
+            <input id="search_product" type="search" name="q" maxlength="150" autocomplete="off" value="{{ request('q') }}" placeholder="Tìm máy, hãng, cấu hình…" aria-label="Tìm kiếm sản phẩm">
             <button type="submit">Tìm kiếm</button>
         </form>
 
@@ -58,7 +61,7 @@
                                 <span>Đơn hàng của tôi</span>
                             </a>
                             @if(auth()->user()->isAdmin())
-                                <a href="{{ route('admin.products.index') }}" class="user-dropdown-item" style="color:var(--brand)">
+                                <a href="{{ route('admin.dashboard') }}" class="user-dropdown-item" style="color:var(--brand)">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
                                     <span>Trang quản trị (Admin)</span>
                                 </a>
@@ -125,7 +128,7 @@
                             <span>Đơn hàng của tôi</span>
                         </a>
                         @if(auth()->user()->isAdmin())
-                            <a href="{{ route('admin.products.index') }}" class="mobile-account-link" style="color:var(--brand)">
+                            <a href="{{ route('admin.dashboard') }}" class="mobile-account-link" style="color:var(--brand)">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
                                 <span>Trang quản trị (Admin)</span>
                             </a>
@@ -159,6 +162,9 @@
                     @endif
                 </div>
             @endforeach
+            <div class="nav-item nav-shopping"><a href="{{ route('advisor') }}">Chọn laptop</a></div>
+            <div class="nav-item"><a href="{{ route('compare') }}">So sánh @if(session('comparison'))({{ count(session('comparison')) }})@endif</a></div>
+            <div class="nav-item"><a href="{{ route('warranty') }}">Bảo hành</a></div>
         </div>
     </nav>
 </header>
@@ -193,10 +199,21 @@
     <div class="container footer-grid">
         <div>
             <a href="{{ route('home') }}" class="logo logo-light">TECH<span>ZONE</span></a>
-            <p class="footer-text">Hệ thống bán lẻ laptop, MacBook, điện thoại và tablet chính hãng. Bảo hành minh bạch, hỗ trợ trả góp 0%.</p>
+            <p class="footer-text">Laptop, MacBook, điện thoại và thiết bị công nghệ. Giao hàng toàn quốc.</p>
+            <ul class="footer-links">
+                @if($contact = config('services.shop.phone'))
+                    <li>Hỗ trợ: <a href="tel:{{ preg_replace('/[^\d+]/', '', $contact) }}">{{ $contact }}</a></li>
+                @endif
+                @if($email = config('services.shop.email'))
+                    <li><a href="mailto:{{ $email }}">{{ $email }}</a></li>
+                @endif
+                <li><a href="{{ route('advisor') }}">Tư vấn theo ngân sách</a></li>
+                <li><a href="{{ route('warranty') }}">Tra cứu bảo hành theo serial / IMEI</a></li>
+                <li><a href="{{ route('policies') }}">Giao hàng, thanh toán và đổi trả</a></li>
+            </ul>
         </div>
         <div>
-            <h4>Danh mục</h4>
+            <h2>Danh mục</h2>
             <ul class="footer-links">
                 @foreach($navCategories->take(5) as $category)
                     <li><a href="{{ route('category.show', $category) }}">{{ $category->name }}</a></li>
@@ -209,7 +226,8 @@
     </div>
 </footer>
 
-<script src="{{ asset('js/site.js') }}?v=2" defer></script>
-<script src="{{ asset('js/assistant.js') }}?v=1" defer></script>
+<script src="{{ asset('js/site.js') }}?v=4" defer></script>
+<script src="{{ asset('js/store.js') }}?v=1" defer></script>
+<script src="{{ asset('js/assistant.js') }}?v=2" defer></script>
 </body>
 </html>

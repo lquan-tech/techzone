@@ -5,13 +5,14 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class OrderItem extends Model
 {
     use HasFactory;
 
     protected $fillable = [
-        'order_id', 'product_id', 'product_name', 'variant', 'price', 'quantity', 'subtotal',
+        'order_id', 'product_id', 'product_name', 'variant', 'price', 'quantity', 'subtotal', 'sku', 'warranty_months',
     ];
 
     protected $casts = [
@@ -28,5 +29,10 @@ class OrderItem extends Model
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);
+    }
+
+    public function warranties(): HasMany
+    {
+        return $this->hasMany(Warranty::class);
     }
 }

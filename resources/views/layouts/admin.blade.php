@@ -10,16 +10,20 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/site.css') }}?v=3">
-    <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v=2">
+    <link rel="stylesheet" href="{{ asset('css/site.css') }}?v=4">
+    <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v=4">
+    <script src="{{ asset('js/admin.js') }}?v=1" defer></script>
 </head>
 <body class="admin-body">
 <header class="admin-bar">
     <div class="container admin-bar-inner">
-        <a class="admin-logo" href="{{ route('admin.products.index') }}">TECH<span>ZONE</span> <span>Admin</span></a>
+        <a class="admin-logo" href="{{ route('admin.dashboard') }}">TECH<span>ZONE</span> <span>Admin</span></a>
 
         <nav class="admin-nav">
+            <a href="{{ route('admin.dashboard') }}" @class(['active' => request()->routeIs('admin.dashboard')])>Tổng quan</a>
+            <a href="{{ route('admin.orders.index') }}" @class(['active' => request()->routeIs('admin.orders.*')])>Đơn hàng</a>
             <a href="{{ route('admin.products.index') }}" class="@if(request()->routeIs('admin.products.*')) active @endif">Sản phẩm</a>
+            <a href="{{ route('admin.catalog.index') }}" @class(['active' => request()->routeIs('admin.catalog.*')])>Danh mục & hãng</a>
             <a href="{{ route('admin.reviews.index') }}" class="@if(request()->routeIs('admin.reviews.*')) active @endif">Đánh giá</a>
             <a href="{{ route('home') }}" target="_blank" rel="noopener">Xem shop ↗</a>
         </nav>

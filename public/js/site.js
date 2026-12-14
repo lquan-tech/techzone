@@ -43,7 +43,6 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!input) return;
 
         const min = parseInt(input.getAttribute('min') || '1', 10);
-        const max = parseInt(input.getAttribute('max') || '99', 10);
 
         if (minus) {
             minus.addEventListener('click', function () {
@@ -53,7 +52,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (plus) {
             plus.addEventListener('click', function () {
-                input.value = Math.min(max, (parseInt(input.value, 10) || min) + 1);
+                input.value = Math.min(Number(input.max || 999), (parseInt(input.value, 10) || min) + 1);
             });
         }
     });
@@ -164,6 +163,7 @@ document.addEventListener('DOMContentLoaded', function () {
             })
                 .then(function (response) { return response.json(); })
                 .then(function (data) {
+                    if (term !== input.value.trim() || document.activeElement !== input) return;
                     const items = data.suggestions || [];
                     if (items.length === 0) {
                         dropdown.hidden = true;
@@ -187,7 +187,12 @@ document.addEventListener('DOMContentLoaded', function () {
                 .catch(function () { /* ignore */ });
         }, 250);
 
-        input.addEventListener('input', run);
+        input.addEventListener('input', () => {
+            controller?.abort();
+            dropdown.hidden = true;
+            dropdown.replaceChildren();
+            run();
+        });
         input.addEventListener('focus', function () {
             if (dropdown.innerHTML !== '') dropdown.hidden = false;
         });
@@ -195,7 +200,16 @@ document.addEventListener('DOMContentLoaded', function () {
             if (!form.contains(event.target)) dropdown.hidden = true;
         });
         form.addEventListener('keydown', function (event) {
-            if (event.key === 'Escape') dropdown.hidden = true;
+            if (event.key === 'Escape') {
+                input.focus();
+                dropdown.hidden = true;
+            }
+            if (!dropdown.hidden && ['ArrowDown', 'ArrowUp'].includes(event.key)) {
+                event.preventDefault();
+                const links = [input, ...dropdown.querySelectorAll('a')];
+                const step = event.key === 'ArrowDown' ? 1 : -1;
+                links[(links.indexOf(document.activeElement) + step + links.length) % links.length].focus();
+            }
         });
     }
 
@@ -208,6 +222,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!toast) {
             toast = document.createElement('div');
             toast.className = 'ajax-toast';
+            toast.setAttribute('role', 'status');
             document.body.appendChild(toast);
         }
         toast.textContent = message;
@@ -463,18 +478,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 updateMainCollapseState(willCollapse);
             });
 
-            mainToggle.addEventListener('keydown', function (e) {
-                if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    mainToggle.click();
-                }
-            });
-
-            try {
-                if (sessionStorage.getItem('cfg_filter_collapsed') === '1') {
-                    updateMainCollapseState(true);
-                }
-            } catch (e) {}
+            let collapsed = matchMedia('(max-width: 768px)').matches;
+            try { collapsed ||= sessionStorage.getItem('cfg_filter_collapsed') === '1'; } catch (e) {}
+            updateMainCollapseState(collapsed);
         }
 
         // 1. Toggle collapse groups
@@ -482,7 +488,8 @@ document.addEventListener('DOMContentLoaded', function () {
             header.addEventListener('click', function () {
                 const card = header.closest('.cfg-group-card');
                 if (card) {
-                    card.classList.toggle('is-collapsed');
+                    const collapsed = card.classList.toggle('is-collapsed');
+                    header.setAttribute('aria-expanded', String(!collapsed));
                 }
             });
         });
@@ -491,6 +498,7 @@ document.addEventListener('DOMContentLoaded', function () {
         filterWrap.querySelectorAll('button.cfg-pill-btn[data-filter-key]').forEach(function (btn) {
             btn.addEventListener('click', function (e) {
                 e.preventDefault();
+                if (!form.reportValidity()) return;
                 const key = btn.getAttribute('data-filter-key');
                 const val = btn.getAttribute('data-filter-value');
                 const isSelected = btn.classList.contains('is-selected');
@@ -523,56 +531,43 @@ document.addEventListener('DOMContentLoaded', function () {
             const highlight = sliderZone.querySelector('[data-slider-highlight]');
             const hiddenMin = document.getElementById('cfgHiddenPriceMin');
             const hiddenMax = document.getElementById('cfgHiddenPriceMax');
-            const maxLimit = 100000000;
+            const step = Number(rangeMax.step);
+            const format = new Intl.NumberFormat('vi-VN');
 
-            function formatCurrency(val) {
-                return new Intl.NumberFormat('vi-VN').format(val) + 'đ';
-            }
-
+            // Preserve exact typed prices; the thumbs only represent half-million increments.
             function updateSliderUI() {
-                let minVal = parseInt(rangeMin.value, 10) || 0;
-                let maxVal = parseInt(rangeMax.value, 10) || maxLimit;
-
-                if (minVal > maxVal) {
-                    const temp = minVal;
-                    minVal = maxVal;
-                    maxVal = temp;
-                }
-
-                if (displayMin) displayMin.value = formatCurrency(minVal);
-                if (displayMax) displayMax.value = formatCurrency(maxVal);
-
-                if (highlight) {
-                    const leftPct = Math.max(0, Math.min(100, (minVal / maxLimit) * 100));
-                    const rightPct = Math.max(0, Math.min(100, 100 - (maxVal / maxLimit) * 100));
-                    highlight.style.left = leftPct + '%';
-                    highlight.style.right = rightPct + '%';
-                }
+                const low = Number(hiddenMin.value);
+                const high = Number(hiddenMax.value);
+                const end = Math.max(+rangeMax.max, (Math.ceil(Math.max(low, high) / step) + 1) * step);
+                rangeMin.max = rangeMax.max = end;
+                rangeMin.value = low;
+                rangeMax.value = high || end;
+                if (document.activeElement !== displayMin) displayMin.value = format.format(low);
+                if (document.activeElement !== displayMax) displayMax.value = high ? format.format(high) : '';
+                displayMax.setCustomValidity(high && high < low ? 'Giá tối đa phải bằng hoặc lớn hơn giá tối thiểu.' : '');
+                rangeMin.setAttribute('aria-valuetext', format.format(low) + '₫');
+                rangeMax.setAttribute('aria-valuetext', high ? format.format(high) + '₫' : 'Không giới hạn');
+                highlight.style.left = low / end * 100 + '%';
+                highlight.style.right = high ? 100 - high / end * 100 + '%' : '0%';
             }
 
-            rangeMin.addEventListener('input', updateSliderUI);
-            rangeMax.addEventListener('input', updateSliderUI);
-
-            function onSliderRelease() {
-                let minVal = parseInt(rangeMin.value, 10) || 0;
-                let maxVal = parseInt(rangeMax.value, 10) || maxLimit;
-
-                if (minVal > maxVal) {
-                    const temp = minVal;
-                    minVal = maxVal;
-                    maxVal = temp;
-                }
-
-                if (hiddenMin) hiddenMin.value = minVal > 0 ? minVal : '';
-                if (hiddenMax) hiddenMax.value = maxVal < maxLimit ? maxVal : '';
-
-                form.submit();
+            for (const [display, hidden] of [[displayMin, hiddenMin], [displayMax, hiddenMax]]) {
+                display.addEventListener('focus', () => display.select());
+                display.addEventListener('input', () => {
+                    display.value = display.value.replace(/\D/g, '').slice(0, 10);
+                    hidden.value = +display.value || '';
+                    updateSliderUI();
+                });
+                display.addEventListener('blur', updateSliderUI);
             }
-
-            rangeMin.addEventListener('change', onSliderRelease);
-            rangeMax.addEventListener('change', onSliderRelease);
-
-            // Initial position
+            rangeMin.addEventListener('input', () => {
+                hiddenMin.value = Math.min(+rangeMin.value, +hiddenMax.value || +rangeMin.max - step, 9999999999) || '';
+                updateSliderUI();
+            });
+            rangeMax.addEventListener('input', () => {
+                hiddenMax.value = rangeMax.value === rangeMax.max ? '' : Math.min(9999999999, Math.max(+rangeMax.value, +hiddenMin.value, step));
+                updateSliderUI();
+            });
             updateSliderUI();
         }
     }
@@ -609,6 +604,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 if (storageText) storageText.textContent = storage;
                 if (variantInput) variantInput.value = storage;
+                const comparison = document.querySelector('[data-compare-variant]');
+                if (comparison) comparison.value = storage;
                 if (finalPriceEl) finalPriceEl.textContent = finalFormatted;
 
                 if (originalPriceEl) {
@@ -631,13 +628,24 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 if (stockEl) {
                     stockEl.textContent = stock > 0 ? ('Còn ' + stock + ' sản phẩm') : 'Tạm hết hàng';
+                    stockEl.className = stock > 0 ? 'in' : 'out';
                 }
+                const buy = document.getElementById('product-buy');
+                buy.querySelector('[data-sticky-variant]').textContent = storage;
+                buy.querySelector('[data-sticky-price]').textContent = finalFormatted;
+                const quantity = buy.elements.quantity;
+                quantity.max = Math.min(999, stock);
+                quantity.value = Math.max(1, Math.min(+quantity.max, +quantity.value || 1));
+                buy.querySelectorAll('button[type="submit"]').forEach(b => b.disabled = !stock);
+                const url = new URL(location.href);
+                url.searchParams.set('variant', storage);
+                history.replaceState(null, '', url);
 
                 // Update specs table row for storage
                 const specsRows = document.querySelectorAll('.specs-table tr');
                 specsRows.forEach(function (row) {
                     const th = row.querySelector('th');
-                    if (th && (th.textContent.includes('Bộ nhớ') || th.textContent.includes('Dung lượng'))) {
+                    if (th?.textContent.trim() === 'Bộ nhớ') {
                         const td = row.querySelector('td');
                         if (td) td.textContent = storage;
                     }
@@ -652,6 +660,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const form = event.target;
         if (!form || !form.action) return;
         if (!/\/gio-hang\/them\//.test(form.action)) return;
+        if (event.submitter?.name === 'buy_now') return;
         event.preventDefault();
 
         const button = form.querySelector('button[type="submit"]');
@@ -666,11 +675,16 @@ document.addEventListener('DOMContentLoaded', function () {
             },
             body: new FormData(form)
         })
-            .then(function (response) {
-                if (!response.ok) throw new Error('HTTP ' + response.status);
-                return response.json();
+            .then(async function (response) {
+                const data = await response.json();
+                if (!response.ok) {
+                    showToast(data.errors?.cart?.[0] || data.message || 'Vui lòng kiểm tra giỏ hàng.');
+                    return null;
+                }
+                return data;
             })
             .then(function (data) {
+                if (!data) return;
                 if (data.cart_count !== undefined) updateCartCount(data.cart_count);
                 showToast(data.message || 'Đã thêm vào giỏ hàng.');
                 const qty = form.querySelector('input[name="quantity"]');
@@ -680,7 +694,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 showToast('Không thêm được vào giỏ. Vui lòng thử lại.');
             })
             .finally(function () {
-                if (button) button.disabled = false;
+                if (button) button.disabled = form.elements.quantity?.max === '0';
             });
     });
 });

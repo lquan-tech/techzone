@@ -17,51 +17,40 @@ class CategoryController extends Controller
 
         $category->load('children', 'parent');
 
-        $deviceType = $request->query('device_type') ?: ($category->deviceType() ?? 'laptop');
+        $deviceType = $category->deviceType() ?? 'all';
+        $ids = $category->descendantIds();
 
         $query = Product::query()
             ->active()
-            ->whereIn('category_id', $category->descendantIds())
+            ->whereIn('category_id', $ids)
             ->with(['brand', 'category'])
             ->withRatingStats();
 
-        // Áp dụng bộ lọc cấu hình, thương hiệu, khoảng giá
+        $priceSlider = $filterService->priceSlider($query, $request);
         $query = $filterService->filter($query, $request, $deviceType);
 
         $sort = $request->query('sort', 'newest');
-        match ($sort) {
-            'price_asc' => $query->orderByRaw('COALESCE(NULLIF(sale_price, 0), price) asc'),
-            'price_desc' => $query->orderByRaw('COALESCE(NULLIF(sale_price, 0), price) desc'),
-            'bestseller' => $query->orderByDesc('sold_count'),
-            'top_rated' => $query->orderByDesc('approved_reviews_avg_rating')->orderByDesc('approved_reviews_count'),
-            default => $query->latest(),
-        };
+        $filterService->sort($query, $sort);
 
         $products = $query->paginate(12)->withQueryString();
 
         $brands = Brand::query()
             ->active()
-            ->whereHas('products', fn ($q) => $q->whereIn('category_id', $category->descendantIds())->where('is_active', true))
+            ->whereHas('products', fn ($q) => $q->whereIn('category_id', $ids)->where('is_active', true))
             ->orderBy('name')
             ->get();
 
         $filterDefinitions = $filterService->getFilterDefinitions($deviceType, $category);
         $activeFilterChips = $filterService->getActiveFilterChips($request, $deviceType);
 
-        return view('category', [
+        return view('catalog', [
             'category' => $category,
             'products' => $products,
             'brands' => $brands,
             'deviceType' => $deviceType,
             'filterDefinitions' => $filterDefinitions,
+            'priceSlider' => $priceSlider,
             'activeFilterChips' => $activeFilterChips,
-            'filters' => [
-                'brand' => (array) $request->query('brand', []),
-                'price' => $request->query('price'),
-                'price_min' => $request->query('price_min'),
-                'price_max' => $request->query('price_max'),
-                'sort' => $sort,
-            ],
         ]);
     }
 }

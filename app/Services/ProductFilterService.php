@@ -3,8 +3,10 @@
 namespace App\Services;
 
 use App\Models\Category;
+use App\Models\Product;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class ProductFilterService
 {
@@ -89,6 +91,13 @@ class ProductFilterService
      */
     public function filter(Builder $query, Request $request, ?string $deviceType = null): Builder
     {
+        if ($request->query->has('storage')) {
+            $storage = collect((array) $request->query('storage'))->filter(fn ($value) => is_string($value))
+                ->map(fn ($value) => strtolower(preg_replace('/\s+/', '', $value)))
+                ->filter(fn ($value) => preg_match('/^[1-9]\d{0,4}(?:gb|tb)$/', $value))
+                ->unique()->take(16)->values()->all();
+            $request->query->set('storage', $storage);
+        }
         $this->applyBrandFilter($query, $request);
         $this->applyPriceFilter($query, $request);
 
@@ -107,11 +116,23 @@ class ProductFilterService
         });
         $this->applyMultiOptionFilter($query, $request, 'ram_size', function (Builder $w, string $val) {
             $token = strtoupper($val);
-            $this->orLikeColumns($w, ['specs->RAM', 'name', 'specs'], [$token]);
-        });
-        $this->applyMultiOptionFilter($query, $request, 'storage', function (Builder $w, string $val) {
-            if (isset(self::STORAGE_PATTERNS[$val])) {
-                $this->orLikeColumns($w, ['specs', 'name'], self::STORAGE_PATTERNS[$val]);
+            $size = (int) $token;
+            if ($size < 1 || $token !== $size.'GB') {
+                return;
+            }
+            // Do not match 8GB inside a 128GB storage option or a graphics card name.
+            $w->where('specs->RAM', 'like', $token.'%')
+                ->orWhere('specs->RAM', 'like', $size.' GB%')
+                ->orWhere('specs->RAM', 'like', $size.'-%')
+                ->orWhere('specs->RAM', 'like', '%-'.$token.'%')
+                ->orWhere(fn ($q) => $q->whereNull('specs->RAM')->where('name', 'like', '% '.$token.'%'));
+            // Only the installed modules count, not the maximum upgrade listed later.
+            foreach ([1, 2, 4] as $modules) {
+                if ($size % $modules === 0) {
+                    $module = ($size / $modules).'GB';
+                    $w->orWhere('specs->RAM', 'like', $modules.' x '.$module.'%')
+                        ->orWhere('specs->RAM', 'like', '% '.$modules.' x '.$module.'%');
+                }
             }
         });
         $this->applyMultiOptionFilter($query, $request, 'vga', fn (Builder $w, string $val) => $this->applyVgaCriterion($w, $val));
@@ -147,24 +168,102 @@ class ProductFilterService
         });
     }
 
-    private function applyPriceFilter(Builder $query, Request $request): void
+    public function searchText(Request $request): string
     {
-        $priceExpression = 'CAST(COALESCE(NULLIF(sale_price, 0), price) AS DECIMAL(12, 2))';
+        $text = trim($request->string('q')->limit(150, '')->toString());
+        if (preg_match('/\b(64|128|256|512|1024)\s*gb\b|\b[1-9]\d?\s*tb\b/iu', $text, $match)) {
+            $storage = strtolower(preg_replace('/\s+/', '', $match[0]));
+            if (! $request->query('storage')) {
+                $request->query->set('storage', [$storage === '1024gb' ? '1tb' : $storage]);
+            }
+            $text = trim(str_replace($match[0], '', $text));
+            $request->query->set('q', $text);
+        }
+
+        return $text;
+    }
+
+    public function sort(Builder $query, string $sort): Builder
+    {
+        match ($sort) {
+            'price_asc' => $query->orderBy('listing_price'),
+            'price_desc' => $query->orderByDesc('listing_price'),
+            'bestseller' => $query->orderByDesc('sold_count'),
+            'top_rated' => $query->orderByDesc('approved_reviews_avg_rating')->orderByDesc('approved_reviews_count'),
+            default => $query->latest('products.created_at'),
+        };
+
+        return $query->orderByDesc('products.id');
+    }
+
+    /** @return array{int, int} A zero upper bound means no ceiling. */
+    private function priceBounds(Request $request): array
+    {
         $minPrice = $request->query('price_min');
         $maxPrice = $request->query('price_max');
         $range = $request->query('price');
 
-        if ($range && ! ($minPrice !== null || $maxPrice !== null)) {
-            [$min, $max] = array_pad(explode('-', $range, 2), 2, null);
-            $minPrice = is_numeric($min) ? (float) $min : null;
-            $maxPrice = is_numeric($max) ? (float) $max : null;
+        if (is_string($range) && $minPrice === null && $maxPrice === null) {
+            [$minPrice, $maxPrice] = array_pad(explode('-', $range, 2), 2, null);
         }
+        $price = fn ($value) => is_numeric($value) ? max(0, min(9999999999, (int) $value)) : 0;
 
-        if (is_numeric($minPrice) && (float) $minPrice > 0) {
-            $query->whereRaw("$priceExpression >= ?", [(float) $minPrice]);
+        return [$price($minPrice), $price($maxPrice)];
+    }
+
+    public function priceSlider(Builder $catalog, Request $request): array
+    {
+        [$minVal, $maxVal] = $this->priceBounds($request);
+        // Compute the scale before filtering so a selected ceiling can be raised again.
+        $highest = (clone $catalog)->leftJoinSub(Product::storageRows(), 'v', 'v.pid', '=', 'products.id')
+            ->max(DB::raw('coalesce(v.regular, products.price)'));
+        $step = 500000;
+        $rangeEnd = ((int) ceil(max(10000000, $minVal, $maxVal, (int) $highest) / $step) + 1) * $step;
+
+        return compact('minVal', 'maxVal', 'step', 'rangeEnd');
+    }
+
+    /** Price filters and pagination use the same eligible storage option as the card. */
+    private function applyPriceFilter(Builder $query, Request $request): void
+    {
+        [$low, $high] = $this->priceBounds($request);
+        $high = $high ?: 9999999999;
+        $storage = $request->query('storage', []);
+
+        $cost = '(case when sale > 0 and sale < regular then sale else regular end)';
+        $offers = Product::storageRows()
+            ->when($storage, fn ($q) => $q->whereIn(DB::raw('LOWER(capacity)'), $storage))
+            ->whereBetween(DB::raw($cost), [$low, $high])
+            ->selectRaw("pid, coalesce(min(case when available > 0 then $cost end),min($cost)) as option_price")
+            ->groupBy('pid');
+        $query->leftJoinSub($offers, 'offers', 'offers.pid', '=', 'products.id');
+        $base = 'CASE WHEN products.sale_price > 0 AND products.sale_price < products.price THEN products.sale_price ELSE products.price END';
+        $price = "COALESCE(offers.option_price,$base)";
+        if ($query->getQuery()->columns === null) {
+            $query->select('products.*');
         }
-        if (is_numeric($maxPrice) && (float) $maxPrice > 0) {
-            $query->whereRaw("$priceExpression <= ?", [(float) $maxPrice]);
+        $query->selectRaw("$price as listing_price")
+            ->where(fn ($q) => $q->whereNull('specs->storage_options[0]')->orWhereNotNull('offers.pid'))
+            ->whereBetween(DB::raw($price), [$low, $high]);
+
+        if ($storage) {
+            // For variant products the joined offer is authoritative. For fixed configurations
+            // look at storage fields, not unrelated numbers such as the maximum RAM upgrade.
+            $patterns = collect($storage)->flatMap(fn ($v) => self::STORAGE_PATTERNS[$v] ?? [strtoupper($v)])
+                ->flatMap(fn ($v) => [$v, preg_replace('/(GB|TB)$/', ' $1', $v)])->unique()->all();
+            $columns = ['specs->Ổ cứng', 'specs->Bộ nhớ', 'specs->SSD', 'specs->ROM'];
+            if (DB::getDriverName() === 'sqlite') {
+                // Older JSON1 compares the raw key bytes. Eloquent escapes Unicode, SQL imports may not.
+                foreach (['Ổ cứng', 'Bộ nhớ'] as $key) {
+                    $columns[] = 'specs->'.trim(json_encode($key), '"');
+                }
+            }
+            $query->where(function (Builder $q) use ($columns, $patterns) {
+                $q->whereNotNull('offers.pid');
+                $this->orLikeColumns($q, $columns, $patterns);
+                $q->orWhere(fn ($q) => $q->whereNull($columns)
+                    ->where(fn ($q) => $this->orLikeColumns($q, ['name'], $patterns)));
+            });
         }
     }
 
@@ -316,6 +415,7 @@ class ProductFilterService
     public function getFilterDefinitions(string $deviceType, ?Category $category = null): array
     {
         return match ($deviceType) {
+            'phu-kien', 'tablet', 'all' => [],
             'pc' => [
                 [
                     'key' => 'demand',
@@ -671,6 +771,13 @@ class ProductFilterService
         $chips = [];
         $definitions = $this->getFilterDefinitions($deviceType);
         $queryParams = $request->query();
+        unset($queryParams['page']);
+        if (! in_array('brand', array_column($definitions, 'key'), true)) {
+            $definitions[] = ['key' => 'brand', 'options' => []];
+        }
+        if (! in_array('storage', array_column($definitions, 'key'), true)) {
+            $definitions[] = ['key' => 'storage', 'options' => []];
+        }
 
         // 1. Duyệt qua các nhóm cấu hình
         foreach ($definitions as $group) {
@@ -710,11 +817,8 @@ class ProductFilterService
         }
 
         // 2. Chip cho khoảng giá
-        $minPrice = $request->query('price_min');
-        $maxPrice = $request->query('price_max');
-        $range = $request->query('price');
-
-        if ($minPrice || $maxPrice || $range) {
+        [$minPrice, $maxPrice] = $this->priceBounds($request);
+        if ($minPrice || $maxPrice) {
             $priceLabel = '';
             if ($minPrice && $maxPrice) {
                 $priceLabel = number_format((float) $minPrice, 0, ',', '.').'đ – '.number_format((float) $maxPrice, 0, ',', '.').'đ';
@@ -722,9 +826,6 @@ class ProductFilterService
                 $priceLabel = 'Từ '.number_format((float) $minPrice, 0, ',', '.').'đ';
             } elseif ($maxPrice) {
                 $priceLabel = 'Đến '.number_format((float) $maxPrice, 0, ',', '.').'đ';
-            } elseif ($range) {
-                [$min, $max] = array_pad(explode('-', $range, 2), 2, null);
-                $priceLabel = number_format((float) $min, 0, ',', '.').'đ – '.number_format((float) $max, 0, ',', '.').'đ';
             }
 
             $newParams = $queryParams;

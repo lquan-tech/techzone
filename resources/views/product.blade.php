@@ -3,6 +3,27 @@
 @section('title', $product->name.' — TECHZONE')
 @section('meta_description', $product->short_description ?? $product->name)
 
+@push('meta')
+    @php
+        $gallery = $product->images->pluck('path')->prepend($product->thumbnail)->filter()->unique()->values();
+        $schema = [
+            '@context' => 'https://schema.org', '@type' => 'Product',
+            'name' => $product->name, 'description' => $product->short_description,
+            'image' => $gallery->map(fn ($path) => asset($path)),
+            'offers' => collect($product->storageOptions() ?: [$selected])->map(fn ($offer) => [
+                '@type' => 'Offer', 'priceCurrency' => 'VND', 'price' => $offer['final_price'],
+                'url' => route('product.show', ['product' => $product, 'variant' => $offer['storage']]),
+                'sku' => $product->skuFor($offer['storage']),
+                'availability' => 'https://schema.org/'.($offer['stock'] > 0 ? 'InStock' : 'OutOfStock'),
+            ]),
+        ];
+    @endphp
+    @if($gallery->isNotEmpty())
+        <meta property="og:image" content="{{ asset($gallery->first()) }}">
+    @endif
+    <script type="application/ld+json">{!! \Illuminate\Support\Js::encode($schema) !!}</script>
+@endpush
+
 @section('content')
     <div class="container page">
         <nav class="breadcrumb">
@@ -18,21 +39,21 @@
         <div class="product-detail">
             <div>
                 <div class="gallery-main">
-                    @if($product->thumbnail)
-                        <img src="{{ asset($product->thumbnail) }}" alt="{{ $product->name }}">
+                    @if($gallery->isNotEmpty())
+                        <img src="{{ asset($gallery->first()) }}" alt="{{ $product->name }}" fetchpriority="high">
                     @else
                         {{ $product->brand?->name ?? 'TECHZONE' }}
                     @endif
                 </div>
-                <div class="gallery-thumbs">
-                    @forelse($product->images as $image)
-                        <img class="thumb" src="{{ asset($image->path) }}" alt="{{ $product->name }} — ảnh {{ $loop->iteration }}" loading="lazy">
-                    @empty
-                        <div class="thumb">Ảnh 1</div>
-                        <div class="thumb">Ảnh 2</div>
-                        <div class="thumb">Ảnh 3</div>
-                    @endforelse
-                </div>
+                @if($gallery->count() > 1)
+                    <div class="gallery-thumbs">
+                        @foreach($gallery as $path)
+                            <button type="button" class="thumb" data-photo aria-label="Xem ảnh {{ $loop->iteration }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}">
+                                <img src="{{ asset($path) }}" alt="" loading="lazy">
+                            </button>
+                        @endforeach
+                    </div>
+                @endif
             </div>
 
             <div>
@@ -55,23 +76,23 @@
                 </a>
 
                 <div class="detail-price" data-detail-price>
-                    <strong data-final-price-text>{{ number_format($product->final_price, 0, ',', '.') }}₫</strong>
-                    <s data-original-price-text @style(['display: none' => $product->final_price >= (float) $product->price])>{{ number_format((float) $product->price, 0, ',', '.') }}₫</s>
-                    <span class="badge-sale" data-discount-badge style="position:static" @style(['display: none' => $product->discount_percent <= 0])>-{{ $product->discount_percent }}%</span>
+                    <strong data-final-price-text>{{ number_format($selected['final_price'], 0, ',', '.') }}₫</strong>
+                    <s data-original-price-text @style(['display: none' => $selected['final_price'] >= $selected['price']])>{{ number_format($selected['price'], 0, ',', '.') }}₫</s>
+                    <span class="badge-sale" data-discount-badge @style(['position:static', 'display: none' => $selected['discount_percent'] <= 0])>-{{ $selected['discount_percent'] }}%</span>
                 </div>
 
                 @if($product->hasStorageOptions())
                     <div class="product-variants" data-product-variants>
                         <div class="variants-heading">
                             <span class="variants-label">Chọn dung lượng:</span>
-                            <strong class="variants-active-name" data-selected-storage-text>{{ $product->defaultStorageOption()['storage'] ?? '' }}</strong>
+                            <strong class="variants-active-name" data-selected-storage-text>{{ $selected['storage'] }}</strong>
                         </div>
                         <div class="variants-grid">
                             @foreach($product->storageOptions() as $opt)
                                 @php
-                                    $isSelected = $loop->first;
+                                    $isSelected = $selected['storage'] === $opt['storage'];
                                 @endphp
-                                <button type="button" 
+                                <button type="button"
                                         class="variant-btn {{ $isSelected ? 'is-active' : '' }}"
                                         data-variant-btn
                                         data-storage="{{ $opt['storage'] }}"
@@ -91,37 +112,43 @@
                     </div>
                 @endif
 
-                <p class="stock-line">
+                <p class="stock-line" aria-live="polite">
                     Tình trạng:
-                    @if($product->stock > 0)
-                        <span class="in" data-stock-text>Còn {{ $product->stock }} sản phẩm</span>
+                    @if($selected['stock'] > 0)
+                        <span class="in" data-stock-text>Còn {{ $selected['stock'] }} sản phẩm</span>
                     @else
                         <span class="out" data-stock-text>Tạm hết hàng</span>
                     @endif
                     · Đã bán {{ $product->sold_count }}
                 </p>
 
-                <form method="POST" action="{{ route('cart.add', $product) }}">
+                <form method="POST" action="{{ route('cart.add', $product) }}" id="product-buy">
                     @csrf
                     @if($product->hasStorageOptions())
-                        <input type="hidden" name="variant" value="{{ $product->defaultStorageOption()['storage'] ?? '' }}" data-variant-input>
+                        <input type="hidden" name="variant" value="{{ $selected['storage'] }}" data-variant-input>
                     @endif
                     <div class="buy-box">
                         <div class="qty" data-qty>
                             <button type="button" data-qty-minus aria-label="Giảm">−</button>
-                            <input type="number" name="quantity" value="1" min="1" max="{{ max(1, $product->stock) }}">
+                            <input type="number" name="quantity" aria-label="Số lượng" value="1" min="1" max="{{ min(999, $selected['stock']) }}">
                             <button type="button" data-qty-plus aria-label="Tăng">+</button>
                         </div>
-                        <button type="submit" class="btn btn-primary btn-lg" @disabled($product->stock < 1)>
-                            {{ $product->stock < 1 ? 'Tạm hết hàng' : 'Thêm vào giỏ hàng' }}
-                        </button>
+                        <div class="purchase-actions">
+                            <div class="purchase-summary"><span data-sticky-variant>{{ $selected['storage'] }}</span> <strong data-sticky-price>{{ number_format($selected['final_price'], 0, ',', '.') }}₫</strong></div>
+                            <button type="submit" class="btn btn-outline" @disabled(!$selected['stock'])>Thêm vào giỏ</button>
+                            <button type="submit" class="btn btn-primary" name="buy_now" value="1" @disabled(!$selected['stock'])>Mua ngay</button>
+                        </div>
                     </div>
                 </form>
+                @if(app(\App\Services\CartService::class)->count())
+                    <small class="cart-sub">Mua ngay sẽ chuyển đến thanh toán cùng các món trong giỏ.</small>
+                @endif
+                @include('partials.compare-action', ['capacity' => $selected['storage'], 'detail' => true])
 
                 <ul class="policy-list">
-                    <li>Bảo hành {{ $product->warranty_months }} tháng chính hãng</li>
+                    @if($product->warranty_months)<li><a href="{{ route('warranty') }}">Bảo hành {{ $product->warranty_months }} tháng · Tra cứu →</a></li>@endif
                     <li>Đổi mới trong 7 ngày nếu lỗi nhà sản xuất</li>
-                    <li>Hỗ trợ trả góp 0% qua thẻ tín dụng</li>
+                    <li>Miễn phí giao hàng từ 5.000.000₫</li>
                 </ul>
             </div>
         </div>
@@ -136,7 +163,7 @@
                             @continue($label === 'storage_options' || is_array($value))
                             <tr>
                                 <th>{{ $label }}</th>
-                                <td>{{ $value }}</td>
+                                <td>{{ $selected['storage'] && $label === 'Bộ nhớ' ? $selected['storage'] : $value }}</td>
                             </tr>
                         @endforeach
                         </tbody>
@@ -147,10 +174,12 @@
             @endif
         </section>
 
-        <section class="tab-section">
-            <h2>Mô tả sản phẩm</h2>
-            <div class="article-body">{!! $product->description !!}</div>
-        </section>
+        @if($description = $product->descriptionHtml())
+            <section class="tab-section">
+                <h2>Mô tả sản phẩm</h2>
+                <div class="article-body">{!! $description !!}</div>
+            </section>
+        @endif
 
         <section class="tab-section" id="danh-gia">
             <h2>Đánh giá &amp; nhận xét ({{ $reviewsCount }})</h2>
@@ -173,7 +202,7 @@
                         @endphp
                         <div class="rating-bar-row">
                             <span class="rating-bar-label">{{ $star }} <span class="star-icon">★</span></span>
-                            <div class="rating-bar-track" role="progressbar" aria-valuenow="{{ $bar['percent'] }}" aria-valuemin="0" aria-valuemax="100">
+                            <div class="rating-bar-track" role="progressbar" aria-label="Tỷ lệ {{ $star }} sao" aria-valuenow="{{ $bar['percent'] }}" aria-valuemin="0" aria-valuemax="100">
                                 <div class="rating-bar-fill" style="width: {{ $bar['percent'] }}%"></div>
                             </div>
                             <span class="rating-bar-count">{{ $bar['count'] }} đánh giá ({{ $bar['percent'] }}%)</span>
@@ -228,8 +257,9 @@
                     </div>
 
                     <div class="review-form-actions">
+                        @guest<p class="cart-sub">Nhận xét của khách vãng lai sẽ hiển thị sau khi được duyệt.</p>@endguest
                         <button type="submit" class="btn btn-primary">
-                            {{ isset($userReview) && $userReview ? 'Cập nhật đánh giá' : 'Gửi đánh giá 5 sao' }}
+                            {{ isset($userReview) && $userReview ? 'Cập nhật đánh giá' : 'Gửi đánh giá' }}
                         </button>
                     </div>
                 </form>
@@ -244,6 +274,9 @@
                         <div class="review-content">
                             <div class="review-head">
                                 <strong>{{ $review->name }}</strong>
+                                @if($review->user_id && $buyers->contains($review->user_id))
+                                    <span class="verified-purchase">✓ Đã mua hàng</span>
+                                @endif
                                 <span class="stars" aria-label="{{ $review->rating }} trên 5 sao">{{ str_repeat('★', $review->rating) }}{{ str_repeat('☆', 5 - $review->rating) }}</span>
                                 <span class="rating-tag">{{ $starLabels[$review->rating] ?? '' }}</span>
                                 <span class="cart-sub">{{ $review->created_at?->format('d/m/Y') }}</span>

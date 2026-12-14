@@ -12,12 +12,14 @@ class ProductImageStorage
 {
     public const DIRECTORY = 'images/products/real';
 
+    public const UPLOADS = 'images/products/uploads';
+
     /**
      * Nhận file upload, chuẩn hoá về WebP (tối đa 1400px) và gắn vào sản phẩm.
      */
     public function storeUploadedFile(UploadedFile $file, Product $product): ProductImage
     {
-        $path = $this->encode($file->getRealPath(), $product->slug);
+        $path = $this->encode($file->getRealPath(), $product->slug, self::UPLOADS);
 
         return $this->attach($product, $path);
     }
@@ -100,11 +102,11 @@ class ProductImageStorage
         return $this->convertToWebp($source, $cleanDir, $cleanName, $maxDim, $quality);
     }
 
-    private function encode(string $source, string $slug): string
+    private function encode(string $source, string $slug, string $directory = self::DIRECTORY): string
     {
         $name = $slug.'-'.Str::lower(Str::random(8)).'.webp';
 
-        return $this->convertToWebp($source, self::DIRECTORY, $name, 1400, 86);
+        return $this->convertToWebp($source, $directory, $name, 1400, 86);
     }
 
     private function convertToWebp(string $source, string $relativeDir, string $fileName, int $maxDim, int $quality): string
@@ -117,6 +119,10 @@ class ProductImageStorage
             ]);
         }
 
+        $dimensions = @getimagesize($source);
+        if (! $dimensions || max($dimensions[0], $dimensions[1]) > 12000 || $dimensions[0] * $dimensions[1] > 25000000) {
+            throw ValidationException::withMessages(['images' => 'Ảnh không hợp lệ hoặc lớn hơn 25 megapixel.']);
+        }
         $data = @file_get_contents($source);
         $image = $data !== false ? @imagecreatefromstring($data) : false;
 
@@ -138,14 +144,6 @@ class ProductImageStorage
             $image = $trueColor;
         }
 
-        if ($width < 1 || $height < 1 || $width > 12000 || $height > 12000) {
-            imagedestroy($image);
-
-            throw ValidationException::withMessages([
-                'images' => 'Kích thước ảnh không hợp lệ (tối đa 12000px).',
-            ]);
-        }
-
         if (max($width, $height) > $maxDim) {
             $ratio = $maxDim / max($width, $height);
             $newWidth = max(1, (int) round($width * $ratio));
@@ -162,8 +160,11 @@ class ProductImageStorage
 
         $fullPath = $directory.DIRECTORY_SEPARATOR.$fileName;
 
-        imagewebp($image, $fullPath, $quality);
+        $saved = imagewebp($image, $fullPath, $quality);
         imagedestroy($image);
+        if (! $saved || ! is_file($fullPath) || ! filesize($fullPath)) {
+            throw ValidationException::withMessages(['images' => 'Không lưu được ảnh WebP.']);
+        }
 
         return $relativeDir.'/'.$fileName;
     }

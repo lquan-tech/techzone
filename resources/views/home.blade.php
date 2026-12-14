@@ -1,36 +1,45 @@
 @extends('layouts.app')
 
 @section('title', 'TECHZONE — Laptop, MacBook, điện thoại chính hãng')
-@section('meta_description', 'Mua laptop, MacBook, điện thoại, tablet chính hãng tại TECHZONE. Bảo hành dài, trả góp 0%, giao hàng toàn quốc.')
+@section('meta_description', 'So sánh laptop, MacBook, điện thoại và tablet tại TECHZONE. Chọn theo ngân sách, kiểm tra giá từng phiên bản, giao hàng toàn quốc.')
 
 @section('content')
+    @php
+        $laptop = $categories->firstWhere('slug', 'laptop');
+    @endphp
     <section class="container hero">
         <div class="hero-main">
-            <span class="hero-kicker">Bảo hành chính hãng · Trả góp 0%</span>
-            <h1>Chọn đúng chiếc laptop cho công việc và học tập</h1>
-            <p>Tư vấn cấu hình theo nhu cầu, giá minh bạch, hỗ trợ đổi trả trong 7 ngày. Hơn 600 mẫu laptop, MacBook và thiết bị di động sẵn hàng.</p>
+            <span class="hero-kicker">TECHZONE · Tư vấn chọn máy</span>
+            <h1>{{ $laptop ? 'Chọn đúng chiếc laptop cho công việc và học tập' : 'Chọn thiết bị phù hợp với bạn' }}</h1>
+            <p>Chọn theo ngân sách, so sánh cấu hình và kiểm tra giá từng phiên bản trước khi mua.</p>
             <div class="hero-actions">
-                <a class="btn btn-primary btn-lg" href="{{ route('category.show', 'laptop') }}">Xem laptop</a>
-                <a class="btn btn-outline btn-lg" href="{{ route('search') }}">Tìm theo nhu cầu</a>
+                @if($laptop)
+                    <a class="btn btn-primary btn-lg" href="{{ route('category.show', $laptop) }}">Xem laptop</a>
+                    <a class="btn btn-outline btn-lg" href="{{ route('advisor') }}">Tìm theo nhu cầu</a>
+                @else
+                    <a class="btn btn-primary btn-lg" href="{{ route('search') }}">Xem sản phẩm</a>
+                @endif
             </div>
             <div class="hero-stats">
-                <div><strong>600+</strong><span>mẫu sản phẩm</span></div>
-                <div><strong>36 tháng</strong><span>bảo hành chính hãng</span></div>
-                <div><strong>0%</strong><span>trả góp qua thẻ</span></div>
+                <div><strong>{{ $productTotal }}</strong><span>mẫu sản phẩm</span></div>
+                <div><strong>7 ngày</strong><span>đổi lỗi nhà sản xuất</span></div>
+                <div><strong>Từ 5 triệu</strong><span>miễn phí giao hàng</span></div>
             </div>
         </div>
 
         @if($heroProduct)
             <div class="hero-feature">
                 <span class="tag">Sản phẩm nổi bật</span>
-                <a class="hero-feature-img" href="{{ route('product.show', $heroProduct) }}">
-                    <img src="{{ asset($heroProduct->thumbnail) }}" alt="{{ $heroProduct->name }}">
-                </a>
+                @if($heroProduct->thumbnail)
+                    <a class="hero-feature-img" href="{{ route('product.show', $heroProduct) }}">
+                        <img src="{{ asset($heroProduct->thumbnail) }}" alt="{{ $heroProduct->name }}">
+                    </a>
+                @endif
                 <div class="hero-feature-body">
-                    <h3><a href="{{ route('product.show', $heroProduct) }}">{{ $heroProduct->name }}</a></h3>
+                    <h2><a href="{{ route('product.show', $heroProduct) }}">{{ $heroProduct->name }}</a></h2>
                     <div class="hero-feature-price">
-                        {{ number_format($heroProduct->final_price, 0, ',', '.') }}₫
-                        @if($heroProduct->final_price < (float) $heroProduct->price)
+                        {{ number_format($heroProduct->startingPrice(), 0, ',', '.') }}₫
+                        @if(!$heroProduct->hasStorageOptions() && $heroProduct->final_price < (float) $heroProduct->price)
                             <s>{{ number_format((float) $heroProduct->price, 0, ',', '.') }}₫</s>
                         @endif
                     </div>
@@ -40,11 +49,13 @@
         @endif
     </section>
 
-    <section class="container promo-row">
-        <a class="promo-banner" href="{{ route('search') }}">
-            <img src="{{ asset('images/site/banners/back-to-school.webp') }}" alt="Ưu đãi đặc quyền cho học sinh sinh viên" loading="lazy">
-        </a>
-    </section>
+    @if($laptop?->children->firstWhere('slug', 'laptop-van-phong')?->is_active)
+        <section class="container promo-row">
+            <a class="promo-banner" href="{{ route('category.show', ['category' => 'laptop-van-phong', 'price_max' => 20000000, 'sort' => 'price_asc']) }}">
+                <img src="{{ asset('images/site/banners/back-to-school.webp') }}" alt="Laptop học tập và văn phòng đến 20 triệu" loading="lazy">
+            </a>
+        </section>
+    @endif
 
     <section class="container section">
         <div class="section-head">
@@ -54,7 +65,7 @@
         <div class="cat-tiles">
             @foreach($categories as $category)
                 @php
-                    $productCount = $category->products_count + $category->children->sum('products_count');
+                    $productCount = $category->products_count;
                 @endphp
                 <a class="cat-tile" href="{{ route('category.show', $category) }}">
                     <span class="cat-icon">
@@ -76,7 +87,7 @@
             </div>
             <div class="brand-strip">
                 @foreach($brands as $brand)
-                    <a class="brand-item" href="{{ route('search', ['q' => $brand->name]) }}" title="{{ $brand->name }}">
+                    <a class="brand-item" href="{{ route('search', ['brand' => [$brand->slug]]) }}" title="{{ $brand->name }}">
                         <img src="{{ asset($brand->logo) }}" alt="{{ $brand->name }}" loading="lazy">
                     </a>
                 @endforeach
@@ -96,11 +107,13 @@
         </div>
     </section>
 
-    <section class="container promo-row">
-        <a class="promo-banner" href="{{ route('category.show', 'pc-man-hinh') }}">
-            <img src="{{ asset('images/site/banners/build-pc.webp') }}" alt="Build PC chiến game" loading="lazy">
-        </a>
-    </section>
+    @if($categories->contains('slug', 'pc-man-hinh'))
+        <section class="container promo-row">
+            <a class="promo-banner" href="{{ route('category.show', 'pc-man-hinh') }}">
+                <img src="{{ asset('images/site/banners/build-pc.webp') }}" alt="Build PC chiến game" loading="lazy">
+            </a>
+        </section>
+    @endif
 
     <section class="container">
         <div class="trust-row">
@@ -111,7 +124,7 @@
                         <path d="M9 12l2 2 4-4"/>
                     </svg>
                 </span>
-                <div><strong>Bảo hành chính hãng</strong><span>Tới 36 tháng</span></div>
+                <div><strong>Tra cứu bảo hành</strong><span>Theo serial / IMEI</span></div>
             </div>
             <div class="trust-item">
                 <span class="trust-icon">
@@ -140,7 +153,7 @@
                         <path d="M3 10h18"/>
                     </svg>
                 </span>
-                <div><strong>Trả góp 0%</strong><span>Qua thẻ tín dụng</span></div>
+                <div><strong>Thanh toán linh hoạt</strong><span>COD hoặc chuyển khoản</span></div>
             </div>
         </div>
     </section>

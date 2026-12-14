@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 set -e
 
 cd /var/www/html
@@ -6,9 +6,9 @@ cd /var/www/html
 echo "==> Discovering packages..."
 php artisan package:discover --ansi
 
-echo "==> Running migrations and seeding..."
+echo "==> Running migrations (catalog and inventory are managed separately)..."
 attempt=1
-while ! php artisan migrate --force --seed --no-interaction; do
+while ! php artisan migrate --force --no-interaction; do
     if [ "$attempt" -ge 30 ]; then
         echo "Database migration failed after 30 attempts."
         exit 1
@@ -17,21 +17,6 @@ while ! php artisan migrate --force --seed --no-interaction; do
     attempt=$((attempt + 1))
     sleep 2
 done
-
-echo "==> Syncing catalog with CatalogSeeder..."
-php artisan db:seed --class=CatalogSeeder --force --no-interaction || true
-
-echo "==> Importing full catalog if needed..."
-php artisan catalog:import-sql
-
-echo "==> Restoring all real product images and homepage balance..."
-php artisan catalog:restore-images
-
-echo "==> Syncing real MobileCity & PhongVu catalog snapshots..."
-php artisan catalog:sync-external
-
-echo "==> Generating missing product images..."
-php artisan products:missing-images
 
 echo "==> Caching config, routes and views..."
 php artisan config:cache
@@ -42,4 +27,14 @@ chown -R www-data:www-data storage bootstrap/cache public/images/products 2>/dev
 
 PORT="${PORT:-8080}"
 echo "==> Starting Laravel on port ${PORT}..."
-exec php artisan serve --host=0.0.0.0 --port="${PORT}"
+php artisan serve --host=0.0.0.0 --port="${PORT}" &
+web=$!
+php artisan schedule:work &
+scheduler=$!
+php artisan queue:work --sleep=3 --tries=3 --timeout=60 &
+worker=$!
+trap 'kill "$web" "$scheduler" "$worker" 2>/dev/null || true' EXIT
+trap 'exit 0' TERM INT
+# Restart the container if any of the required processes stops.
+wait -n "$web" "$scheduler" "$worker" || exit 1
+exit 1
